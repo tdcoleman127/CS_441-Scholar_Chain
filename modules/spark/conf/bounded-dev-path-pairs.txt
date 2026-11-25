@@ -1,0 +1,25 @@
+# ScholarChain bounded-dev benchmark path pairs (Phase 15). Owner: spark-engineer.
+# Shipped as SCHOLARCHAIN_SPARK_PATH_PAIRS_URI; read by PartBMain --path-pairs through
+# PartB.parsePathPairs: one "sourceResearcherId,targetResearcherId" per line, '#' comments.
+#
+# Endpoints come from the committed DBLP sample (datasets/samples/dblp/dblp-sample.xml):
+# researcher:sc1 ID of the smallest DBLP mention ID among the person's own mentions
+# (StableIds.mentionId(work:dblp:<key>, position, dblp, key); IdUdfs.researcherId("dblp", m)).
+# It names a researcher whether or not ER merges that person's mentions. Verified by
+# BoundedDevConfigSuite.
+#
+# 1. Zoe Ibanez (SampleIP23 #1) -> Lucja Probka (SampleIP23 #2): direct coauthors, 2023.
+# 2. Soren Prove (SampleP25 #1) -> Nguyen Thi Mau (SampleP25 #2): direct coauthors, 2025.
+# 3. Zoe Ibanez -> Soren Prove: no shared researcher between the two works (disconnected).
+# 4. Soren Prove -> Josiah Carberry (CarberryMS24 #0 / abs-2401-99901 #0): two hops via
+#    Ada Sample 0001 only if ER merges her 2024 and 2025 mentions; otherwise disconnected.
+#
+# The statuses above hold under bounded-dev.conf's window 2015-2025 (BoundedDevConfigSuite runs
+# Part A and Part B on the committed DBLP sample with and without the Ada Sample 0001 merge). A
+# pair whose endpoint is not a researcher of the window (for example under the runtime window
+# 2015-2020, or after an ER merge retires an anchor) is reported as endpoint-missing: one row in
+# export/paths, never a failure.
+researcher:sc1:ac246d66505e044555454ce74d6f7310166b543c5964cd3934735ca5d1e1346d,researcher:sc1:2122d5a47e7a38271ab5c3226165ad255c6f71444274c3fbdb4698b79b55d6f4
+researcher:sc1:c20ca7ad5b188a4104069bd8727452513181866e5db08d04393a7039b914fd13,researcher:sc1:2047a1b275d9231317435432b606dbe922c0b7b0be0ca903c46d7517ed0258d4
+researcher:sc1:ac246d66505e044555454ce74d6f7310166b543c5964cd3934735ca5d1e1346d,researcher:sc1:c20ca7ad5b188a4104069bd8727452513181866e5db08d04393a7039b914fd13
+researcher:sc1:c20ca7ad5b188a4104069bd8727452513181866e5db08d04393a7039b914fd13,researcher:sc1:3da8d60347b4e3e3f5de1125016e50b41eb87bcdb5d1f609b635d3df7ce33473

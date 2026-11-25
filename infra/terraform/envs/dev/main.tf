@@ -32,6 +32,7 @@ module "network" {
   interface_endpoint_az_count = var.interface_endpoint_az_count
   flow_log_bucket_arn         = module.data_lake.bucket_arns["logs"]
   flow_log_traffic_type       = var.flow_log_traffic_type
+  enable_nat_gateway          = var.enable_nat_gateway
 
   # The logs-bucket policy must grant flow-log delivery first; otherwise the delivery service
   # rewrites the bucket policy itself (drift).

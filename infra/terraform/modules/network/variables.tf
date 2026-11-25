@@ -83,6 +83,18 @@ variable "flow_log_traffic_type" {
   }
 }
 
+variable "enable_nat_gateway" {
+  description = <<-EOT
+    Phase 15 D2. When true: one NAT gateway (with one Elastic IP) in public subnet 0 and a data-only
+    route table with a default route to it, so EMR in the private data subnets can reach the public
+    managed-scaling endpoint. Egress only (a NAT gateway accepts no inbound connections). The app
+    subnets are unchanged. Estimated cost: about USD 0.045/h + USD 0.045/GB processed + USD 0.005/h
+    for the public IPv4 address (us-east-1). Default false: no NAT and no private default route.
+  EOT
+  type        = bool
+  default     = false
+}
+
 variable "emr_managed_policy_tag" {
   description = "Tag required by AmazonEMRServicePolicy_v2 on subnets and security groups EMR uses."
   type        = map(string)

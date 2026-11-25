@@ -67,6 +67,13 @@ emr_core_max_instance_count = 2
 emr_idle_timeout_seconds    = 1800
 emr_max_steps               = 6
 emr_step_timeout_seconds    = 3600
+# Managed scaling (Phase 15 Experiment B): set emr_core_max_instance_count = 3 (dev cap) above
+# emr_core_instance_count = 2. The limits count core nodes only (the primary node is not included).
+
+# NAT egress for the private data subnets only (Phase 15 D2). Turn on ONLY for an experiment window
+# (EMR managed scaling needs its public metrics endpoint), then set back to false and apply again.
+# Egress only, no ingress. Estimated USD 0.045/h + USD 0.045/GB + USD 0.005/h public IPv4.
+enable_nat_gateway = false
 
 # Neptune Serverless (D7). COURSE CLEANUP MODE, dev only: deletion protection off and no final
 # snapshot, so terraform destroy (or enable_neptune = false) removes the cluster and its data.

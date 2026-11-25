@@ -1,0 +1,8 @@
+## Phase 15 human decisions (2026-11-25)
+- Option A: runtime stays in fixture mode; aws-mode gaps documented as limitations. Deadline extended by two days; target Phases 15-16 today.
+- Essentials approved: E1-E11 as listed by the orchestrator (infra fixes, Spark config and pairs, runner role plan and apply, uploads, Experiments A, F, B, D, real-DBLP extract and second run, Phase 16 evaluations, human ratings).
+- Experiment B: approved fixes D1 (ComputeLimits off-by-one), D2 (enable_nat_gateway toggle, on only for the experiment window, egress only), D3 (opt-in burst profile, capped, plus bounded cooldown step), S1 (narrow clean-tree and ancestor-jar fix). emr_core_max_instance_count = 3.
+- Spark Part A and Part B on EMR: approved; spark-engineer adds the bounded-dev config and path pairs under modules/spark/. Human runs ResolveMain (ER) between the Hadoop and Spark stages.
+- Data: synthetic committed samples for the first run; real-DBLP bounded extract for a second run.
+- Cost bounds approved (estimated): A USD 2.00, F 1.50, D 0.50, B 3.00, B0 0.60; Phase 15 total at most USD 8 against the USD 25 budget.
+- Gold-set raw file 04-er-gold-eval-v5.txt: an accidental re-run overwrote the committed file; restored from git. The re-run's metric lines were identical (repeatability note).

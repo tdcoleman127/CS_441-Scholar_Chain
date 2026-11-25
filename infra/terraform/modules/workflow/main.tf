@@ -89,16 +89,20 @@ locals {
   emr_tags = [for k in sort(keys(var.required_tags)) : { Key = k, Value = var.required_tags[k] }]
 
   # Managed scaling only when the ceiling exceeds the fixed core size (default: equal, fixed size).
-  managed_scaling = jsondecode(var.emr_core_max_instance_count > var.emr_core_instance_count ? jsonencode({
-    ManagedScalingPolicy = {
-      ComputeLimits = {
-        UnitType                     = "Instances"
-        MinimumCapacityUnits         = 1 + var.emr_core_instance_count
-        MaximumCapacityUnits         = 1 + var.emr_core_max_instance_count
-        MaximumOnDemandCapacityUnits = 1 + var.emr_core_max_instance_count
-        MaximumCoreCapacityUnits     = var.emr_core_max_instance_count
-      }
-    }
+  # Phase 15 D1: the limits count core and task nodes only; the primary node is never part of them
+  # (EMR Management Guide, "Using managed scaling in Amazon EMR", Managed scaling parameters: "The
+  # limit only applies to the core and task nodes"). No task group exists, so Max = MaxOnDemand =
+  # MaxCore = the core ceiling (scale core nodes only, On-Demand only, no Spot).
+  managed_scaling_compute_limits = {
+    UnitType                     = "Instances"
+    MinimumCapacityUnits         = var.emr_core_instance_count
+    MaximumCapacityUnits         = var.emr_core_max_instance_count
+    MaximumOnDemandCapacityUnits = var.emr_core_max_instance_count
+    MaximumCoreCapacityUnits     = var.emr_core_max_instance_count
+  }
+  managed_scaling_enabled = var.emr_core_max_instance_count > var.emr_core_instance_count
+  managed_scaling = jsondecode(local.managed_scaling_enabled ? jsonencode({
+    ManagedScalingPolicy = { ComputeLimits = local.managed_scaling_compute_limits }
   }) : "{}")
 
   create_cluster_parameters = merge({
@@ -402,4 +406,15 @@ output "jobs_queue_name" {
 
 output "pipeline_log_group_arn" {
   value = aws_cloudwatch_log_group.pipeline.arn
+}
+
+# The ManagedScalingPolicy the CreateCluster task sends (null when the core size is fixed). Used by
+# envs/dev/tests/workflow_scaling.tftest.hcl and the pipeline output.
+output "managed_scaling_policy" {
+  value = local.managed_scaling_enabled ? { ComputeLimits = local.managed_scaling_compute_limits } : null
+}
+
+# The deployed definition JSON, so tests can check what CreateCluster actually sends (repair F3a).
+output "state_machine_definition" {
+  value = aws_sfn_state_machine.pipeline.definition
 }

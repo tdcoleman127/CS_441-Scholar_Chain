@@ -14,6 +14,9 @@
 #   1 bash .claude/hooks/validate-agent-files.sh (agent constitution, hooks, settings, MCP posture)
 #   2 JSON validity of .claude/settings.json and .mcp.json
 #   3 bash -n on .claude/hooks/*.sh, scripts/*.sh, datasets/scripts/*.sh
+#   3b bash -n and offline unit tests of scripts/lib/pipeline-gates.sh (run-bounded-pipeline.sh gates:
+#     clean tree, jar revision, profile, input-set manifest) in temporary Git repositories under the
+#     run's temporary directory
 #   4 bash datasets/scripts/validate-datasets.sh (manifest, schemas, sample checksums)
 #   5 terraform fmt -check -recursive infra/terraform
 #   6 terraform validate infra/terraform/bootstrap   (init -backend=false, temporary TF_DATA_DIR)
@@ -299,6 +302,220 @@ gate_bash_syntax() {
   return "$rc"
 }
 run_gate 3 "bash -n on .claude/hooks/*.sh scripts/*.sh datasets/scripts/*.sh" gate_bash_syntax
+
+# ---- Step 3b: pipeline gate tests (scripts/lib/pipeline-gates.sh) -------------------------------------
+# Offline unit tests for the run-bounded-pipeline.sh gates (Phase 15 S1, D3, item 5). They build
+# throwaway Git repositories and manifests under WORK_DIR (outside the repository) and make no AWS
+# call. errexit is suspended here (run_gate), so every result is checked explicitly.
+
+pg_tests() {
+  local lib="$1" t="$2" pass=0 fail=0 out rc base h2 h3 h4 side branch m
+  # shellcheck source=lib/pipeline-gates.sh
+  source "$lib" || return 1
+  # Hermetic Git: ignore the user's global and system configuration (this runs in a subshell).
+  export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+  pg_expect() { # <name> <expected> <actual>
+    if [[ "$2" == "$3" ]]; then
+      pass=$((pass + 1))
+      marker "PG-OK $1"
+    else
+      fail=$((fail + 1))
+      marker "PG-FAIL $1 (expected '$2', got '$3')"
+    fi
+  }
+  gc() { git -c user.name=check -c user.email=check@example.invalid -c commit.gpgsign=false -c core.autocrlf=false "$@"; }
+  pg_status_rc() { pg_blocking_status >/dev/null && printf 0 || printf '%s' "$?"; }
+  pg_jar() { # <uri> <head>: prints "<rc>:<output first line>"
+    local o r=0
+    o="$(pg_jar_revision "$1" "$2")" || r=$?
+    printf '%s:%s' "$r" "${o%%$'\n'*}"
+  }
+  mkdir -p "$t/repo" "$t/is" && cd -- "$t/repo" || return 1
+  gc init -q . || return 1
+  mkdir -p modules reports/deployments experiments/results experiments/phase-15 docs/agent-runs docs/other
+  printf 'a\n' >modules/a.txt
+  printf 'r\n' >reports/deployments/r.txt
+  gc add -A && gc commit -q -m base || return 1
+  base="$(git rev-parse HEAD)"
+  branch="$(git symbolic-ref --short HEAD)"
+
+  # S1 clean tree
+  pg_expect "tree: clean" 0 "$(pg_status_rc)"
+  mkdir -p experiments/results/x
+  printf 'n\n' >reports/deployments/new.txt
+  printf 'y\n' >experiments/results/x/y.txt
+  printf 'r2\n' >reports/deployments/r.txt
+  pg_expect "tree: untracked and modified run outputs allowed" 0 "$(pg_status_rc)"
+  printf 'o\n' >reports/other.txt
+  pg_expect "tree: untracked reports/other.txt blocks" 1 "$(pg_status_rc)"
+  rm -f reports/other.txt
+  printf 'p\n' >experiments/phase-15/p.txt
+  pg_expect "tree: untracked experiments/phase-15 blocks" 1 "$(pg_status_rc)"
+  rm -f experiments/phase-15/p.txt
+  printf 'a2\n' >modules/a.txt
+  pg_expect "tree: modified modules file blocks" 1 "$(pg_status_rc)"
+  gc checkout -q -- modules/a.txt reports/deployments/r.txt
+  rm -f reports/deployments/r.txt
+  pg_expect "tree: deleted run record blocks" 1 "$(pg_status_rc)"
+  gc checkout -q -- reports/deployments/r.txt
+  printf 's\n' >reports/deployments/staged.txt
+  gc add reports/deployments/staged.txt
+  pg_expect "tree: staged-added run record blocks" 1 "$(pg_status_rc)"
+  gc rm -q --cached reports/deployments/staged.txt
+  rm -rf reports/deployments/staged.txt reports/deployments/new.txt experiments/results/x
+  pg_expect "tree: clean again" 0 "$(pg_status_rc)"
+
+  # S1 jar revision
+  pg_expect "jar: HEAD full SHA" "0:$base" "$(pg_jar "s3://b/hadoop/$base/h.jar" "$base")"
+  pg_expect "jar: HEAD short SHA" "0:$base" "$(pg_jar "s3://b/hadoop/${base:0:12}/h.jar" "$base")"
+  printf 'p\n' >experiments/phase-15/p.txt
+  printf 'x\n' >reports/x.txt
+  printf 'h\n' >docs/agent-runs/h.md
+  gc add -A && gc commit -q -m evidence || return 1
+  h2="$(git rev-parse HEAD)"
+  pg_expect "jar: ancestor, evidence-only diff" "0:$base" "$(pg_jar "s3://b/hadoop/$base/h.jar" "$h2")"
+  pg_expect "jar: ancestor short SHA" "0:$base" "$(pg_jar "s3://b/hadoop/${base:0:12}/h.jar" "$h2")"
+  printf 'o\n' >docs/other/o.md
+  gc add -A && gc commit -q -m docs || return 1
+  h3="$(git rev-parse HEAD)"
+  pg_expect "jar: diff touches docs/other refused" 1 "$(pg_jar "s3://b/hadoop/$h2/h.jar" "$h3" | cut -d: -f1)"
+  printf 'a3\n' >modules/a.txt
+  gc add -A && gc commit -q -m code || return 1
+  h4="$(git rev-parse HEAD)"
+  pg_expect "jar: diff touches modules refused" 1 "$(pg_jar "s3://b/hadoop/$h3/h.jar" "$h4" | cut -d: -f1)"
+  gc checkout -q -b side "$base" || return 1
+  printf 's\n' >experiments/side.txt
+  gc add -A && gc commit -q -m side || return 1
+  side="$(git rev-parse HEAD)"
+  gc checkout -q "$branch" || return 1
+  pg_expect "jar: non-ancestor refused" 1 "$(pg_jar "s3://b/hadoop/$side/h.jar" "$h4" | cut -d: -f1)"
+  pg_expect "jar: unknown SHA refused" 1 "$(pg_jar "s3://b/hadoop/$(printf 'f%.0s' {1..40})/h.jar" "$h4" | cut -d: -f1)"
+  pg_expect "jar: no SHA segment refused" 1 "$(pg_jar "s3://b/hadoop/latest/h.jar" "$h4" | cut -d: -f1)"
+  pg_expect "jar: two SHA segments refused" 1 "$(pg_jar "s3://b/$base/$h4/h.jar" "$h4" | cut -d: -f1)"
+
+  # D3 profile
+  pg_expect "profile: default unchanged" "2 2 4 0" "$(pg_profile_values default)"
+  pg_expect "profile: burst capped" "24 8 48 600" "$(pg_profile_values burst)"
+  rc=0
+  pg_profile_values Burst >/dev/null || rc=$?
+  pg_expect "profile: unknown refused" 1 "$rc"
+
+  # Item 5 input-set manifests
+  local sha k="samples/dblp-bounded/manifest_version=1"
+  sha="$(printf 'a%.0s' {1..64})"
+  pg_manifest() { # <name> <lines...>: writes $t/is/<name>.tsv
+    local n="$1"
+    shift
+    printf '%s\n' "$@" >"$t/is/$n.tsv"
+  }
+  pg_is_rc() { pg_parse_input_set "$t/is/$1.tsv" >/dev/null && printf 0 || printf '%s' "$?"; }
+  pg_manifest ok "# bounded DBLP extract" "snapshot	dblp-bounded-v1" "dblp-xml	$k/p1.xml	100	$sha" \
+    "dblp-xml	$k/p2.xml	200	$sha" "dblp-dtd	$k/dblp.dtd	10	$sha" "source	samples/openalex/manifest_version=1/w.jsonl	5	$sha"
+  pg_expect "input set: valid manifest" 0 "$(pg_is_rc ok)"
+  pg_parse_input_set "$t/is/ok.tsv" >/dev/null
+  pg_expect "input set: parsed fields" "dblp-bounded-v1 2 $k/dblp.dtd 1 4 315" \
+    "$PG_IS_SNAPSHOT ${#PG_IS_DBLP_KEYS[@]} $PG_IS_DTD_KEY ${#PG_IS_SOURCE_KEYS[@]} ${#PG_IS_ENTRIES[@]} $PG_IS_TOTAL_BYTES"
+  pg_manifest twodirs "snapshot	s1" "dblp-xml	$k/p1.xml	1	$sha" "dblp-xml	samples/other/p2.xml	1	$sha" \
+    "dblp-dtd	$k/dblp.dtd	1	$sha" "source	$k/s.jsonl	1	$sha"
+  pg_expect "input set: dblp-xml in two directories refused" 1 "$(pg_is_rc twodirs)"
+  pg_manifest raw "snapshot	s1" "dblp-xml	raw/dblp/p1.xml	1	$sha" "dblp-dtd	$k/dblp.dtd	1	$sha" "source	$k/s.jsonl	1	$sha"
+  pg_expect "input set: key outside samples/ refused" 1 "$(pg_is_rc raw)"
+  pg_manifest dots "snapshot	s1" "dblp-xml	samples/../raw/p1.xml	1	$sha" "dblp-dtd	$k/dblp.dtd	1	$sha" "source	$k/s.jsonl	1	$sha"
+  pg_expect "input set: dot-dot key refused" 1 "$(pg_is_rc dots)"
+  pg_manifest big "snapshot	s1" "dblp-xml	$k/p1.xml	600000000	$sha" "dblp-dtd	$k/dblp.dtd	1	$sha" "source	$k/s.jsonl	1	$sha"
+  pg_expect "input set: over the byte cap refused" 1 "$(pg_is_rc big)"
+  pg_manifest nodtd "snapshot	s1" "dblp-xml	$k/p1.xml	1	$sha" "source	$k/s.jsonl	1	$sha"
+  pg_expect "input set: missing dtd refused" 1 "$(pg_is_rc nodtd)"
+  pg_manifest twosnap "snapshot	s1" "snapshot	s2" "dblp-xml	$k/p1.xml	1	$sha" "dblp-dtd	$k/dblp.dtd	1	$sha" "source	$k/s.jsonl	1	$sha"
+  pg_expect "input set: two snapshot lines refused" 1 "$(pg_is_rc twosnap)"
+  pg_manifest badsha "snapshot	s1" "dblp-xml	$k/p1.xml	1	ABC" "dblp-dtd	$k/dblp.dtd	1	$sha" "source	$k/s.jsonl	1	$sha"
+  pg_expect "input set: bad sha256 refused" 1 "$(pg_is_rc badsha)"
+  pg_manifest kind "snapshot	s1" "dblp-xml	$k/p1.xml	1	$sha" "dblp-dtd	$k/dblp.dtd	1	$sha" "raw	$k/s.jsonl	1	$sha"
+  pg_expect "input set: unknown kind refused" 1 "$(pg_is_rc kind)"
+  pg_manifest dup "snapshot	s1" "dblp-xml	$k/p1.xml	1	$sha" "dblp-dtd	$k/dblp.dtd	1	$sha" "source	$k/p1.xml	1	$sha"
+  pg_expect "input set: duplicate key refused" 1 "$(pg_is_rc dup)"
+  pg_expect "input set: missing file refused" 1 "$(pg_is_rc absent)"
+
+  # Repair F2: non-canonical keys (Hadoop would read a different object than the size check)
+  pg_manifest dotseg "snapshot	s1" "dblp-xml	samples/dblp/./big.xml	1	$sha" "dblp-dtd	$k/dblp.dtd	1	$sha" "source	$k/s.jsonl	1	$sha"
+  pg_expect "input set: '.' segment refused" 1 "$(pg_is_rc dotseg)"
+  pg_manifest emptyseg "snapshot	s1" "dblp-xml	samples/dblp//big.xml	1	$sha" "dblp-dtd	$k/dblp.dtd	1	$sha" "source	$k/s.jsonl	1	$sha"
+  pg_expect "input set: empty segment refused" 1 "$(pg_is_rc emptyseg)"
+  pg_manifest dotsrc "snapshot	s1" "dblp-xml	$k/p1.xml	1	$sha" "dblp-dtd	$k/dblp.dtd	1	$sha" "source	samples/./x/s.jsonl	1	$sha"
+  pg_expect "input set: '.' segment in a source key refused" 1 "$(pg_is_rc dotsrc)"
+  rc=0
+  pg_key_is_canonical "samples/a/b.xml" || rc=$?
+  pg_expect "key: canonical accepted" 0 "$rc"
+
+  # Repair F3c: manifest-driven glob and size checks
+  pg_parse_input_set "$t/is/ok.tsv" >/dev/null
+  pg_expect "glob: two dblp-xml objects" "s3://bk/$k/{p1.xml,p2.xml}" "$(pg_input_set_dblp_glob bk)"
+  pg_manifest one "snapshot	s1" "dblp-xml	$k/only.xml	7	$sha" "dblp-dtd	$k/dblp.dtd	1	$sha" "source	$k/s.jsonl	1	$sha"
+  pg_parse_input_set "$t/is/one.tsv" >/dev/null
+  pg_expect "glob: one dblp-xml object, no braces" "s3://bk/$k/only.xml" "$(pg_input_set_dblp_glob bk)"
+  pg_expect "size: manifest bytes for a listed key" 7 "$(pg_input_set_expected_bytes "$k/only.xml")"
+  rc=0
+  pg_input_set_expected_bytes "$k/unlisted.xml" >/dev/null || rc=$?
+  pg_expect "size: unlisted key refused" 1 "$rc"
+  rc=0
+  pg_size_matches "7	\"etag\"" 7 || rc=$?
+  pg_expect "size: exact match accepted" 0 "$rc"
+  rc=0
+  pg_size_matches "8	\"etag\"" 7 || rc=$?
+  pg_expect "size: mismatch refused" 1 "$rc"
+  rc=0
+  pg_size_matches "None" 7 || rc=$?
+  pg_expect "size: non-numeric length refused" 1 "$rc"
+
+  # Repair F3c: cooldown step wiring
+  pg_expect "steps: hadoop default budget" 2 "$(pg_max_steps 2 0)"
+  pg_expect "steps: hadoop burst budget +1" 3 "$(pg_max_steps 2 600)"
+  pg_expect "steps: spark burst budget +1" 2 "$(pg_max_steps 1 600)"
+  pg_expect "cooldown: step JSON" '{"Jar":"command-runner.jar","Args":["sleep","600"]}' "$(pg_cooldown_step_json 600 1800)"
+  rc=0
+  pg_cooldown_step_json 901 3600 >/dev/null || rc=$?
+  pg_expect "cooldown: above cap refused" 1 "$rc"
+  rc=0
+  pg_cooldown_step_json 600 600 >/dev/null || rc=$?
+  pg_expect "cooldown: not below step timeout refused" 1 "$rc"
+  rc=0
+  pg_cooldown_step_json 0 1800 >/dev/null || rc=$?
+  pg_expect "cooldown: zero refused" 1 "$rc"
+
+  # Repair F1: a run record is never overwritten
+  local rec="$t/repo/reports/deployments/phase-15/exp-b.txt"
+  rc=0
+  pg_record_target_ok "$rec" || rc=$?
+  pg_expect "record: new path accepted" 0 "$rc"
+  mkdir -p "$(dirname -- "$rec")"
+  printf 'status=FAILED\n' | pg_write_new_file "$rec"
+  pg_expect "record: first write" "status=FAILED" "$(cat "$rec")"
+  rc=0
+  pg_record_target_ok "$rec" || rc=$?
+  pg_expect "record: existing path refused up front" 1 "$rc"
+  rc=0
+  printf 'status=COMPLETED\n' | pg_write_new_file "$rec" 2>/dev/null || rc=$?
+  pg_expect "record: noclobber write refused" 1 "$rc"
+  pg_expect "record: earlier FAILED record intact" "status=FAILED" "$(cat "$rec")"
+
+  m="PG-RESULT pass=$pass fail=$fail"
+  marker "$m"
+  ((fail == 0 && pass > 0))
+}
+
+gate_pipeline_gates() {
+  local lib="$REPO_ROOT/scripts/lib/pipeline-gates.sh"
+  [[ -f "$lib" ]] || {
+    marker "PG-FAIL missing scripts/lib/pipeline-gates.sh"
+    return 1
+  }
+  if bash -n "$lib"; then marker "SYNTAX-OK file=scripts/lib/pipeline-gates.sh"; else
+    marker "SYNTAX-FAIL file=scripts/lib/pipeline-gates.sh"
+    return 1
+  fi
+  (pg_tests "$lib" "$WORK_DIR/pipeline-gates")
+}
+run_gate 3b "pipeline gate tests (scripts/lib/pipeline-gates.sh; temporary Git repositories)" gate_pipeline_gates
 
 # ---- Step 4: datasets -------------------------------------------------------------------------------------
 

@@ -14,6 +14,30 @@ output "data_subnet_ids" {
   value = aws_subnet.data[*].id
 }
 
+# Phase 15 D2 (enable_nat_gateway). Counts and CIDRs are known at plan time; used by
+# envs/dev/tests/network_nat.tftest.hcl.
+output "data_egress" {
+  value = {
+    nat_gateway_count       = length(aws_nat_gateway.data_egress)
+    eip_count               = length(aws_eip.nat)
+    data_route_table_count  = length(aws_route_table.data)
+    data_default_route_cidr = [for r in aws_route.data_nat_egress : r.destination_cidr_block]
+    gateway_endpoint_tables = length(local.gateway_endpoint_route_table_ids)
+  }
+}
+
+# Route-table wiring (repair F3b). IDs are known only after apply (tests use a mocked apply).
+output "route_wiring" {
+  value = {
+    private_route_table_id   = aws_route_table.private.id
+    data_route_table_ids     = aws_route_table.data[*].id
+    app_association_tables   = aws_route_table_association.app[*].route_table_id
+    data_association_tables  = aws_route_table_association.data[*].route_table_id
+    s3_endpoint_tables       = sort(tolist(aws_vpc_endpoint.s3.route_table_ids))
+    dynamodb_endpoint_tables = sort(tolist(aws_vpc_endpoint.dynamodb.route_table_ids))
+  }
+}
+
 output "s3_gateway_endpoint_id" {
   value = aws_vpc_endpoint.s3.id
 }

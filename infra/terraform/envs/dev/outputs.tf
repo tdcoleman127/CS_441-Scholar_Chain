@@ -28,15 +28,17 @@ output "scholarchain_env" {
 output "pipeline" {
   description = "scripts/run-bounded-pipeline.sh: start an execution of this state machine with the documented input."
   value = {
-    state_machine_arn  = module.workflow.state_machine_arn
-    state_machine_name = local.state_machine_name
-    log_group          = local.log_groups["pipeline"]
-    emr_release_label  = var.emr_release_label
-    emr_log_uri        = "s3://${module.data_lake.bucket_names["logs"]}/logs/emr/"
-    emr_max_steps      = var.emr_max_steps
-    emr_step_timeout_s = var.emr_step_timeout_seconds
-    env_tag_key        = "scholarchain:environment"
-    env_tag_value      = local.environment
+    state_machine_arn   = module.workflow.state_machine_arn
+    state_machine_name  = local.state_machine_name
+    log_group           = local.log_groups["pipeline"]
+    emr_release_label   = var.emr_release_label
+    emr_log_uri         = "s3://${module.data_lake.bucket_names["logs"]}/logs/emr/"
+    emr_max_steps       = var.emr_max_steps
+    emr_step_timeout_s  = var.emr_step_timeout_seconds
+    emr_managed_scaling = module.workflow.managed_scaling_policy
+    nat_gateway_enabled = var.enable_nat_gateway
+    env_tag_key         = "scholarchain:environment"
+    env_tag_value       = local.environment
   }
 }
 

@@ -76,6 +76,21 @@ object PartB:
   private val Pipeline: String     = SourceType.ScholarChainPipeline.wire
   private def c(n: String): Column = F.col(n)
 
+  /**
+   * Parses a benchmark path-pairs file (the `--path-pairs` argument of [[PartBMain]]): one
+   * `sourceResearcherId,targetResearcherId` pair per line; surrounding whitespace is trimmed; blank
+   * lines and lines starting with `#` are comments. A line that does not split into exactly two
+   * comma-separated fields is skipped (unchanged PartBMain behaviour). Order is kept; duplicates
+   * are removed later by [[run]].
+   */
+  def parsePathPairs(text: String): List[(String, String)] =
+    text.linesIterator
+      .map(_.trim)
+      .filter(l => l.nonEmpty && !l.startsWith("#"))
+      .map(_.split(',').map(_.trim))
+      .collect { case Array(a, b) => a -> b }
+      .toList
+
   def configFingerprint(coreFingerprint: String, p: PartBParams): String =
     "sha256:" + CanonicalHash.hashFields(
       Seq(
@@ -886,14 +901,7 @@ object PartBMain:
         sys.exit(2)
     val spark = SparkSession.builder().appName(PartB.PipelineName).getOrCreate()
     try
-      val pairs = JobFiles
-        .readText(spark, kv("path-pairs"))
-        .linesIterator
-        .map(_.trim)
-        .filter(l => l.nonEmpty && !l.startsWith("#"))
-        .map(_.split(',').map(_.trim))
-        .collect { case Array(a, b) => a -> b }
-        .toList
+      val pairs  = PartB.parsePathPairs(JobFiles.readText(spark, kv("path-pairs")))
       val params = PartBParams(
         cfg.graph.window,
         cfg.graph.policyVersion,

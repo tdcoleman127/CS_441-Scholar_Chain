@@ -1,4 +1,4 @@
-# ScholarChain network (decision D10): one VPC across two AZs, no NAT gateway.
+# ScholarChain network (decision D10): one VPC across two AZs, no NAT gateway by default.
 #
 #   public subnets       ALB only (the single public component, decision D12)
 #   private app subnets  ECS Fargate tasks (API, worker, embedding ingestion), interface endpoints
@@ -6,6 +6,10 @@
 #
 # Private subnets have no default route. AWS service access is through the S3 and DynamoDB gateway
 # endpoints (free) and optional interface endpoints (one toggle each, see variables.tf for cost).
+# Exception (Phase 15 D2, opt-in): enable_nat_gateway = true adds one NAT gateway in public subnet 0
+# and a separate data route table with a default route to it, for the private data subnets only, so
+# the EMR managed-scaling metrics collector can reach its public endpoint. Egress only; the app
+# subnets keep the shared private route table without a default route. Default false: no change.
 # Security groups are chained by role; the only CIDR-based ingress rule is the ALB listener.
 
 locals {
@@ -125,15 +129,58 @@ resource "aws_route_table_association" "app" {
 resource "aws_route_table_association" "data" {
   count          = 2
   subnet_id      = aws_subnet.data[count.index].id
-  route_table_id = aws_route_table.private.id
+  route_table_id = var.enable_nat_gateway ? aws_route_table.data[0].id : aws_route_table.private.id
 }
 
-# Gateway endpoints: no hourly charge.
+# ---- Optional NAT egress for the data subnets (enable_nat_gateway, default false) ----------------
+# One zonal NAT gateway in the first public subnet (same AZ as the EMR subnet, data subnet 0), its
+# Elastic IP, and a data-only route table whose default route points at it. A NAT gateway accepts no
+# inbound connections from the internet: it only translates connections that start inside the VPC.
+# Cost (us-east-1 public prices, estimated): about USD 0.045 per hour plus USD 0.045 per GB
+# processed, plus about USD 0.005 per hour for the public IPv4 address. Turn it on only for an
+# experiment window and off afterwards.
+resource "aws_eip" "nat" {
+  count  = var.enable_nat_gateway ? 1 : 0
+  domain = "vpc"
+  tags   = { Name = "${var.name_prefix}-nat-eip" }
+
+  depends_on = [aws_internet_gateway.this]
+}
+
+resource "aws_nat_gateway" "data_egress" {
+  count             = var.enable_nat_gateway ? 1 : 0
+  allocation_id     = aws_eip.nat[0].id
+  subnet_id         = aws_subnet.public[0].id
+  connectivity_type = "public"
+  tags              = { Name = "${var.name_prefix}-nat-data-egress" }
+
+  depends_on = [aws_internet_gateway.this]
+}
+
+resource "aws_route_table" "data" {
+  count  = var.enable_nat_gateway ? 1 : 0
+  vpc_id = aws_vpc.this.id
+  tags   = { Name = "${var.name_prefix}-data-rt" }
+}
+
+resource "aws_route" "data_nat_egress" {
+  count                  = var.enable_nat_gateway ? 1 : 0
+  route_table_id         = aws_route_table.data[0].id
+  destination_cidr_block = "0.0.0.0/0"
+  nat_gateway_id         = aws_nat_gateway.data_egress[0].id
+}
+
+# Gateway endpoints: no hourly charge. They attach to every private route table, so S3 and DynamoDB
+# traffic from the data subnets stays on the endpoints (not the NAT) when the data route table exists.
+locals {
+  gateway_endpoint_route_table_ids = concat([aws_route_table.private.id], aws_route_table.data[*].id)
+}
+
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = aws_vpc.this.id
   service_name      = "com.amazonaws.${var.region}.s3"
   vpc_endpoint_type = "Gateway"
-  route_table_ids   = [aws_route_table.private.id]
+  route_table_ids   = local.gateway_endpoint_route_table_ids
   tags              = { Name = "${var.name_prefix}-s3-gateway" }
 }
 
@@ -141,7 +188,7 @@ resource "aws_vpc_endpoint" "dynamodb" {
   vpc_id            = aws_vpc.this.id
   service_name      = "com.amazonaws.${var.region}.dynamodb"
   vpc_endpoint_type = "Gateway"
-  route_table_ids   = [aws_route_table.private.id]
+  route_table_ids   = local.gateway_endpoint_route_table_ids
   tags              = { Name = "${var.name_prefix}-dynamodb-gateway" }
 }
 

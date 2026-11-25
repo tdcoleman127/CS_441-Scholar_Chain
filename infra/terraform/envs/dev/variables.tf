@@ -243,6 +243,23 @@ variable "emr_core_max_instance_count" {
     condition     = var.emr_core_max_instance_count >= 1 && var.emr_core_max_instance_count <= 3
     error_message = "emr_core_max_instance_count must be 1..3 in dev. Raising it needs human approval."
   }
+
+  # Phase 15: a ceiling below the core size would silently disable managed scaling; refuse it.
+  validation {
+    condition     = var.emr_core_max_instance_count >= var.emr_core_instance_count
+    error_message = "emr_core_max_instance_count must be >= emr_core_instance_count (equal = fixed size)."
+  }
+}
+
+variable "enable_nat_gateway" {
+  description = <<-EOT
+    Phase 15 D2: one NAT gateway (one Elastic IP) in public subnet 0 plus a default route for the
+    private data subnets only, so the EMR managed-scaling metrics collector can reach its public
+    endpoint. Egress only, no ingress. Estimated USD 0.045/h + USD 0.045/GB + USD 0.005/h public
+    IPv4 (us-east-1). Turn on only for an experiment window; default false.
+  EOT
+  type        = bool
+  default     = false
 }
 
 variable "emr_idle_timeout_seconds" {

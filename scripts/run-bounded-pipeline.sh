@@ -59,10 +59,32 @@
 #   - New read-only preflight for the Spark stages: config file, ER decisions manifest, the three
 #     hadoop input directories (Part A), the Part A run directory and the path-pairs file (Part B).
 #
+# Changes in Phase 15 (Experiment B and repeatable collection runs; gates in scripts/lib/pipeline-gates.sh,
+# tested by scripts/check.sh gate 3b):
+#   - Clean tree (S1): untracked or modified files under reports/deployments/** and
+#     experiments/results/** no longer block a run. Every other entry still blocks, and so does any
+#     deleted, staged-added, renamed, copied, or type-changed entry, even under those prefixes.
+#   - Jar revision (S1): the jar's SHA segment may name HEAD (as before) or an ancestor of HEAD whose
+#     `git diff --name-only <jar sha> HEAD` touches only experiments/**, reports/**, docs/agent-runs/**.
+#     The run record holds jar_git_sha and git_sha (HEAD). Spark --code-version is the jar's SHA.
+#   - Profile (D3): SCHOLARCHAIN_PIPELINE_PROFILE=default (unset: unchanged behavior) or burst. burst
+#     raises only reducers (2 -> 24, cap 32), export partitions (2 -> 8, cap 16), and Spark shuffle
+#     partitions (4 -> 48, cap 64), and appends one cooldown step (command-runner.jar sleep 600, cap
+#     900) so EMR managed scale-in can be observed before TerminateCluster. MAX_STEPS grows by one
+#     (hadoop 3, Spark 2; within emr_max_steps 6). Thresholds and iteration counts never change.
+#   - Input set (item 5, hadoop stage): SCHOLARCHAIN_PIPELINE_INPUT_SET=sample-v1 (unset: the built-in
+#     synthetic sample set, unchanged) or <name> = the committed manifest datasets/input-sets/<name>.tsv
+#     (written by dataset-engineer; format in scripts/lib/pipeline-gates.sh). Objects stay under
+#     samples/ of the sample bucket, total at most 512 MiB, and each object's size must equal the
+#     manifest. The snapshot ID comes from the manifest. The record holds the set name, manifest path,
+#     manifest SHA-256, and each object's manifest SHA-256 (S3 object contents are size-checked only).
+#
 # Bounds: sample inputs only (s3://$SCHOLARCHAIN_SAMPLE_BUCKET/samples/...), never the raw bucket;
 # Spark inputs only from the bounded-smoke/ prefix of the curated bucket; at most MAX_STEPS steps;
-# fixed small reducer, partition, and iteration counts; one cluster of the Terraform-fixed size
-# (1 primary + 2 core On-Demand, no Spot); no cluster resize, no execution stop, no Terraform.
+# fixed small reducer, partition, and iteration counts (burst profile: the capped values above); one
+# cluster of the Terraform-set size (1 primary + emr_core_instance_count core On-Demand, no Spot; EMR
+# managed scaling may add core nodes up to emr_core_max_instance_count, dev cap 3); no resize call
+# by this script, no execution stop, no Terraform.
 #
 # Required environment variables (names only; values from `terraform output`):
 #   SCHOLARCHAIN_AWS_REGION, SCHOLARCHAIN_PIPELINE_STATE_MACHINE_ARN (pipeline.state_machine_arn),
@@ -81,6 +103,8 @@
 #   SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID (default sample-manifest-v1),
 #   SCHOLARCHAIN_RUN_ID (run:v1:<64 hex>; generated when unset),
 #   SCHOLARCHAIN_PIPELINE_STEP_TIMEOUT_SECONDS (default 1800, max 3600),
+#   SCHOLARCHAIN_PIPELINE_PROFILE (default | burst; default default),
+#   SCHOLARCHAIN_PIPELINE_INPUT_SET (sample-v1 | <committed manifest name>; default sample-v1),
 #   SCHOLARCHAIN_PIPELINE_RECORD_FILE (reports/deployments/<name>; key=value run record, written on
 #     every outcome after the execution starts: COMPLETED, FAILED, FAILED-CLUSTER-UNVERIFIED,
 #     TIMEOUT, SUCCEEDED-OUTPUT-UNREADABLE, or SUCCEEDED-STEP-COUNT-MISMATCH. It holds the dataset
@@ -144,6 +168,19 @@ readonly OUTPUT_PREFIX="bounded-smoke/hadoop"
 readonly SPARK_OUTPUT_PREFIX="bounded-smoke/spark"
 
 WORK_DIR=""
+
+# Offline gates (Phase 15): clean tree, jar revision, profile, input-set manifest.
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+readonly SCRIPT_DIR
+if [[ ! -f "$SCRIPT_DIR/lib/pipeline-gates.sh" ]]; then
+  printf '[%s] FAIL: %s\n' "$SCRIPT_NAME" "missing $SCRIPT_DIR/lib/pipeline-gates.sh" >&2
+  exit 2
+fi
+# shellcheck source=lib/pipeline-gates.sh
+source "$SCRIPT_DIR/lib/pipeline-gates.sh"
+readonly DEFAULT_INPUT_SET="sample-v1"
+readonly INPUT_SET_DIR="datasets/input-sets"
+readonly COOLDOWN_STEP_NAME="burst-cooldown"
 
 # ---------------------------------------------------------------------------------------------
 # Helpers
@@ -297,7 +334,25 @@ case "$STAGE" in
     ;;
   *) die 2 "SCHOLARCHAIN_PIPELINE_STAGE must be hadoop, spark-part-a, or spark-part-b (got '$STAGE')" ;;
 esac
+
+# Profile (D3). The default profile must reproduce the fixed smoke sizes exactly.
+PROFILE="${SCHOLARCHAIN_PIPELINE_PROFILE:-default}"
+profile_values="$(pg_profile_values "$PROFILE")" ||
+  die 2 "SCHOLARCHAIN_PIPELINE_PROFILE must be default or burst (got '$PROFILE')"
+IFS=' ' read -r REDUCERS EXPORT_PARTITIONS SHUFFLE_PARTITIONS COOLDOWN_SECONDS <<<"$profile_values"
+readonly PROFILE REDUCERS EXPORT_PARTITIONS SHUFFLE_PARTITIONS COOLDOWN_SECONDS
+((PG_DEFAULT_REDUCERS == SMOKE_REDUCERS && PG_DEFAULT_EXPORT_PARTITIONS == SMOKE_EXPORT_PARTITIONS &&
+  PG_DEFAULT_SHUFFLE_PARTITIONS == SPARK_SHUFFLE_PARTITIONS)) ||
+  die 2 "pipeline-gates.sh default sizes differ from this script's smoke sizes"
+MAX_STEPS="$(pg_max_steps "$MAX_STEPS" "$COOLDOWN_SECONDS")" || die 2 "cannot size the step budget"
 readonly MAX_STEPS
+
+# Input set (item 5): hadoop stage only; validated against the committed manifest in step 1.
+INPUT_SET="${SCHOLARCHAIN_PIPELINE_INPUT_SET:-$DEFAULT_INPUT_SET}"
+[[ "$INPUT_SET" =~ $PG_INPUT_SET_NAME_RE ]] || die 2 "invalid SCHOLARCHAIN_PIPELINE_INPUT_SET: $INPUT_SET"
+if [[ "$INPUT_SET" != "$DEFAULT_INPUT_SET" && "$STAGE" != "hadoop" ]]; then
+  die 2 "SCHOLARCHAIN_PIPELINE_INPUT_SET applies to the hadoop stage only (Spark inputs are hadoop outputs)"
+fi
 ((MAX_STEPS <= STATE_MACHINE_MAX_STEPS)) || die 2 "MAX_STEPS=$MAX_STEPS exceeds the state machine limit $STATE_MACHINE_MAX_STEPS"
 
 EMR_LOG_URI="${SCHOLARCHAIN_EMR_LOG_URI:-}"
@@ -337,6 +392,7 @@ case "$STAGE" in
 esac
 
 SNAPSHOT_ID="${SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID:-sample-manifest-v1}"
+SNAPSHOT_ID_SET="${SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID:+1}"
 # Same rule as Pipeline.validateSnapshot in Jobs.scala.
 [[ "$SNAPSHOT_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ && "$SNAPSHOT_ID" != *..* ]] ||
   die 2 "invalid snapshot ID: $SNAPSHOT_ID"
@@ -350,12 +406,19 @@ RECORD_FILE="${SCHOLARCHAIN_PIPELINE_RECORD_FILE:-}"
 if [[ -n "$RECORD_FILE" ]]; then
   [[ "$RECORD_FILE" =~ ^reports/deployments/[A-Za-z0-9._/-]+$ && "$RECORD_FILE" != *..* ]] ||
     die 2 "SCHOLARCHAIN_PIPELINE_RECORD_FILE must be a relative path under reports/deployments/"
+  # Repair F1: run records under reports/deployments/ may be uncommitted (S1), so never reuse a path:
+  # an earlier record (for example a FAILED run) would be truncated and lost. write_record also
+  # writes with noclobber.
+  record_root="$(git rev-parse --show-toplevel 2>/dev/null)" || die 2 "not inside a Git repository"
+  pg_record_target_ok "$record_root/$RECORD_FILE" ||
+    die 2 "SCHOLARCHAIN_PIPELINE_RECORD_FILE already exists: $RECORD_FILE; choose a new record path (records are never overwritten)"
 fi
 
 marker "ENV environment=$ENVIRONMENT region=$SCHOLARCHAIN_AWS_REGION stage=$STAGE"
 marker "ENV state_machine=scholarchain-$ENVIRONMENT-pipeline emr_log_uri=${EMR_LOG_URI:-unset}"
 marker "ENV sample_bucket=$SCHOLARCHAIN_SAMPLE_BUCKET output_bucket=$SCHOLARCHAIN_CURATED_BUCKET"
 marker "ENV snapshot=$SNAPSHOT_ID step_timeout_seconds=$STEP_TIMEOUT_SECONDS max_steps=$MAX_STEPS"
+marker "PROFILE profile=$PROFILE reducers=$REDUCERS export_partitions=$EXPORT_PARTITIONS shuffle_partitions=$SHUFFLE_PARTITIONS cooldown_seconds=$COOLDOWN_SECONDS input_set=$INPUT_SET"
 step_ok 0 "environment and configuration"
 
 # ---------------------------------------------------------------------------------------------
@@ -365,27 +428,52 @@ step_ok 0 "environment and configuration"
 step_begin 1 "verify clean Git tree and revision"
 REPO_ROOT="$(git rev-parse --show-toplevel)" || die 3 "not inside a Git repository"
 cd -- "$REPO_ROOT"
-if [[ -n "$(git status --porcelain --untracked-files=normal)" ]]; then
-  git status --short >&2
-  die 3 "working tree is dirty; commit or stash before a pipeline run"
+# Clean tree, except untracked or modified run outputs under reports/deployments/ and
+# experiments/results/ (pg_blocking_status; fail closed on everything else).
+tree_rc=0
+blocking="$(pg_blocking_status)" || tree_rc=$?
+if ((tree_rc != 0)); then
+  if [[ -n "$blocking" ]]; then printf '%s\n' "$blocking" | sed "s/^/[$SCRIPT_NAME] DIRTY /" >&2; fi
+  ((tree_rc == 1)) || die 3 "cannot read the Git status"
+  die 3 "working tree is dirty outside reports/deployments/ and experiments/results/; commit or stash before a pipeline run"
 fi
 GIT_SHA="$(git rev-parse HEAD)"
 GIT_SHORT_SHA="${GIT_SHA:0:12}"
-# The job jar must be the build of this exact commit: its S3 key carries the SHA as a path segment.
-require_sha_segment() {
-  local uri="$1"
-  if [[ "$uri" != */"$GIT_SHA"/* && "$uri" != */"$GIT_SHORT_SHA"/* ]]; then
-    die 3 "jar URI does not contain HEAD ($GIT_SHA or $GIT_SHORT_SHA) as a path segment: $uri"
-  fi
-}
 if [[ "$STAGE" == "hadoop" ]]; then
   JAR_URI="$SCHOLARCHAIN_HADOOP_JAR_URI"
 else
   JAR_URI="$SCHOLARCHAIN_SPARK_JAR_URI"
 fi
-require_sha_segment "$JAR_URI"
-marker "REVISION git_sha=$GIT_SHA jar=$JAR_URI"
-step_ok 1 "clean tree at $GIT_SHORT_SHA"
+# The job jar is the build of HEAD, or of an ancestor whose later commits touch no packaged path.
+jar_check="$(pg_jar_revision "$JAR_URI" "$GIT_SHA")" || die 3 "jar revision refused: $jar_check"
+JAR_SHA="$jar_check"
+[[ "$JAR_SHA" =~ ^[0-9a-f]{40}$ ]] || die 3 "jar revision check returned an unexpected value"
+readonly GIT_SHA GIT_SHORT_SHA JAR_URI JAR_SHA
+marker "REVISION git_sha=$GIT_SHA jar_git_sha=$JAR_SHA jar=$JAR_URI"
+
+# Input set: the built-in sample set, or a committed manifest pinned by HEAD.
+INPUT_SET_MANIFEST=""
+INPUT_SET_MANIFEST_SHA256=""
+if [[ "$INPUT_SET" != "$DEFAULT_INPUT_SET" ]]; then
+  INPUT_SET_MANIFEST="$INPUT_SET_DIR/$INPUT_SET.tsv"
+  git ls-files --error-unmatch -- "$INPUT_SET_MANIFEST" >/dev/null 2>&1 ||
+    die 3 "input-set manifest is not committed: $INPUT_SET_MANIFEST"
+  git diff --quiet HEAD -- "$INPUT_SET_MANIFEST" || die 3 "input-set manifest differs from HEAD: $INPUT_SET_MANIFEST"
+  parse_msg="$(pg_parse_input_set "$INPUT_SET_MANIFEST")" || die 3 "input-set manifest refused: $parse_msg"
+  # pg_parse_input_set ran in a subshell above (command substitution); parse again to keep its globals.
+  pg_parse_input_set "$INPUT_SET_MANIFEST" >/dev/null || die 3 "input-set manifest refused on re-parse"
+  if [[ -n "$SNAPSHOT_ID_SET" && "$SNAPSHOT_ID" != "$PG_IS_SNAPSHOT" ]]; then
+    die 2 "SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID ($SNAPSHOT_ID) differs from the manifest snapshot ($PG_IS_SNAPSHOT)"
+  fi
+  SNAPSHOT_ID="$PG_IS_SNAPSHOT"
+  INPUT_SET_MANIFEST_SHA256="$(sha256sum "$INPUT_SET_MANIFEST")"
+  INPUT_SET_MANIFEST_SHA256="${INPUT_SET_MANIFEST_SHA256%% *}"
+  marker "INPUT-SET name=$INPUT_SET manifest=$INPUT_SET_MANIFEST sha256=$INPUT_SET_MANIFEST_SHA256 snapshot=$SNAPSHOT_ID objects=${#PG_IS_ENTRIES[@]} bytes=$PG_IS_TOTAL_BYTES"
+else
+  marker "INPUT-SET name=$INPUT_SET (built-in synthetic sample set)"
+fi
+readonly SNAPSHOT_ID
+step_ok 1 "tree at $GIT_SHORT_SHA (jar built at ${JAR_SHA:0:12})"
 
 # ---------------------------------------------------------------------------------------------
 # Step 2: run identity and output path
@@ -475,18 +563,35 @@ check_inputs=()
 source_inputs=()
 case "$STAGE" in
   hadoop)
-    for f in "${DBLP_SAMPLE_FILES[@]}" "$DBLP_DTD_FILE"; do
-      check_inputs+=("$dblp_dir/$f")
-    done
-    for k in "${SOURCE_SAMPLE_KEYS[@]}"; do
-      u="$(sample_uri "${k%%/*}/$SAMPLE_MANIFEST_SEGMENT/${k#*/}")"
-      source_inputs+=("$u")
-      check_inputs+=("$u")
-    done
+    if [[ "$INPUT_SET" == "$DEFAULT_INPUT_SET" ]]; then
+      for f in "${DBLP_SAMPLE_FILES[@]}" "$DBLP_DTD_FILE"; do
+        check_inputs+=("$dblp_dir/$f")
+      done
+      for k in "${SOURCE_SAMPLE_KEYS[@]}"; do
+        u="$(sample_uri "${k%%/*}/$SAMPLE_MANIFEST_SEGMENT/${k#*/}")"
+        source_inputs+=("$u")
+        check_inputs+=("$u")
+      done
+    else
+      for k in "${PG_IS_DBLP_KEYS[@]}" "$PG_IS_DTD_KEY"; do
+        check_inputs+=("s3://$SCHOLARCHAIN_SAMPLE_BUCKET/$k")
+      done
+      for k in "${PG_IS_SOURCE_KEYS[@]}"; do
+        source_inputs+=("s3://$SCHOLARCHAIN_SAMPLE_BUCKET/$k")
+        check_inputs+=("s3://$SCHOLARCHAIN_SAMPLE_BUCKET/$k")
+      done
+    fi
     for u in "${check_inputs[@]}"; do
       [[ "$u" == "s3://$SCHOLARCHAIN_SAMPLE_BUCKET/$SAMPLE_PREFIX/"* ]] || die 3 "input outside the sample mirror: $u"
       meta="$(s3_head "$u")" || die 3 "sample input missing from the mirror: $u"
       marker "INPUT $u meta=${meta//$'\t'/ }"
+      if [[ "$INPUT_SET" != "$DEFAULT_INPUT_SET" ]]; then
+        # Manifest sets: every object must be listed and its size must match exactly.
+        want="$(pg_input_set_expected_bytes "${u#"s3://$SCHOLARCHAIN_SAMPLE_BUCKET/"}")" ||
+          die 3 "input not listed in the manifest: $u"
+        pg_size_matches "$meta" "$want" ||
+          die 3 "input size ${meta%%$'\t'*} differs from the manifest ($want bytes): $u"
+      fi
     done
     existing="$(s3_prefix_count "$SCHOLARCHAIN_CURATED_BUCKET" "$OUTPUT_CHECK_PREFIX")" ||
       die 3 "cannot list the output prefix"
@@ -531,13 +636,19 @@ dblp_glob="$dblp_dir/{$(
   IFS=,
   printf '%s' "${DBLP_SAMPLE_FILES[*]}"
 )}"
+dblp_dtd_uri="$dblp_dir/$DBLP_DTD_FILE"
+if [[ "$INPUT_SET" != "$DEFAULT_INPUT_SET" ]]; then
+  # Manifest set: every dblp-xml object is in one directory (pg_parse_input_set).
+  dblp_glob="$(pg_input_set_dblp_glob "$SCHOLARCHAIN_SAMPLE_BUCKET")" || die 3 "cannot build the DBLP input glob"
+  dblp_dtd_uri="s3://$SCHOLARCHAIN_SAMPLE_BUCKET/$PG_IS_DTD_KEY"
+fi
 
 if [[ "$STAGE" == "hadoop" ]]; then
   # DblpPipelineMain (Jobs.scala):
   #   <dblp.xml> <dblp.dtd> <outputBase> <snapshotId> <runId> [reducers] [oversize]
   DBLP_ARGS=(
-    "$dblp_glob" "$dblp_dir/$DBLP_DTD_FILE" "$OUTPUT_BASE" "$SNAPSHOT_ID" "$RUN_ID"
-    "$SMOKE_REDUCERS" "$SMOKE_OVERSIZE"
+    "$dblp_glob" "$dblp_dtd_uri" "$OUTPUT_BASE" "$SNAPSHOT_ID" "$RUN_ID"
+    "$REDUCERS" "$SMOKE_OVERSIZE"
   )
 
   # >>> SourcePipelineMain argument block. ALIGN WITH modules/hadoop/.../SourcePipelineMain.scala.
@@ -547,7 +658,7 @@ if [[ "$STAGE" == "hadoop" ]]; then
   # If the class contract changes, change only this block.
   SOURCE_ARGS=(
     "$OUTPUT_BASE" "$SNAPSHOT_ID" "$RUN_ID"
-    "$SMOKE_REDUCERS" "$SMOKE_EXPORT_PARTITIONS" "$SMOKE_MAX_BLOCK"
+    "$REDUCERS" "$EXPORT_PARTITIONS" "$SMOKE_MAX_BLOCK"
     "${source_inputs[@]}"
   )
   # <<< end SourcePipelineMain argument block.
@@ -564,7 +675,7 @@ else
   config_name="${SCHOLARCHAIN_SPARK_CONFIG_URI##*/}"
   SPARK_SUBMIT=(
     "spark-submit" "--deploy-mode" "cluster"
-    "--conf" "spark.sql.shuffle.partitions=$SPARK_SHUFFLE_PARTITIONS"
+    "--conf" "spark.sql.shuffle.partitions=$SHUFFLE_PARTITIONS"
     "--conf" "spark.dynamicAllocation.maxExecutors=4"
     "--files" "$SCHOLARCHAIN_SPARK_CONFIG_URI"
   )
@@ -582,8 +693,8 @@ else
       "--er" "${SCHOLARCHAIN_ER_DECISIONS_URI%/}"
       "--out" "$RUN_OUTPUT"
       "--cc-max-iterations" "$SPARK_CC_MAX_ITERATIONS"
-      "--shuffle-partitions" "$SPARK_SHUFFLE_PARTITIONS"
-      "--code-version" "$GIT_SHORT_SHA"
+      "--shuffle-partitions" "$SHUFFLE_PARTITIONS"
+      "--code-version" "${JAR_SHA:0:12}"
     )
     # <<< end PartAMain argument block.
     STEP_NAMES=("spark-part-a")
@@ -599,9 +710,9 @@ else
       "--lp-iterations" "$SPARK_LP_ITERATIONS"
       "--max-path-depth" "$SPARK_MAX_PATH_DEPTH"
       "--kcore-max-rounds" "$SPARK_KCORE_MAX_ROUNDS"
-      "--shuffle-partitions" "$SPARK_SHUFFLE_PARTITIONS"
+      "--shuffle-partitions" "$SHUFFLE_PARTITIONS"
       "--path-pairs" "$SCHOLARCHAIN_SPARK_PATH_PAIRS_URI"
-      "--code-version" "$GIT_SHORT_SHA"
+      "--code-version" "${JAR_SHA:0:12}"
     )
     # <<< end PartBMain argument block.
     STEP_NAMES=("spark-part-b")
@@ -610,6 +721,15 @@ else
   STEP_JSON=(
     "{\"Jar\":\"command-runner.jar\",\"Args\":$(json_array "${SPARK_SUBMIT[@]}" "--class" "${STEP_MAINS[0]}" "$JAR_URI" "${SPARK_ARGS[@]}")}"
   )
+fi
+# Burst profile only: one bounded cooldown step on the primary node (no YARN work), so managed
+# scale-in can be observed before TerminateCluster. The state machine's per-step timeout still applies.
+if ((COOLDOWN_SECONDS > 0)); then
+  cooldown_json="$(pg_cooldown_step_json "$COOLDOWN_SECONDS" "$STEP_TIMEOUT_SECONDS")" ||
+    die 2 "cooldown $COOLDOWN_SECONDS s must be 1..$PG_CAP_COOLDOWN_SECONDS and below the step timeout $STEP_TIMEOUT_SECONDS s"
+  STEP_NAMES+=("$COOLDOWN_STEP_NAME")
+  STEP_MAINS+=("command-runner.jar:sleep")
+  STEP_JSON+=("$cooldown_json")
 fi
 ((${#STEP_NAMES[@]} <= MAX_STEPS)) || die 2 "step count ${#STEP_NAMES[@]} exceeds MAX_STEPS=$MAX_STEPS"
 
@@ -658,6 +778,17 @@ write_record() { # status
     printf 'region=%s\n' "$SCHOLARCHAIN_AWS_REGION"
     printf 'stage=%s\n' "$STAGE"
     printf 'git_sha=%s\n' "$GIT_SHA"
+    printf 'jar_git_sha=%s\n' "$JAR_SHA"
+    printf 'profile=%s\n' "$PROFILE"
+    printf 'config_profile_reducers=%s export_partitions=%s shuffle_partitions=%s cooldown_seconds=%s\n' \
+      "$REDUCERS" "$EXPORT_PARTITIONS" "$SHUFFLE_PARTITIONS" "$COOLDOWN_SECONDS"
+    printf 'input_set=%s\n' "$INPUT_SET"
+    if [[ -n "$INPUT_SET_MANIFEST" ]]; then
+      printf 'input_set_manifest=%s\n' "$INPUT_SET_MANIFEST"
+      printf 'input_set_manifest_sha256=%s\n' "$INPUT_SET_MANIFEST_SHA256"
+      printf 'input_set_bytes=%s\n' "$PG_IS_TOTAL_BYTES"
+      for u in "${PG_IS_ENTRIES[@]}"; do printf 'input_set_object=%s\n' "$u"; done
+    fi
     printf 'execution=%s\n' "$EXECUTION_NAME"
     printf 'cluster_id=%s\n' "${cluster_id:-unknown}"
     printf 'jar_uri=%s\n' "$(redact_uri "$JAR_URI")"
@@ -673,13 +804,13 @@ write_record() { # status
     printf 'config_max_steps=%s\n' "$MAX_STEPS"
     case "$STAGE" in
       hadoop)
-        printf 'config_reducers=%s oversize=%s export_partitions=%s max_block=%s\n' "$SMOKE_REDUCERS" \
-          "$SMOKE_OVERSIZE" "$SMOKE_EXPORT_PARTITIONS" "$SMOKE_MAX_BLOCK"
+        printf 'config_reducers=%s oversize=%s export_partitions=%s max_block=%s\n' "$REDUCERS" \
+          "$SMOKE_OVERSIZE" "$EXPORT_PARTITIONS" "$SMOKE_MAX_BLOCK"
         for u in "${check_inputs[@]}"; do printf 'input=%s\n' "$(redact_uri "$u")"; done
         ;;
       *)
         printf 'config_shuffle_partitions=%s cc_max_iterations=%s lp_iterations=%s max_path_depth=%s kcore_max_rounds=%s\n' \
-          "$SPARK_SHUFFLE_PARTITIONS" "$SPARK_CC_MAX_ITERATIONS" "$SPARK_LP_ITERATIONS" "$SPARK_MAX_PATH_DEPTH" \
+          "$SHUFFLE_PARTITIONS" "$SPARK_CC_MAX_ITERATIONS" "$SPARK_LP_ITERATIONS" "$SPARK_MAX_PATH_DEPTH" \
           "$SPARK_KCORE_MAX_ROUNDS"
         printf 'config_uri=%s\n' "$(redact_uri "$SCHOLARCHAIN_SPARK_CONFIG_URI")"
         if [[ "$STAGE" == "spark-part-a" ]]; then
@@ -689,8 +820,15 @@ write_record() { # status
         fi
         ;;
     esac
-  } >"$RECORD_FILE"
-  marker "RECORD file=$RECORD_FILE status=$1"
+  } >"$WORK_DIR/run-record.txt"
+  # Repair F1: noclobber write; an existing record is never truncated. On refusal the record content
+  # is printed (never hidden) so it can be saved by hand.
+  if pg_write_new_file "$RECORD_FILE" <"$WORK_DIR/run-record.txt"; then
+    marker "RECORD file=$RECORD_FILE status=$1"
+  else
+    marker "RECORD-FAIL file=$RECORD_FILE exists or is not writable; it was NOT overwritten. Record content follows:"
+    sed "s/^/[$SCRIPT_NAME] RECORD-CONTENT /" "$WORK_DIR/run-record.txt"
+  fi
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -828,7 +966,10 @@ fi
 marker "CLUSTER id=${cluster_id:-unknown} (terminated by the state machine)"
 for idx in "${!submitted[@]}"; do
   marker "STEP-RESULT step=${submitted[$idx]} name=${STEP_NAMES[$idx]} main=${STEP_MAINS[$idx]} state=COMPLETED"
-  if [[ -n "$cluster_id" ]]; then print_step_counters "$cluster_id" "${submitted[$idx]}"; fi
+  # The cooldown step (burst profile) prints no counters; skip its log fetch.
+  if [[ -n "$cluster_id" && "${STEP_NAMES[$idx]}" != "$COOLDOWN_STEP_NAME" ]]; then
+    print_step_counters "$cluster_id" "${submitted[$idx]}"
+  fi
 done
 step_ok 6 "execution $EXECUTION_NAME SUCCEEDED"
 
