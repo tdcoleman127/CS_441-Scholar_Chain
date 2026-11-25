@@ -1,0 +1,16 @@
+{
+  "schema": "scholarchain-experiment/v1",
+  "id": "p15-d-query-load-c5",
+  "description": "Phase 15 D query load: 5 concurrent clients against the dev API in fixture mode for 120 s after a 30 s warm-up; client latency CSV plus ALB and ECS metrics; per-run cost share 0.17 of the D total 0.50 bound",
+  "kind": "query-load",
+  "environment": "dev",
+  "command": "load-tests/query-load.sh",
+  "args": ["--clients=5", "--duration=120", "--warmup=30"],
+  "max_duration_seconds": 300,
+  "max_concurrency": 5,
+  "max_cost_usd": 0.17,
+  "outputs": ["requests.csv", "summary.txt"],
+  "aws_access": "read-only",
+  "metric_queries": "experiments/phase-15/metrics/query-load.json",
+  "dataset_snapshot": "fixture-localfixture"
+}

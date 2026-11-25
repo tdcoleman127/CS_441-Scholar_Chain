@@ -1,0 +1,146 @@
+# Phase 15 experiment plan (design only; nothing in this directory has been run).
+# Owner: experiment-engineer. Status: DRAFT, revision 2 (review-03 findings F-1 to F-4), not committed.
+# Every run must start from a COMMITTED manifest (scripts/run-experiment.sh refuses untracked ones).
+# The pipeline *.json manifests deliberately carry FILL placeholders that fail the run-experiment.sh
+# parser (pipeline_run_id and UTC regexes), so none of them can run until it is filled and committed.
+plan_id: phase-15-pipeline-elasticity
+plan_version: 2
+work_order: >-
+  Phase 15 Step 1 (experiment design) and its repair after review-03, orchestrator work orders
+  2026-11-24 and 2026-11-25. Human decision option A (docs/agent-runs/phase-15/prompt.md): runtime stays
+  in fixture mode; the bounded DBLP pipeline runs on EMR through scripts/run-bounded-pipeline.sh
+  (deploy-engineer); EMR managed scaling enabled with emr_core_max_instance_count = 3.
+designed_at_commit: 8fb66054e14a8183c5bb42cda80ccf5a7303ea18   # design baseline only
+run_commit_sha: FILL_AT_RUN_TIME   # run-experiment.sh records git_sha in run.json; the pipeline record holds git_sha (HEAD) and jar_git_sha
+region: us-east-1
+environment: dev
+
+approval:
+  human_gate_file: docs/agent-runs/phase-15/human-gate.md
+  status: RECORDED 2026-11-25   # essentials E1-E11; Experiment B fixes D1, D2, D3, S1; emr_core_max_instance_count = 3
+  approved_cost_bounds_usd_estimated: {A: 2.00, F: 1.50, D: 0.50, B: 3.00, B0: 0.60, phase_total_max: 8.00}
+  per_run_shares_in_manifests: "A: 0.67 + 0.67 + 0.66 = 2.00; D: 0.17 + 0.17 + 0.16 = 0.50; B: 3.00 (one run); F1: 1.50 (one run)"
+  escalation: any run that would exceed its bound, the concurrency, or the duration goes back to the human first
+
+dataset:
+  first_run_input_set: sample-v1   # SCHOLARCHAIN_PIPELINE_INPUT_SET unset or sample-v1: the built-in synthetic sample set
+  snapshot_id: sample-manifest-v1   # SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID left UNSET so the script default matches the inputs
+  manifest: datasets/samples/SHA256SUMS
+  manifest_sha256: 05517c80b66ad3454c2c2b93ddff1c9bab7c4980a0950b756252d9a21b560ad2
+  s3_mirror: s3://<sample bucket>/samples/<source>/manifest_version=1/   # pipeline preflight head-objects each file
+  files_sha256:
+    arxiv/arxiv-oai-sample.xml: 392f94c165c4c5744f3a1bd090319ecb3d1001e31743019dbb9ebb2c54970851
+    crossref/crossref-works-sample.jsonl: a52e792af2231c000e9ef3ed36ed5912d7a222dca53f801d5756f081d3d151b3
+    dblp/dblp-malformed.xml: 248e5866fa03e6eff42b613dfecdf5c02872e7ace69b5e3651505e8bfd64892a
+    dblp/dblp-sample.xml: e8113ccc7e103fc9cb825cc79445722d67046660669e23676fa922fa535be76a
+    dblp/dblp.dtd: 2d864498f9eef9298662df11e3874171ff24cd4a21ab5974f1369c90acdb1ef6
+    openalex/openalex-works-sample.jsonl: b55b9e82ed029cb3a4e65d790a815769514fc0d29ad496a73ceb16e887fe78f6
+    opencitations/opencitations-index-sample.csv: eddfb3b453b5119a8a25d0f53d86f5dc1a1713f2654f42e5c8c54c5b2a40ffdf
+  second_run_input_set: >-
+    Real-DBLP bounded extract (approved in human-gate.md): SCHOLARCHAIN_PIPELINE_INPUT_SET=<name> with the
+    committed manifest datasets/input-sets/<name>.tsv written by dataset-engineer (not present yet). The
+    snapshot ID then comes from that manifest; SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID stays unset or equal to it
+    (the script refuses a mismatch). That run gets its own new manifests (ids ...-real-...), never a
+    re-fill of a sample-v1 manifest.
+  size_note: The sample-v1 corpus is 29,249 bytes (dblp-sample.xml is 6 records).
+
+configuration_fixed_for_all_runs:   # verify against the applied Terraform state before the first run (read-only)
+  emr_release_label: emr-7.14.0
+  emr_instance_type: m5.xlarge (primary and core, On-Demand)
+  emr_core_instance_count: 2
+  emr_core_max_instance_count: 3   # human-gate.md
+  managed_scaling: "ComputeLimits UnitType=Instances, Minimum=2, Maximum=3, MaximumOnDemand=3, MaximumCore=3 (core nodes only; fix D1, modules/workflow/main.tf lines 90-103)"
+  enable_nat_gateway: "false except during the B window (fix D2); the managed-scaling metrics collector needs egress to scale"
+  emr_step_timeout_seconds: 3600
+  emr_idle_timeout_seconds: 1800
+  emr_max_steps: 6
+  pipeline_profiles:   # SCHOLARCHAIN_PIPELINE_PROFILE (fix D3); thresholds and iteration counts never change
+    default: {reducers: 2, export_partitions: 2, spark_shuffle_partitions: 4, cooldown_step_seconds: 0}
+    burst: {reducers: 24, export_partitions: 8, spark_shuffle_partitions: 48, cooldown_step_seconds: 600}
+  fixed_sizes_both_profiles: {SMOKE_OVERSIZE: 50, SMOKE_MAX_BLOCK: 500, SPARK_CC_MAX_ITERATIONS: 20,
+                              SPARK_LP_ITERATIONS: 10, SPARK_MAX_PATH_DEPTH: 4, SPARK_KCORE_MAX_ROUNDS: 20}
+  spark_config:
+    file: modules/spark/conf/bounded-dev.conf   # window 2015-2025, bounded EMR runs only
+    s3_uri: s3://<artifacts bucket>/artifacts/spark-conf/<git sha>/bounded-dev.conf
+    path_pairs_file: modules/spark/conf/bounded-dev-path-pairs.txt
+    path_pairs_s3_uri: s3://<artifacts bucket>/artifacts/spark-conf/<git sha>/bounded-dev-path-pairs.txt
+    note: The EMR instance role and the runner preflight read only <artifacts bucket>/artifacts/*. The S3 copy is tied to the commit only by <git sha> in its key; experiment-engineer records its ETag and size (read-only head-object) in raw-supplement/.
+  entity_resolution: The human runs ResolveMain off-cluster between the hadoop and spark-part-a stages and supplies the decisions directory URI (holds _DECISIONS_MANIFEST.json; not in the raw or sample bucket).
+  runtime_mode: fixture
+  rule: No production code, threshold, or configuration changes between runs of one experiment. A change means a new manifest and a new run, reported separately.
+
+run_id_sources:
+  pipeline: >-
+    SCHOLARCHAIN_RUN_ID=run:v1:<64 hex>, chosen BEFORE the run and written into the committed manifest's
+    pipeline_run_id; deploy-engineer exports the same value. The script echoes it as "RUN run_id=".
+  experiment: run-experiment.sh derives <id>-<UTC yyyymmddThhmmssZ>-<sha12> and creates experiments/results/<id>/<run-id>/.
+
+record_paths:
+  rule: >-
+    Every pipeline execution uses a NEW SCHOLARCHAIN_PIPELINE_RECORD_FILE under reports/deployments/phase-15/
+    named <experiment>-<stage>-attemptN.record. The script refuses an existing path (exit 2, before any
+    AWS call). A rerun is a new attempt: new record path (attemptN+1), new SCHOLARCHAIN_RUN_ID, new committed
+    manifest, and the failed attempt stays in the record.
+
+raw_output_paths:   # immutable after collection
+  collection_runs: experiments/results/<manifest id>/<run id>/ (manifest.json, command.log, metrics/, run.json, SHA256SUMS; sealed read-only by run-experiment.sh)
+  pipeline_records: reports/deployments/phase-15/<experiment>-<stage>-attemptN.record (deploy-engineer)
+  pipeline_stdout: captured by deploy-engineer in its report (PROFILE, INPUT-SET, STEP-RESULT, JOB, LARGEST-BLOCK, PART-A, PART-B lines)
+  supplemental_read_only: experiments/phase-15/<exp>/raw-supplement/<UTC stamp>/ (emr describe-cluster, list-steps, list-instance-groups, cloudwatch describe-alarm-history, s3api head-object of the Spark files; written once, then checksummed)
+
+timestamp_sync: >-
+  All sources are UTC. CloudWatch timestamps (get-metric-data, TimestampAscending), Step Functions and EMR
+  API timestamps, and the scripts' started/ended UTC lines are joined on UTC. Each scale-out and scale-in
+  event is tied to a TotalNodesRequested/TotalNodesRunning change and to the instance-group state change.
+
+cost_assumptions_estimated: >-
+  ESTIMATED, not verified against the Pricing API: m5.xlarge On-Demand about USD 0.192/h plus the EMR
+  uplift about USD 0.048/h, so about USD 0.24 per node-hour; one transient 3-node cluster for about
+  25 min is about USD 0.30. NAT gateway (B window only) about USD 0.05/h plus USD 0.045/GB (infra
+  variable description). Step Functions, S3 and CloudWatch get-metric-data are cents. The always-on dev
+  baseline (ALB, ECS) is not attributed to the experiments.
+
+experiments:
+  A: {plan: A-baseline/plan.yaml, status: designed, cost_bound_usd: 2.00}
+  B: {plan: B-burst/plan.yaml, status: designed, cost_bound_usd: 3.00}
+  B0: {plan: B-burst/plan.yaml, status: "designed; optional null control", cost_bound_usd: 0.60}
+  C: {plan: C-not-run.yaml, status: not run}
+  D: {plan: D-query-load/plan.yaml, status: "designed; optional; load generator not yet written", cost_bound_usd: 0.50}
+  E: {plan: E-not-run.yaml, status: not run}
+  F: {plan: F-failure/plan.yaml, status: designed, cost_bound_usd: 1.50}
+
+run_order:   # one execution or cluster at a time (script refusal)
+  - A hadoop (NAT off, default profile)
+  - human runs ResolveMain on the A hadoop output
+  - F1 spark-part-a with the invalid config (expected FAILED)
+  - A spark-part-a with bounded-dev.conf (also the F2 recovery)
+  - A spark-part-b
+  - NAT on (human apply), then B hadoop burst, then collection, then NAT off (human apply)
+  - D query load at 1, 5, 10 clients (optional)
+
+metric_query_files:
+  - experiments/phase-15/metrics/emr-pipeline.json
+  - experiments/phase-15/metrics/states-pipeline.json
+  - experiments/phase-15/metrics/query-load.json
+metric_query_note: >-
+  The query files use CloudWatch SEARCH expressions, so no account ID, cluster ID, or ARN is committed.
+  Before the first run, experiment-engineer verifies (one read-only get-metric-data call over a past
+  window) that every SEARCH returns the expected series; a query that returns nothing is fixed in a new
+  commit before any run, never after.
+
+ordering_constraints:   # scripts as approved in review-02 (S1 fix)
+  - run-bounded-pipeline.sh now tolerates untracked or modified files under reports/deployments/** and experiments/results/**; any other dirty entry, and any deleted, staged-added, renamed, copied, or type-changed entry, still blocks.
+  - The jar S3 key may name HEAD or an ancestor of HEAD whose diff to HEAD touches only experiments/**, reports/**, docs/agent-runs/**. Committing filled manifests or results therefore needs no jar re-upload.
+  - The Spark files under artifacts/spark-conf/<git sha>/ are keyed by the commit they were uploaded from; that SHA is recorded per run.
+
+blockers_status:
+  S1: RESOLVED by infra-engineer (clean-tree and ancestor-jar relaxation; review-02 APPROVE)
+  S2: RESOLVED by infra-engineer (burst profile D3, input-set option; review-02 APPROVE). Whether the sample-v1 input with the burst profile keeps YARN containers pending long enough to trigger a scale-out is an open empirical question; the result is reported either way.
+  S3: RESOLVED by human decision (the human runs ResolveMain between the hadoop and Spark stages)
+  S4:
+    gap: run-experiment.sh collects only cloudwatch get-metric-data (no alarm history, instance-group events, or step timings)
+    interim: experiment-engineer writes read-only CLI output once into raw-supplement/
+    owner: infra-engineer (optional enhancement)
+  S5:
+    gap: No load generator exists (load-tests/ is empty)
+    owner: experiment-engineer (load-tests/query-load.sh, see D-query-load/plan.yaml)

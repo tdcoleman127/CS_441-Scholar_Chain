@@ -1,0 +1,18 @@
+[
+  {"Id": "sfnstarted", "Label": "ExecutionsStarted", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/States,StateMachineArn} MetricName=\"ExecutionsStarted\" pipeline', 'Sum', 60)"},
+  {"Id": "sfnsucceeded", "Label": "ExecutionsSucceeded", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/States,StateMachineArn} MetricName=\"ExecutionsSucceeded\" pipeline', 'Sum', 60)"},
+  {"Id": "sfnfailed", "Label": "ExecutionsFailed", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/States,StateMachineArn} MetricName=\"ExecutionsFailed\" pipeline', 'Sum', 60)"},
+  {"Id": "sfntimedout", "Label": "ExecutionsTimedOut", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/States,StateMachineArn} MetricName=\"ExecutionsTimedOut\" pipeline', 'Sum', 60)"},
+  {"Id": "sfntime", "Label": "ExecutionTime", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/States,StateMachineArn} MetricName=\"ExecutionTime\" pipeline', 'Maximum', 60)"},
+  {"Id": "emrapps", "Label": "AppsRunning", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ElasticMapReduce,JobFlowId} MetricName=\"AppsRunning\"', 'Maximum', 60)"},
+  {"Id": "emrappsfailed", "Label": "AppsFailed", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ElasticMapReduce,JobFlowId} MetricName=\"AppsFailed\"', 'Maximum', 60)"},
+  {"Id": "emrcorerunning", "Label": "CoreNodesRunning", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ElasticMapReduce,JobFlowId} MetricName=\"CoreNodesRunning\"', 'Maximum', 60)"}
+]

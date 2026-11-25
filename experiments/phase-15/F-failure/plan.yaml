@@ -1,0 +1,84 @@
+# Experiment F: one safe failure and recovery of a pipeline execution.
+# Owner: experiment-engineer (design, collection). Pipeline executions: deploy-engineer.
+experiment: F
+kind: failure-recovery
+status: designed, not run; cost bound approved in docs/agent-runs/phase-15/human-gate.md (F 1.50)
+cost_bound_usd: 1.50   # ESTIMATED: one failing execution (cluster up about 15-20 min, about USD 0.25); the recovery execution is counted in A; plus margin
+
+why_not_an_invalid_input_path: >-
+  run-bounded-pipeline.sh head-objects or lists every input before it starts the execution and exits 3
+  on a missing input ("sample input missing", "ER decisions manifest missing", "hadoop output missing",
+  "Part A run directory is empty"). That proves the preflight refusal but starts no execution, so it
+  exercises no step failure, no cluster termination on the failure path, and no pipeline-failed alarm.
+  One such refusal is free and is included below as F0.
+
+design:
+  F0_preflight_refusal:   # optional, no cost, no execution
+    what: spark-part-a with SCHOLARCHAIN_ER_DECISIONS_URI pointing to an empty scratch prefix in the curated bucket
+    expected: exit 3 "ER decisions manifest missing"; no Step Functions execution; nothing written
+    record_path: none (the script writes a record only after an execution starts)
+  F1_step_failure:
+    what: >-
+      spark-part-a with valid inputs (the A hadoop output and the human's ER decisions) but
+      SCHOLARCHAIN_SPARK_CONFIG_URI pointing to experiments/phase-15/F-failure/invalid-config-missing-graph-keys.conf,
+      uploaded once by the HUMAN to the readable prefix
+      s3://<artifacts bucket>/artifacts/experiments/phase-15/f1/invalid-config-missing-graph-keys.conf
+      (the runner preflight and the EMR instance role read only <artifacts bucket>/artifacts/*).
+    why_safe: >-
+      PartAMain loads the config before creating the SparkSession and exits 2 on a ConfigLoader error
+      (modules/spark/.../PartA.scala lines 1235-1239), so it writes no output. Nothing is deleted or
+      overwritten. Production code, thresholds, and bounded-dev.conf are unchanged.
+    expected: >-
+      Preflight passes (the object exists and is readable); EMR step FAILED; the state machine stops later
+      steps and terminates the cluster (terminate on every path); execution FAILED; run-bounded-pipeline.sh
+      exits 4 with RESULT status=FAILED and writes its record; AWS/States ExecutionsFailed = 1 in that
+      minute; alarm scholarchain-dev-pipeline-failed goes to ALARM within one 300 s period and back to OK
+      after a period with no failures.
+    retry_behavior_to_report: >-
+      The state machine retry policy for the EMR step (if any) is read from the execution history
+      (deploy-engineer's record, or describe-execution with the read-only profile). Whatever it shows is
+      reported; nothing is assumed.
+  F2_recovery:
+    what: >-
+      The same spark-part-a inputs with SCHOLARCHAIN_SPARK_CONFIG_URI =
+      s3://<artifacts bucket>/artifacts/spark-conf/<git sha>/bounded-dev.conf and a new SCHOLARCHAIN_RUN_ID.
+      This is the A spark-part-a execution, run immediately after F1 (one execution serves both; documented
+      in both records).
+    expected: execution SUCCEEDED, PART-A output written, alarm returns to OK.
+
+manifests:
+  F1: experiments/phase-15/F-failure/manifest-f1-step-failure.json
+  F2: experiments/phase-15/A-baseline/manifest-spark-part-a.json
+
+commands:
+  human_upload_once: "aws s3 cp experiments/phase-15/F-failure/invalid-config-missing-graph-keys.conf s3://<artifacts bucket>/artifacts/experiments/phase-15/f1/invalid-config-missing-graph-keys.conf --profile <human write profile>   # human only; agents cannot write to S3"
+  F1_pipeline: |   # deploy-engineer; values from terraform output (names only here)
+    export SCHOLARCHAIN_AWS_REGION=us-east-1
+    export SCHOLARCHAIN_PIPELINE_STATE_MACHINE_ARN=<pipeline.state_machine_arn>
+    export SCHOLARCHAIN_SAMPLE_BUCKET=<sample bucket> SCHOLARCHAIN_CURATED_BUCKET=<curated bucket>
+    export SCHOLARCHAIN_RAW_BUCKET=<raw bucket> SCHOLARCHAIN_EMR_LOG_URI=<pipeline.emr_log_uri>
+    export AWS_PROFILE=<profile that assumes scholarchain-dev-pipeline-runner>
+    unset SCHOLARCHAIN_PIPELINE_PROFILE SCHOLARCHAIN_PIPELINE_INPUT_SET SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID
+    export SCHOLARCHAIN_PIPELINE_STAGE=spark-part-a
+    export SCHOLARCHAIN_SPARK_JAR_URI=<jar URI whose key contains HEAD or an allowed ancestor SHA>
+    export SCHOLARCHAIN_SPARK_CONFIG_URI=s3://<artifacts bucket>/artifacts/experiments/phase-15/f1/invalid-config-missing-graph-keys.conf
+    export SCHOLARCHAIN_HADOOP_RUN_OUTPUT=<A hadoop RESULT output=>
+    export SCHOLARCHAIN_ER_DECISIONS_URI=<decisions directory from the human's ResolveMain run>
+    export SCHOLARCHAIN_RUN_ID=<pipeline_run_id from manifest-f1-step-failure.json>
+    export SCHOLARCHAIN_PIPELINE_RECORD_FILE=reports/deployments/phase-15/F1-spark-part-a-invalid-config-attempt1.record   # a rerun needs a new path
+    bash scripts/run-bounded-pipeline.sh dev   # expected exit 4
+  F2_pipeline: see A-baseline/plan.yaml commands.stage_spark_part_a (record A-spark-part-a-attempt1.record)
+  collection: |   # experiment-engineer, after the window ends; read-only; ask prompt
+    export SCHOLARCHAIN_AWS_REGION=us-east-1 SCHOLARCHAIN_AWS_READONLY_PROFILE=scholarchain-readonly
+    bash scripts/run-experiment.sh experiments/phase-15/F-failure/manifest-f1-step-failure.json
+  supplemental_read_only: |
+    aws cloudwatch describe-alarm-history --alarm-name scholarchain-dev-pipeline-failed --start-date <window start> --end-date <window end> --profile scholarchain-readonly --region us-east-1
+    aws emr list-steps --cluster-id <id> --profile scholarchain-readonly --region us-east-1   # FailureDetails
+
+metrics_to_collect:
+  cloudwatch: experiments/phase-15/metrics/states-pipeline.json
+  other: [alarm state history (S4 gap: not collected by run-experiment.sh), step FailureDetails, cluster termination reason and time, script exit code and RESULT line]
+no_data_destruction: true
+limitations:
+  - This is an input-validation failure, not a worker termination or a transient downstream fault; it does not exercise SQS dead-letter or idempotent message replay (no queue consumer in this build).
+  - The uploaded invalid config stays in the artifacts bucket after the run; removing it is a human decision, not part of this experiment.

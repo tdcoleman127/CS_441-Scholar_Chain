@@ -1,0 +1,17 @@
+{
+  "schema": "scholarchain-experiment/v1",
+  "id": "p15-b-burst-hadoop",
+  "description": "Phase 15 B burst: hadoop stage on sample-v1 with SCHOLARCHAIN_PIPELINE_PROFILE burst, EMR managed scaling core 2 to 3, NAT on for the window; node counts, YARN pending containers and memory before, during and after",
+  "kind": "pipeline-burst",
+  "environment": "dev",
+  "command": "none",
+  "max_duration_seconds": 600,
+  "max_concurrency": 1,
+  "max_cost_usd": 3,
+  "aws_access": "read-only",
+  "metric_queries": "experiments/phase-15/metrics/emr-pipeline.json",
+  "metrics_start_utc": "FILL-YYYY-MM-DDTHH:MM:SSZ",
+  "metrics_end_utc": "FILL-YYYY-MM-DDTHH:MM:SSZ",
+  "dataset_snapshot": "sample-manifest-v1",
+  "pipeline_run_id": "run:v1:FILL"
+}

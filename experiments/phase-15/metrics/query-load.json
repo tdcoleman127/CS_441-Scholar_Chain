@@ -1,0 +1,20 @@
+[
+  {"Id": "albp50", "Label": "TargetResponseTime p50", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"TargetResponseTime\" scholarchain', 'p50', 60)"},
+  {"Id": "albp95", "Label": "TargetResponseTime p95", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"TargetResponseTime\" scholarchain', 'p95', 60)"},
+  {"Id": "albp99", "Label": "TargetResponseTime p99", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"TargetResponseTime\" scholarchain', 'p99', 60)"},
+  {"Id": "albrequests", "Label": "RequestCount", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"RequestCount\" scholarchain', 'Sum', 60)"},
+  {"Id": "albtarget5xx", "Label": "HTTPCode_Target_5XX_Count", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"HTTPCode_Target_5XX_Count\" scholarchain', 'Sum', 60)"},
+  {"Id": "albtarget4xx", "Label": "HTTPCode_Target_4XX_Count", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"HTTPCode_Target_4XX_Count\" scholarchain', 'Sum', 60)"},
+  {"Id": "ecscpu", "Label": "ECS CPUUtilization", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ECS,ClusterName,ServiceName} MetricName=\"CPUUtilization\" scholarchain', 'Average', 60)"},
+  {"Id": "ecsmem", "Label": "ECS MemoryUtilization", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ECS,ClusterName,ServiceName} MetricName=\"MemoryUtilization\" scholarchain', 'Average', 60)"},
+  {"Id": "ecstasks", "Label": "RunningTaskCount (Container Insights; empty if not enabled)", "ReturnData": true,
+   "Expression": "SEARCH('{ECS/ContainerInsights,ClusterName,ServiceName} MetricName=\"RunningTaskCount\" scholarchain', 'Maximum', 60)"}
+]

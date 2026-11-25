@@ -1,0 +1,20 @@
+# Experiment E (retrieval modes): NOT RUN. Owner: experiment-engineer.
+experiment: E
+kind: retrieval-modes
+status: not run
+decided_in: Phase 15 option A (docs/agent-runs/phase-15/prompt.md): E reduced or recorded as not run, with the reason
+reason: >-
+  The deployed runtime stays in fixture mode (runtime_mode = fixture; it serves the synthetic
+  LocalFixture release). In this build there is no live graph or vector retrieval to compare: the AWS
+  runtime composes an unavailable graph store (no Neptune adapter wired, smoke-test.sh check 2 note), the
+  S3 Vectors semantic retriever is not passed by AwsComposition (semantic = None), and no vector data is
+  ingested (docs/architecture.md lines 146 and 204; docs/data-lineage.md line 114). Graph-only,
+  vector-only, and fused modes would all return fixture answers, so a comparison would be meaningless.
+offline_substitute: >-
+  Retrieval and groundedness evaluation over the fixture belongs to the Phase 16 evaluation
+  (experiments/phase-16/), not to a live retrieval-modes run.
+what_would_unblock_it: >-
+  A Neptune graph adapter and semantic retriever wired into AwsComposition (service-engineer,
+  storage-engineer, rag-engineer), loaded data, runtime_mode aws, and a deployment.
+cost: 0
+raw_data: none

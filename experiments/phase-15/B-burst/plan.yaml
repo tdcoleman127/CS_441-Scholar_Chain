@@ -1,0 +1,79 @@
+# Experiment B: Hadoop and Spark burst with EMR managed scaling (scale-out and scale-in).
+# Owner: experiment-engineer (design, collection). Pipeline executions: deploy-engineer.
+experiment: B
+kind: pipeline-burst
+status: designed, not run; cost bound approved in docs/agent-runs/phase-15/human-gate.md (B 3.00, B0 0.60)
+cost_bound_usd: 3.00   # ESTIMATED: up to 1 primary + 3 core m5.xlarge for up to 60 min (about USD 0.96), NAT about USD 0.10, plus margin
+max_wall_clock: 90 min per execution, plus the two NAT applies
+manifest: experiments/phase-15/B-burst/manifest-hadoop-burst.json
+
+configuration_change_versus_A:   # configuration only; no production algorithm or threshold changes
+  - SCHOLARCHAIN_PIPELINE_PROFILE=burst (fix D3): reducers 2 -> 24, export partitions 2 -> 8, Spark shuffle partitions 4 -> 48, plus one final cooldown step (sleep 600) so a managed scale-in can be observed before TerminateCluster
+  - enable_nat_gateway=true for this window only (fix D2), so the managed-scaling metrics collector has egress
+  - input set and snapshot unchanged from A (sample-v1, SNAPSHOT_ID unset = sample-manifest-v1)
+  - EMR managed scaling core 2..3 (fixes D1; emr_core_max_instance_count = 3)
+why_it_may_scale: >-
+  With 24 reducers and 8 export partitions, YARN must queue more containers than 2 m5.xlarge core nodes
+  run at once, so ContainerPending should rise above 0 during the reduce phase. Whether it stays above 0
+  long enough for managed scaling to add the third core node on a 29 KB input is an open question; the
+  result is reported either way, and a null result is not retuned in place.
+
+nat_window_steps:   # human applies; infra-engineer plans; no agent mutates AWS
+  1: infra-engineer produces a plan with enable_nat_gateway = true (only that change); the human reviews the add/change/destroy counts and applies it
+  2: experiment-engineer records the apply time (UTC) and verifies read-only that the NAT gateway is available and the data-subnet default route exists (ec2 describe-nat-gateways, describe-route-tables)
+  3: fill and commit manifest-hadoop-burst.json (run ID; window = planned start - 10 min to planned start + 90 min)
+  4: deploy-engineer runs the burst block below
+  5: experiment-engineer waits until the window ends, then runs the collection and the supplemental reads
+  6: infra-engineer produces a plan with enable_nat_gateway = false; the human applies it right after collection; experiment-engineer records the NAT on and off times for the cost estimate
+  7: if the run fails, NAT still goes off at step 6; a retry is a new attempt (new record path, run ID, manifest) inside a new approved NAT window
+
+commands:
+  pipeline_burst: |   # deploy-engineer; values from terraform output (names only here)
+    export SCHOLARCHAIN_AWS_REGION=us-east-1
+    export SCHOLARCHAIN_PIPELINE_STATE_MACHINE_ARN=<pipeline.state_machine_arn>
+    export SCHOLARCHAIN_SAMPLE_BUCKET=<sample bucket> SCHOLARCHAIN_CURATED_BUCKET=<curated bucket>
+    export SCHOLARCHAIN_RAW_BUCKET=<raw bucket> SCHOLARCHAIN_EMR_LOG_URI=<pipeline.emr_log_uri>
+    export AWS_PROFILE=<profile that assumes scholarchain-dev-pipeline-runner>
+    export SCHOLARCHAIN_PIPELINE_STAGE=hadoop
+    export SCHOLARCHAIN_PIPELINE_PROFILE=burst
+    unset SCHOLARCHAIN_PIPELINE_INPUT_SET SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID   # sample-v1 inputs, snapshot sample-manifest-v1
+    export SCHOLARCHAIN_HADOOP_JAR_URI=<jar URI whose key contains HEAD or an allowed ancestor SHA>
+    export SCHOLARCHAIN_RUN_ID=<pipeline_run_id from manifest-hadoop-burst.json>
+    export SCHOLARCHAIN_PIPELINE_RECORD_FILE=reports/deployments/phase-15/B-hadoop-burst-attempt1.record   # a rerun needs a new path
+    bash scripts/run-bounded-pipeline.sh dev
+    # expect the PROFILE line: profile=burst reducers=24 export_partitions=8 shuffle_partitions=48 cooldown_seconds=600 input_set=sample-v1
+  collection: |   # experiment-engineer, after the window ends; read-only; ask prompt
+    export SCHOLARCHAIN_AWS_REGION=us-east-1 SCHOLARCHAIN_AWS_READONLY_PROFILE=scholarchain-readonly
+    bash scripts/run-experiment.sh experiments/phase-15/B-burst/manifest-hadoop-burst.json
+  supplemental_read_only: |
+    aws emr describe-cluster --cluster-id <id> --profile scholarchain-readonly --region us-east-1   # ManagedScalingPolicy
+    aws emr list-instance-groups --cluster-id <id> --profile scholarchain-readonly --region us-east-1   # requested and running counts
+    aws emr list-steps --cluster-id <id> --profile scholarchain-readonly --region us-east-1   # cooldown step timing
+
+second_run_real_extract:   # approved in human-gate.md; needs its own manifest when the input set exists
+  input: SCHOLARCHAIN_PIPELINE_INPUT_SET=<name>, committed datasets/input-sets/<name>.tsv (dataset-engineer; at most 512 MiB; not present yet)
+  snapshot: comes from the input-set manifest; SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID unset (or exactly equal; the script refuses a mismatch)
+  manifest: new file manifest-hadoop-burst-real.json with dataset_snapshot = the manifest's snapshot ID; record path B-hadoop-burst-real-attempt1.record
+  rule: a separate experiment run, reported separately from the sample-v1 burst
+
+optional_null_control_B0:
+  description: >-
+    Default profile on sample-v1 with managed scaling attached and NAT on (same window as B, run first).
+    It shows the policy attached and records whether any scaling happens without the burst profile.
+    A negative result here does NOT satisfy the Phase 15 gate.
+  cost_bound_usd: 0.60
+  manifest: same shape as manifest-hadoop-burst.json with id p15-b0-null-control-hadoop, kind pipeline-baseline, max_cost_usd 0.6, a new pipeline_run_id; record path B0-hadoop-default-attempt1.record
+
+metrics_to_collect:
+  cloudwatch: experiments/phase-15/metrics/emr-pipeline.json
+  key_series: [TotalNodesRequested, TotalNodesRunning, CoreNodesRequested, CoreNodesRunning, TotalUnitsRequested, TotalUnitsRunning, ContainerPending, ContainerAllocated, YARNMemoryAvailablePercentage, AppsPending]
+  windows: before (window start to first step start), during (step run), after (cooldown step to cluster termination)
+  scale_event_evidence: >-
+    A scale-out is a TotalNodesRequested increase followed by TotalNodesRunning increase, with
+    ContainerPending > 0 in the preceding minutes. A scale-in is the reverse after ContainerPending
+    returns to 0, normally during the 600 s cooldown step. Each event is reported with its UTC minute and
+    the metric values.
+gate_check: at least one scale-out and one scale-in event with metric evidence; otherwise reported as not shown
+limitations:
+  - The cooldown step is 600 s; if managed scaling has not scaled in by then, termination ends the run and the report says so.
+  - Managed scaling decisions are not logged per decision in CloudWatch; the evidence is the node-count series.

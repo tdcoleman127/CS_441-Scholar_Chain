@@ -1,0 +1,39 @@
+# Experiment D (optional, low cost): query load against the live dev API in fixture mode.
+# Owner: experiment-engineer (design, load generator, collection).
+experiment: D
+kind: query-load
+status: designed, not run; cost bound approved in docs/agent-runs/phase-15/human-gate.md (D 0.50); load generator NOT WRITTEN (load-tests/ is empty)
+cost_bound_usd: 0.50   # ESTIMATED: ALB LCU and ECS already running; fixture mode makes no model calls; CloudWatch reads are cents; per-run shares 0.17 / 0.17 / 0.16
+levels: [1, 5, 10]   # concurrent clients; reduced from the specification's 1/10/50/100 for budget and the rate limit
+duration_per_level_seconds: 120   # plus 30 s warm-up excluded from the statistics
+manifests:
+  c1: experiments/phase-15/D-query-load/manifest-c1.json
+  c5: experiments/phase-15/D-query-load/manifest-c5.json
+  c10: experiments/phase-15/D-query-load/manifest-c10.json
+
+load_generator_to_write:   # experiment-engineer territory; not written in this step (time box)
+  path: load-tests/query-load.sh
+  size: about 150-200 lines of bash using curl and date (no new dependency)
+  interface: "bash load-tests/query-load.sh dev --clients=<n> --duration=<s> --warmup=<s>  (args from the manifest; run-experiment.sh passes dev first)"
+  behavior:
+    - refuses clients > SCHOLARCHAIN_EXPERIMENT_MAX_CONCURRENCY and duration > SCHOLARCHAIN_EXPERIMENT_MAX_DURATION_SECONDS
+    - n worker loops, each sending POST /v1/query (the same bounded body as smoke-test.sh check 4, a fresh Idempotency-Key per request) back to back
+    - API key from SCHOLARCHAIN_SMOKE_API_KEY through a mode-600 header file, never on the command line or in logs
+    - writes one CSV row per request to $SCHOLARCHAIN_EXPERIMENT_OUTPUT_DIR/requests.csv (utc_start, worker, http_status, error_code, latency_ms from curl time_total)
+    - writes summary.txt (count, throughput, error rate, p50/p95/p99 by nearest rank) computed from requests.csv by a committed derivation, never edited
+  outputs_declared: [requests.csv, summary.txt]
+
+what_this_measures_honestly:
+  - The API enforces a per-principal rate limit of 2 requests/s with burst 10 (smoke-test.sh header, ServiceSettings defaults). With one API key, levels 5 and 10 will mostly measure the rate limiter (429 responses), not service capacity. Results report 429 separately from 5xx.
+  - Dev runs at most one api task (api_desired_count 0 or 1), so no ECS scale-out is expected; task count is recorded to show it stayed constant.
+  - Fixture mode answers from the in-process LocalFixture; there is no Neptune, vector, or LLM latency to measure.
+
+commands:
+  collection_per_level: |   # experiment-engineer; ask prompt; the API key is set by the human in the shell
+    export SCHOLARCHAIN_AWS_REGION=us-east-1 SCHOLARCHAIN_SMOKE_BASE_URL=<terraform output runtime.alb_base_url> SCHOLARCHAIN_SMOKE_API_KEY=<human sets>
+    bash scripts/run-experiment.sh experiments/phase-15/D-query-load/manifest-c1.json
+    bash scripts/run-experiment.sh experiments/phase-15/D-query-load/manifest-c5.json
+    bash scripts/run-experiment.sh experiments/phase-15/D-query-load/manifest-c10.json
+metrics_to_collect:
+  client: requests.csv, summary.txt
+  cloudwatch: experiments/phase-15/metrics/query-load.json (ALB TargetResponseTime p50/p95/p99, RequestCount, target 4xx and 5xx, ECS CPU and memory, RunningTaskCount if Container Insights is on)

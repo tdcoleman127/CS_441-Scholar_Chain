@@ -1,0 +1,18 @@
+# Experiment C (embedding backlog): NOT RUN. Owner: experiment-engineer.
+experiment: C
+kind: embedding-backlog
+status: not run
+decided_in: Phase 15 option A (docs/agent-runs/phase-15/prompt.md): C reduced or recorded as not run, with the reason
+reason: >-
+  There is no embedding consumer or ingestion entrypoint to load. run-bounded-pipeline.sh always sends
+  "runEmbeddingIngestion": false; the state machine's optional ingestion state has an empty command
+  (dev.tfvars.example embedding_ingestion_command = [], "empty until an ingestion entrypoint exists in
+  code"); modules/storage/src/main has no main entrypoint; S3 Vectors data does not reach deployed
+  answers (docs/architecture.md lines 132, 141-147 and 204; docs/data-lineage.md line 114). Enqueuing
+  chunks would measure nothing but an idle queue.
+what_would_unblock_it: >-
+  An ingestion entrypoint (storage-engineer and rag-engineer), its Terraform task command and SQS-backlog
+  scaling policy (infra-engineer), and a deployment (deploy-engineer). Then a manifest with kind
+  embedding-backlog and a bounded chunk count.
+cost: 0
+raw_data: none
