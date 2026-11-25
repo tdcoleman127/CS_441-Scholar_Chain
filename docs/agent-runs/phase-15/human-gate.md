@@ -6,3 +6,5 @@
 - Data: synthetic committed samples for the first run; real-DBLP bounded extract for a second run.
 - Cost bounds approved (estimated): A USD 2.00, F 1.50, D 0.50, B 3.00, B0 0.60; Phase 15 total at most USD 8 against the USD 25 budget.
 - Gold-set raw file 04-er-gold-eval-v5.txt: an accidental re-run overwrote the committed file; restored from git. The re-run's metric lines were identical (repeatability note).
+
+- Phase 15 plan approved: dev-3ac92ba5dac9-20261125T214659Z.tfplan, sha256 b3440cb71c0cef9fac83b2fdd608ace435ddbd1fe9c3bb4a1d99526227bdcf02; 2 add / 1 change / 0 destroy; adds pipeline-runner role (trusts ScholarChainAdmin SSO role only); enables EMR managed scaling (min 2, max 3); no network or runtime change. Applied by the human outside Claude with scholarchain-admin.
