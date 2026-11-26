@@ -1,0 +1,155 @@
+{
+    "Cluster": {
+        "Id": "j-07977811SJIC2KTPMJ9A",
+        "Name": "scholarchain-dev-pipeline-dev-hadoop-8d0fc1190a13-8b445b86c684015e",
+        "Status": {
+            "State": "STARTING",
+            "StateChangeReason": {
+                "Message": "Provisioning Amazon EC2 capacity"
+            },
+            "Timeline": {
+                "CreationDateTime": "2026-11-25T21:00:59.851000-06:00"
+            }
+        },
+        "Ec2InstanceAttributes": {
+            "Ec2SubnetId": "subnet-01edde550704eefd1",
+            "RequestedEc2SubnetIds": [
+                "subnet-01edde550704eefd1"
+            ],
+            "Ec2AvailabilityZone": "us-east-1a",
+            "RequestedEc2AvailabilityZones": [],
+            "IamInstanceProfile": "scholarchain-dev-emr-instance",
+            "EmrManagedMasterSecurityGroup": "sg-0bc9193e2766efae3",
+            "EmrManagedSlaveSecurityGroup": "sg-0e06e29d543adc2ea",
+            "ServiceAccessSecurityGroup": "sg-0df0f099799cbb7a1"
+        },
+        "InstanceCollectionType": "INSTANCE_GROUP",
+        "LogUri": "s3n://scholarchain-dev-logs-<account>/logs/emr/",
+        "ReleaseLabel": "emr-7.14.0",
+        "AutoTerminate": false,
+        "TerminationProtected": false,
+        "UnhealthyNodeReplacement": true,
+        "VisibleToAllUsers": true,
+        "Applications": [
+            {
+                "Name": "Hadoop",
+                "Version": "3.4.2"
+            },
+            {
+                "Name": "Spark",
+                "Version": "3.5.8"
+            }
+        ],
+        "Tags": [
+            {
+                "Key": "scholarchain:managed-by",
+                "Value": "terraform"
+            },
+            {
+                "Key": "scholarchain:environment",
+                "Value": "dev"
+            },
+            {
+                "Key": "scholarchain:project",
+                "Value": "scholarchain"
+            },
+            {
+                "Key": "scholarchain:cost-center",
+                "Value": "cs441-course"
+            },
+            {
+                "Key": "scholarchain:owner",
+                "Value": "infra-engineer"
+            }
+        ],
+        "ServiceRole": "scholarchain-dev-emr-service",
+        "NormalizedInstanceHours": 0,
+        "Configurations": [],
+        "ScaleDownBehavior": "TERMINATE_AT_TASK_COMPLETION",
+        "KerberosAttributes": {},
+        "ClusterArn": "arn:aws:elasticmapreduce:us-east-1:<account>:cluster/j-07977811SJIC2KTPMJ9A",
+        "StepConcurrencyLevel": 1,
+        "PlacementGroups": [],
+        "OSReleaseLabel": "2023.12.20261117.0",
+        "SessionEnabled": false,
+        "BootstrapActions": [],
+        "InstanceGroups": [
+            {
+                "Id": "ig-04543801Q4YOZ0OOYDAV",
+                "Name": "core",
+                "Market": "ON_DEMAND",
+                "InstanceGroupType": "CORE",
+                "InstanceType": "m5.xlarge",
+                "RequestedInstanceCount": 2,
+                "RunningInstanceCount": 0,
+                "Status": {
+                    "State": "PROVISIONING",
+                    "StateChangeReason": {
+                        "Code": "VALIDATION_ERROR",
+                        "Message": "Service role scholarchain-dev-emr-service has insufficient EC2 permissions"
+                    },
+                    "Timeline": {
+                        "CreationDateTime": "2026-11-25T21:00:59.866000-06:00"
+                    }
+                },
+                "Configurations": [],
+                "ConfigurationsVersion": 0,
+                "EbsBlockDevices": [
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        },
+                        "Device": "/dev/sdb"
+                    },
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        },
+                        "Device": "/dev/sdc"
+                    }
+                ],
+                "ShrinkPolicy": {}
+            },
+            {
+                "Id": "ig-08844592D5X8QSG2HSI5",
+                "Name": "primary",
+                "Market": "ON_DEMAND",
+                "InstanceGroupType": "MASTER",
+                "InstanceType": "m5.xlarge",
+                "RequestedInstanceCount": 1,
+                "RunningInstanceCount": 0,
+                "Status": {
+                    "State": "PROVISIONING",
+                    "StateChangeReason": {
+                        "Code": "VALIDATION_ERROR",
+                        "Message": "Service role scholarchain-dev-emr-service has insufficient EC2 permissions"
+                    },
+                    "Timeline": {
+                        "CreationDateTime": "2026-11-25T21:00:59.866000-06:00"
+                    }
+                },
+                "Configurations": [],
+                "ConfigurationsVersion": 0,
+                "EbsBlockDevices": [
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        },
+                        "Device": "/dev/sdb"
+                    },
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        },
+                        "Device": "/dev/sdc"
+                    }
+                ],
+                "ShrinkPolicy": {}
+            }
+        ]
+    }
+}
