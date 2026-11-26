@@ -820,7 +820,15 @@ write_record() { # status
         fi
         ;;
     esac
-  } >"$WORK_DIR/run-record.txt"
+  } >"$WORK_DIR/run-record.raw"
+  # Phase 15 repair: no record line may carry the account ID. Redact every occurrence (not only the
+  # bucket part of URIs); refuse to write if it would remain.
+  if ! pg_redact_account "$account" <"$WORK_DIR/run-record.raw" >"$WORK_DIR/run-record.txt"; then
+    rm -f -- "$WORK_DIR/run-record.raw" "$WORK_DIR/run-record.txt"
+    marker "RECORD-FAIL file=$RECORD_FILE account redaction failed; the record was NOT written (see the markers above)"
+    return 0
+  fi
+  rm -f -- "$WORK_DIR/run-record.raw"
   # Repair F1: noclobber write; an existing record is never truncated. On refusal the record content
   # is printed (never hidden) so it can be saved by hand.
   if pg_write_new_file "$RECORD_FILE" <"$WORK_DIR/run-record.txt"; then
@@ -857,7 +865,9 @@ print_step_counters() {
 
 # Cluster and step IDs from the execution output or history (IDs only; formats are fixed).
 extract_cluster_id() { grep -oE 'j-[A-Z0-9]{8,20}' | head -n 1 || true; }
-extract_step_ids() { grep -oE 's-[A-Z0-9]{8,24}' | awk '!seen[$0]++' || true; }
+# Step IDs only from "StepId" fields (Phase 15 repair: the bare pattern matched s-<account> inside a
+# bucket name and put the account ID into a FAILED record as a fake step ID).
+extract_step_ids() { pg_extract_step_ids; }
 
 # ---------------------------------------------------------------------------------------------
 # Step 5: start the execution

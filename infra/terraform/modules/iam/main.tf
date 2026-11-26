@@ -630,7 +630,57 @@ resource "aws_iam_role" "step_functions" {
   assume_role_policy = data.aws_iam_policy_document.trust_states.json
 }
 
+# Phase 15 repair: actions EMR authorizes on the caller of a tagged RunJobFlow that also carries an
+# AutoTerminationPolicy and (when emr_core_max_instance_count > emr_core_instance_count) a
+# ManagedScalingPolicy. Run A failed at CreateCluster with "not authorized to perform:
+# elasticmapreduce:AddTags on resource: ...:cluster/*". Each grant is on this account's and Region's
+# cluster/* only, and only for clusters tagged scholarchain:environment = <env>.
+#   AddTags                    EMR Management Guide, "IAM policies for tag-based access to clusters",
+#                              "Require cluster tagging when a cluster is created": "To create a cluster
+#                              with a tag, you must also have permission for the AddTags action"
+#                              (example statement AddTagsForDevClusters: cluster/*, ResourceTag).
+#   PutAutoTerminationPolicy   EMR Management Guide, "Using an auto-termination policy", "Permissions
+#                              to use auto-termination" (attach at create; Get/Remove not needed).
+#   PutManagedScalingPolicy    no AWS page states it for RunJobFlow; granted by analogy with
+#                              PutAutoTerminationPolicy so the next run does not fail one action later.
+#                              Remove this statement if the human prefers to wait for evidence.
+locals {
+  step_functions_emr_create_statements = [
+    {
+      sid       = "TagOwnClustersOnCreate"
+      actions   = ["elasticmapreduce:AddTags"]
+      resources = ["${local.arn}:elasticmapreduce:${var.region}:${var.account_id}:cluster/*"]
+      condition = { test = "StringEquals", variable = "elasticmapreduce:ResourceTag/scholarchain:environment", values = [var.environment] }
+    },
+    {
+      sid       = "AttachAutoTerminationOnCreate"
+      actions   = ["elasticmapreduce:PutAutoTerminationPolicy"]
+      resources = ["${local.arn}:elasticmapreduce:${var.region}:${var.account_id}:cluster/*"]
+      condition = { test = "StringEquals", variable = "elasticmapreduce:ResourceTag/scholarchain:environment", values = [var.environment] }
+    },
+    {
+      sid       = "AttachManagedScalingOnCreate"
+      actions   = ["elasticmapreduce:PutManagedScalingPolicy"]
+      resources = ["${local.arn}:elasticmapreduce:${var.region}:${var.account_id}:cluster/*"]
+      condition = { test = "StringEquals", variable = "elasticmapreduce:ResourceTag/scholarchain:environment", values = [var.environment] }
+    },
+  ]
+}
+
 data "aws_iam_policy_document" "step_functions" {
+  dynamic "statement" {
+    for_each = local.step_functions_emr_create_statements
+    content {
+      sid       = statement.value.sid
+      actions   = statement.value.actions
+      resources = statement.value.resources
+      condition {
+        test     = statement.value.condition.test
+        variable = statement.value.condition.variable
+        values   = statement.value.condition.values
+      }
+    }
+  }
   statement {
     sid = "CreateTaggedClusterOnly"
     #checkov:skip=CKV_AWS_356:elasticmapreduce:RunJobFlow supports no resource ARN; limited by the request tag.

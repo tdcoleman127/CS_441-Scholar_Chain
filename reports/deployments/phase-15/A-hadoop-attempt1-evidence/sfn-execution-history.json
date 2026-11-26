@@ -1,0 +1,231 @@
+{
+    "events": [
+        {
+            "timestamp": "2026-11-25T16:30:58.357000-06:00",
+            "type": "ExecutionStarted",
+            "id": 1,
+            "previousEventId": 0,
+            "executionStartedEventDetails": {
+                "input": "{\"runId\":\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/{dblp-sample.xml,dblp-malformed.xml}\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"2\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}}],\"runEmbeddingIngestion\":false}\n",
+                "inputDetails": {
+                    "truncated": false
+                },
+                "roleArn": "arn:aws:iam::<account>:role/scholarchain-dev-step-functions"
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.382000-06:00",
+            "type": "ChoiceStateEntered",
+            "id": 2,
+            "previousEventId": 0,
+            "stateEnteredEventDetails": {
+                "name": "ValidateInput",
+                "input": "{\"runId\":\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/{dblp-sample.xml,dblp-malformed.xml}\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"2\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}}],\"runEmbeddingIngestion\":false}\n",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.382000-06:00",
+            "type": "ChoiceStateExited",
+            "id": 3,
+            "previousEventId": 2,
+            "stateExitedEventDetails": {
+                "name": "ValidateInput",
+                "output": "{\"runId\":\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/{dblp-sample.xml,dblp-malformed.xml}\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"2\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}}],\"runEmbeddingIngestion\":false}\n",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.382000-06:00",
+            "type": "TaskStateEntered",
+            "id": 4,
+            "previousEventId": 3,
+            "stateEnteredEventDetails": {
+                "name": "CreateCluster",
+                "input": "{\"runId\":\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/{dblp-sample.xml,dblp-malformed.xml}\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"2\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}}],\"runEmbeddingIngestion\":false}\n",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.382000-06:00",
+            "type": "TaskScheduled",
+            "id": 5,
+            "previousEventId": 4,
+            "taskScheduledEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster.sync",
+                "region": "us-east-1",
+                "parameters": "{\"Applications\":[{\"Name\":\"Hadoop\"},{\"Name\":\"Spark\"}],\"AutoTerminationPolicy\":{\"IdleTimeout\":1800},\"Instances\":{\"Ec2SubnetId\":\"subnet-01edde550704eefd1\",\"EmrManagedMasterSecurityGroup\":\"sg-0bc9193e2766efae3\",\"EmrManagedSlaveSecurityGroup\":\"sg-0e06e29d543adc2ea\",\"InstanceGroups\":[{\"InstanceCount\":1,\"InstanceRole\":\"MASTER\",\"InstanceType\":\"m5.xlarge\",\"Market\":\"ON_DEMAND\",\"Name\":\"primary\"},{\"InstanceCount\":2,\"InstanceRole\":\"CORE\",\"InstanceType\":\"m5.xlarge\",\"Market\":\"ON_DEMAND\",\"Name\":\"core\"}],\"KeepJobFlowAliveWhenNoSteps\":true,\"ServiceAccessSecurityGroup\":\"sg-0df0f099799cbb7a1\",\"TerminationProtected\":false},\"JobFlowRole\":\"scholarchain-dev-emr-instance\",\"LogUri\":\"s3://scholarchain-dev-logs-<account>/logs/emr/\",\"ManagedScalingPolicy\":{\"ComputeLimits\":{\"MaximumCapacityUnits\":3,\"MaximumCoreCapacityUnits\":3,\"MaximumOnDemandCapacityUnits\":3,\"MinimumCapacityUnits\":2,\"UnitType\":\"Instances\"}},\"ReleaseLabel\":\"emr-7.14.0\",\"ServiceRole\":\"scholarchain-dev-emr-service\",\"StepConcurrencyLevel\":1,\"Tags\":[{\"Key\":\"scholarchain:cost-center\",\"Value\":\"cs441-course\"},{\"Key\":\"scholarchain:environment\",\"Value\":\"dev\"},{\"Key\":\"scholarchain:managed-by\",\"Value\":\"terraform\"},{\"Key\":\"scholarchain:owner\",\"Value\":\"infra-engineer\"},{\"Key\":\"scholarchain:project\",\"Value\":\"scholarchain\"}],\"VisibleToAllUsers\":true,\"Name\":\"scholarchain-dev-pipeline-dev-hadoop-c646e9f99e36-7d799915b8ff6711\"}",
+                "timeoutInSeconds": 1800
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.434000-06:00",
+            "type": "TaskStarted",
+            "id": 6,
+            "previousEventId": 5,
+            "taskStartedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster.sync"
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.556000-06:00",
+            "type": "TaskFailed",
+            "id": 7,
+            "previousEventId": 6,
+            "taskFailedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster.sync",
+                "error": "EMR.AmazonElasticMapReduceException",
+                "cause": "User: arn:aws:sts::<account>:assumed-role/scholarchain-dev-step-functions/DxEQhHWrlfdlGGqFyxILQwFABNPaTNXN is not authorized to perform: elasticmapreduce:AddTags on resource: arn:aws:elasticmapreduce:us-east-1:<account>:cluster/* because no identity-based policy allows the elasticmapreduce:AddTags action (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: AccessDeniedException; Request ID: 5ec5df53-631d-465a-bfbd-1acb00a7a14a; Proxy: null)"
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.568000-06:00",
+            "type": "TaskStateExited",
+            "id": 8,
+            "previousEventId": 7,
+            "stateExitedEventDetails": {
+                "name": "CreateCluster",
+                "output": "{\"runId\":\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/{dblp-sample.xml,dblp-malformed.xml}\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"2\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}}],\"runEmbeddingIngestion\":false,\"error\":{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"User: arn:aws:sts::<account>:assumed-role/scholarchain-dev-step-functions/DxEQhHWrlfdlGGqFyxILQwFABNPaTNXN is not authorized to perform: elasticmapreduce:AddTags on resource: arn:aws:elasticmapreduce:us-east-1:<account>:cluster/* because no identity-based policy allows the elasticmapreduce:AddTags action (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: AccessDeniedException; Request ID: 5ec5df53-631d-465a-bfbd-1acb00a7a14a; Proxy: null)\"}}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.568000-06:00",
+            "type": "TaskStateEntered",
+            "id": 9,
+            "previousEventId": 8,
+            "stateEnteredEventDetails": {
+                "name": "FindStartingCluster",
+                "input": "{\"runId\":\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/{dblp-sample.xml,dblp-malformed.xml}\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"2\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}}],\"runEmbeddingIngestion\":false,\"error\":{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"User: arn:aws:sts::<account>:assumed-role/scholarchain-dev-step-functions/DxEQhHWrlfdlGGqFyxILQwFABNPaTNXN is not authorized to perform: elasticmapreduce:AddTags on resource: arn:aws:elasticmapreduce:us-east-1:<account>:cluster/* because no identity-based policy allows the elasticmapreduce:AddTags action (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: AccessDeniedException; Request ID: 5ec5df53-631d-465a-bfbd-1acb00a7a14a; Proxy: null)\"}}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.568000-06:00",
+            "type": "TaskScheduled",
+            "id": 10,
+            "previousEventId": 9,
+            "taskScheduledEventDetails": {
+                "resourceType": "aws-sdk:emr",
+                "resource": "listClusters",
+                "region": "us-east-1",
+                "parameters": "{\"ClusterStates\":[\"STARTING\",\"BOOTSTRAPPING\",\"RUNNING\",\"WAITING\"],\"CreatedAfter\":\"2026-11-25T22:30:58.357Z\"}",
+                "timeoutInSeconds": 120
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.637000-06:00",
+            "type": "TaskStarted",
+            "id": 11,
+            "previousEventId": 10,
+            "taskStartedEventDetails": {
+                "resourceType": "aws-sdk:emr",
+                "resource": "listClusters"
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.717000-06:00",
+            "type": "TaskSucceeded",
+            "id": 12,
+            "previousEventId": 11,
+            "taskSucceededEventDetails": {
+                "resourceType": "aws-sdk:emr",
+                "resource": "listClusters",
+                "output": "{\"Clusters\":[]}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.733000-06:00",
+            "type": "TaskStateExited",
+            "id": 13,
+            "previousEventId": 12,
+            "stateExitedEventDetails": {
+                "name": "FindStartingCluster",
+                "output": "{\"runId\":\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/{dblp-sample.xml,dblp-malformed.xml}\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"2\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}}],\"runEmbeddingIngestion\":false,\"error\":{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"User: arn:aws:sts::<account>:assumed-role/scholarchain-dev-step-functions/DxEQhHWrlfdlGGqFyxILQwFABNPaTNXN is not authorized to perform: elasticmapreduce:AddTags on resource: arn:aws:elasticmapreduce:us-east-1:<account>:cluster/* because no identity-based policy allows the elasticmapreduce:AddTags action (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: AccessDeniedException; Request ID: 5ec5df53-631d-465a-bfbd-1acb00a7a14a; Proxy: null)\"},\"orphanLookup\":{\"Clusters\":[]}}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.733000-06:00",
+            "type": "MapStateEntered",
+            "id": 14,
+            "previousEventId": 13,
+            "stateEnteredEventDetails": {
+                "name": "TerminateStartingCluster",
+                "input": "{\"runId\":\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/{dblp-sample.xml,dblp-malformed.xml}\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"2\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}}],\"runEmbeddingIngestion\":false,\"error\":{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"User: arn:aws:sts::<account>:assumed-role/scholarchain-dev-step-functions/DxEQhHWrlfdlGGqFyxILQwFABNPaTNXN is not authorized to perform: elasticmapreduce:AddTags on resource: arn:aws:elasticmapreduce:us-east-1:<account>:cluster/* because no identity-based policy allows the elasticmapreduce:AddTags action (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: AccessDeniedException; Request ID: 5ec5df53-631d-465a-bfbd-1acb00a7a14a; Proxy: null)\"},\"orphanLookup\":{\"Clusters\":[]}}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.733000-06:00",
+            "type": "MapStateStarted",
+            "id": 15,
+            "previousEventId": 14,
+            "mapStateStartedEventDetails": {
+                "length": 0
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.733000-06:00",
+            "type": "MapStateSucceeded",
+            "id": 16,
+            "previousEventId": 15
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.733000-06:00",
+            "type": "MapStateExited",
+            "id": 17,
+            "previousEventId": 15,
+            "stateExitedEventDetails": {
+                "name": "TerminateStartingCluster",
+                "output": "{\"runId\":\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/{dblp-sample.xml,dblp-malformed.xml}\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"2\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}}],\"runEmbeddingIngestion\":false,\"error\":{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"User: arn:aws:sts::<account>:assumed-role/scholarchain-dev-step-functions/DxEQhHWrlfdlGGqFyxILQwFABNPaTNXN is not authorized to perform: elasticmapreduce:AddTags on resource: arn:aws:elasticmapreduce:us-east-1:<account>:cluster/* because no identity-based policy allows the elasticmapreduce:AddTags action (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: AccessDeniedException; Request ID: 5ec5df53-631d-465a-bfbd-1acb00a7a14a; Proxy: null)\"},\"orphanLookup\":{\"Clusters\":[]}}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.733000-06:00",
+            "type": "FailStateEntered",
+            "id": 18,
+            "previousEventId": 17,
+            "stateEnteredEventDetails": {
+                "name": "ClusterFailed",
+                "input": "{\"runId\":\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/{dblp-sample.xml,dblp-malformed.xml}\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-c646e9f99e36\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/c646e9f99e36c912814fe7d4229247be2bedbf10/scholarchain-hadoop-jobs-c646e9f99e36c912814fe7d4229247be2bedbf10.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:7d799915b8ff67118c1bbecdde4b59005cb2a5b11a33e319efa5b1dcd9106767\",\"2\",\"2\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}}],\"runEmbeddingIngestion\":false,\"error\":{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"User: arn:aws:sts::<account>:assumed-role/scholarchain-dev-step-functions/DxEQhHWrlfdlGGqFyxILQwFABNPaTNXN is not authorized to perform: elasticmapreduce:AddTags on resource: arn:aws:elasticmapreduce:us-east-1:<account>:cluster/* because no identity-based policy allows the elasticmapreduce:AddTags action (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: AccessDeniedException; Request ID: 5ec5df53-631d-465a-bfbd-1acb00a7a14a; Proxy: null)\"},\"orphanLookup\":{\"Clusters\":[]}}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-25T16:30:58.765000-06:00",
+            "type": "ExecutionFailed",
+            "id": 19,
+            "previousEventId": 18,
+            "executionFailedEventDetails": {
+                "error": "ClusterCreationFailed",
+                "cause": "RunJobFlow failed or timed out. Any still-starting cluster of this execution was found by name and termination was requested; the idle timeout is the backstop."
+            }
+        }
+    ]
+}

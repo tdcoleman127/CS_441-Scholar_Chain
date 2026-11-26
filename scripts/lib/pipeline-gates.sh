@@ -362,3 +362,35 @@ pg_write_new_file() {
     cat >"$1"
   )
 }
+
+# ---- Phase 15 repair: step IDs and account redaction ------------------------------------------------
+# Run A's FAILED record listed "s-<12-digit account ID>" as a step ID: the old pattern s-[A-Z0-9]{8,24}
+# matched inside the bucket name scholarchain-dev-samples-<account> in the execution history.
+# Step IDs are taken only from key-anchored values, never from bare text:
+#   "StepId":"s-..."      the AddStep ResultSelector (modules/workflow/main.tf), successful steps only
+#   "StepIds":["s-",...]  the AddJobFlowSteps response (TaskSubmitted output), every submitted step
+#   "Id":"s-..."          the DescribeStep payload (TaskFailed cause of a failed step)
+# A step that timed out (States.Timeout) carries no ID in its failure event; its TaskSubmitted
+# "StepIds" still lists it. In execution history these sit inside escaped JSON strings (\"Id\":\"s-..\"),
+# in the execution output they are plain; both are matched. Step IDs are s- plus uppercase letters and
+# digits, so a lowercase bucket name such as scholarchain-dev-samples-<account> can never match, and
+# the key anchors keep any other s- text out.
+
+# pg_extract_step_ids: stdin is execution output or history JSON; prints unique step IDs in order of
+# first appearance.
+pg_extract_step_ids() {
+  local id_val='\\*"(StepId|Id)\\*"[[:space:]]*:[[:space:]]*\\*"s-[A-Z0-9]{8,24}\\*"'
+  local ids_arr='\\*"StepIds\\*"[[:space:]]*:[[:space:]]*\[[^]]*\]'
+  grep -oE "$id_val|$ids_arr" | grep -oE 's-[A-Z0-9]{8,24}' | awk '!seen[$0]++' || true
+}
+
+# pg_redact_account <12-digit account>: copies stdin to stdout with every occurrence of the account ID
+# replaced by xxxxxxxx<last4> (the plan.sh convention). Returns 1 for a malformed account, or if the
+# account would still appear in the output.
+pg_redact_account() {
+  local account="$1" out
+  [[ "$account" =~ ^[0-9]{12}$ ]] || return 1
+  out="$(sed "s/$account/xxxxxxxx${account:8:4}/g")" || return 1
+  if [[ "$out" == *"$account"* ]]; then return 1; fi
+  printf '%s\n' "$out"
+}

@@ -39,6 +39,26 @@ output "emr_instance_profile_name" {
   value       = aws_iam_instance_profile.emr_instance.name
 }
 
+# The CreateCluster dependent-action statements fed into the step-functions policy document (Phase
+# 15 repair). Used by envs/dev/tests/step_functions_iam.tftest.hcl.
+output "step_functions_emr_create_statements" {
+  value = local.step_functions_emr_create_statements
+}
+
+# The same statements as they reach the step-functions policy document: read back from the data
+# source's statement blocks (its configured input), so the test fails if the dynamic block is removed
+# or changed. Only the three CreateCluster dependency statements are selected.
+output "step_functions_policy_create_statements" {
+  value = [
+    for s in data.aws_iam_policy_document.step_functions.statement : {
+      sid        = s.sid
+      actions    = sort(tolist(s.actions))
+      resources  = sort(tolist(s.resources))
+      conditions = [for c in s.condition : { test = c.test, variable = c.variable, values = tolist(c.values) }]
+    } if contains(["TagOwnClustersOnCreate", "AttachAutoTerminationOnCreate", "AttachManagedScalingOnCreate"], coalesce(s.sid, "-"))
+  ]
+}
+
 output "emr_service_role_name" {
   description = "RunJobFlow ServiceRole (part B state machine)."
   value       = aws_iam_role.emr_service.name

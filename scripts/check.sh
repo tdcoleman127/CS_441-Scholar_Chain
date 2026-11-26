@@ -498,6 +498,45 @@ pg_tests() {
   pg_expect "record: noclobber write refused" 1 "$rc"
   pg_expect "record: earlier FAILED record intact" "status=FAILED" "$(cat "$rec")"
 
+  # Phase 15 repair: step IDs only from StepId fields; account ID never in a record
+  local hist out acct="123456789012"
+  hist='{"events":[{"type":"TaskScheduled","taskScheduledEventDetails":{"parameters":"{\"Args\":[\"s3://scholarchain-dev-samples-123456789012/samples/dblp/x.xml\"]}"}}]}'
+  pg_expect "step ids: bucket name s-<12 digits> yields no step ID" "" "$(printf '%s' "$hist" | pg_extract_step_ids)"
+  hist='{"events":[{"input":"s3://scholarchain-dev-samples-123456789012/a"},{"output":"{\"StepId\":\"s-0A1B2C3D4E5F6\",\"State\":\"FAILED\"}"},{"output":"{\"StepId\":\"s-0A1B2C3D4E5F6\"}"}]}'
+  pg_expect "step ids: escaped StepId kept, bucket ignored, deduplicated" "s-0A1B2C3D4E5F6" "$(printf '%s' "$hist" | pg_extract_step_ids)"
+  out='{"steps":[{"Jar":"s3://scholarchain-dev-artifacts-123456789012/artifacts/h.jar"}],"stepResults":[{"StepId":"s-AAAA1111BBBB2","State":"COMPLETED"},{"StepId":"s-CCCC3333DDDD4","State":"COMPLETED"}]}'
+  pg_expect "step ids: execution output keeps both real IDs in order" "s-AAAA1111BBBB2,s-CCCC3333DDDD4" \
+    "$(printf '%s' "$out" | pg_extract_step_ids | paste -sd, -)"
+  pg_expect "redact: account replaced everywhere" "steps=s-xxxxxxxx9012 output=s3://b-xxxxxxxx9012/k sha=$sha" \
+    "$(printf 'steps=s-%s output=s3://b-%s/k sha=%s\n' "$acct" "$acct" "$sha" | pg_redact_account "$acct")"
+  rc=0
+  printf 'x\n' | pg_redact_account "12345" >/dev/null || rc=$?
+  pg_expect "redact: malformed account refused" 1 "$rc"
+
+  # Repair F1: failed and timed-out steps (realistic get-execution-history shapes: escaped JSON in
+  # TaskSubmitted output, TaskSucceeded output, TaskScheduled parameters, and TaskFailed cause)
+  hist='{"events":[{"type":"TaskSubmitted","taskSubmittedEventDetails":{"output":"{\"StepIds\":[\"s-AAAA1111AAAA1\"],\"SdkHttpMetadata\":{\"HttpStatusCode\":200}}"}},{"type":"TaskSucceeded","taskSucceededEventDetails":{"output":"{\"StepId\":\"s-AAAA1111AAAA1\",\"State\":\"COMPLETED\"}"}},{"type":"TaskSucceeded","taskSucceededEventDetails":{"output":"{\"StepId\":\"s-BBBB2222BBBB2\",\"State\":\"COMPLETED\"}"}},{"type":"TaskScheduled","taskScheduledEventDetails":{"parameters":"{\"ClusterId\":\"j-ABCDEFGH1234\",\"Step\":{\"Name\":\"x\",\"HadoopJarStep\":{\"Args\":[\"s3://scholarchain-dev-samples-123456789012/samples/a.xml\"]}}}"}},{"type":"TaskSubmitted","taskSubmittedEventDetails":{"output":"{\"StepIds\":[\"s-CCCC3333CCCC3\"]}"}},{"type":"TaskFailed","taskFailedEventDetails":{"error":"States.TaskFailed","cause":"{\"Id\":\"s-CCCC3333CCCC3\",\"Name\":\"scholarchain-dev-source\",\"Status\":{\"State\":\"FAILED\"}}"}}]}'
+  pg_expect "step ids: failed third step kept from StepIds and Id, in order" "s-AAAA1111AAAA1,s-BBBB2222BBBB2,s-CCCC3333CCCC3" \
+    "$(printf '%s' "$hist" | pg_extract_step_ids | paste -sd, -)"
+  hist='{"events":[{"type":"TaskSubmitted","taskSubmittedEventDetails":{"output":"{\"StepIds\":[\"s-DDDD4444DDDD4\"]}"}},{"type":"TaskTimedOut","taskTimedOutEventDetails":{"error":"States.Timeout"}}]}'
+  pg_expect "step ids: timed-out step kept from TaskSubmitted StepIds" "s-DDDD4444DDDD4" "$(printf '%s' "$hist" | pg_extract_step_ids)"
+  hist='{"events":[{"output":"{\"Clusters\":[{\"Id\":\"j-ABCDEFGH1234\",\"Name\":\"scholarchain-dev-pipeline-x\"}]}"},{"parameters":"{\"Args\":[\"s3://scholarchain-dev-samples-123456789012/k\",\"s-NOTANID12345\"]}"}]}'
+  pg_expect "step ids: cluster Id, bucket name, and bare s- text yield nothing" "" "$(printf '%s' "$hist" | pg_extract_step_ids)"
+
+  # Repair F2b: run-bounded-pipeline.sh must use these functions (wiring, not only the library)
+  local rbp="$REPO_ROOT/scripts/run-bounded-pipeline.sh" wr ln_redact ln_write
+  pg_expect "wiring: extract_step_ids delegates to pg_extract_step_ids" 1 "$(grep -cxF 'extract_step_ids() { pg_extract_step_ids; }' "$rbp")"
+  pg_expect "wiring: no bare s- step-ID grep in the script" 0 "$(grep -cF "grep -oE 's-" "$rbp")"
+  pg_expect "wiring: step IDs extracted from history and from output" 2 "$(grep -cF '| extract_step_ids)' "$rbp")"
+  wr="$(awk '/^write_record\(\) \{/ { f = 1 } f { print } f && /^}/ { exit }' "$rbp")"
+  ln_redact="$(printf '%s\n' "$wr" | grep -nF 'pg_redact_account "$account" <"$WORK_DIR/run-record.raw" >"$WORK_DIR/run-record.txt"' | cut -d: -f1)"
+  ln_write="$(printf '%s\n' "$wr" | grep -nF 'pg_write_new_file "$RECORD_FILE" <"$WORK_DIR/run-record.txt"' | cut -d: -f1)"
+  pg_expect "wiring: write_record redacts before its noclobber write" "yes" \
+    "$([[ -n "$ln_redact" && -n "$ln_write" && "$ln_redact" -lt "$ln_write" ]] && echo yes || echo no)"
+  pg_expect "wiring: write_record never writes the raw record" 0 "$(printf '%s\n' "$wr" | grep -cE 'pg_write_new_file[^<]*<"\$WORK_DIR/run-record\.raw"')"
+  pg_expect "wiring: tree, jar, and record-path gates called" "1 1 1" \
+    "$(grep -c 'pg_blocking_status)' "$rbp") $(grep -c 'pg_jar_revision "\$JAR_URI"' "$rbp") $(grep -c 'pg_record_target_ok "' "$rbp")"
+
   m="PG-RESULT pass=$pass fail=$fail"
   marker "$m"
   ((fail == 0 && pass > 0))

@@ -8,3 +8,7 @@
 - Gold-set raw file 04-er-gold-eval-v5.txt: an accidental re-run overwrote the committed file; restored from git. The re-run's metric lines were identical (repeatability note).
 
 - Phase 15 plan approved: dev-3ac92ba5dac9-20261125T214659Z.tfplan, sha256 b3440cb71c0cef9fac83b2fdd608ace435ddbd1fe9c3bb4a1d99526227bdcf02; 2 add / 1 change / 0 destroy; adds pipeline-runner role (trusts ScholarChainAdmin SSO role only); enables EMR managed scaling (min 2, max 3); no network or runtime change. Applied by the human outside Claude with scholarchain-admin.
+
+- A-hadoop-attempt1 FAILED at CreateCluster (elasticmapreduce:AddTags denied); no cluster, no cost; kept as negative evidence. The human redacted the account ID from the record's steps= field (script defect, fixed in this commit).
+- IAM security change approved: step-functions role gains AddTags, PutAutoTerminationPolicy, PutManagedScalingPolicy on dev-tagged clusters only. PutManagedScalingPolicy kept without an AWS doc citation to avoid a second CreateCluster failure; review after the first successful run.
+- NAT window extended to all Phase 15 pipeline runs (A, ER, Spark, F, B), because EMR auto-termination and managed scaling need the public endpoint; NAT turned off by a final plan after B.
