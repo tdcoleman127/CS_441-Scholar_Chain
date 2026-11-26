@@ -37,3 +37,10 @@ Next: human runs ResolveMain off-cluster on the 968 candidates and uploads the d
 
 - Five attempts in total; attempts 1-4 failed on four distinct infrastructure causes (Step Functions AddTags grant; EMR cleanup service-linked role; AmazonEMRServicePolicy_v2 request tag; EMR node security groups without egress). Each repair held; attempt 5 is the first EMR job execution of the project.
 - Manifests still hold FILL values; experiment-engineer fills run IDs and windows after the runs.
+
+## Human ER step (off-cluster, reported by the human, 2026-11-26)
+
+- Downloaded blocking-candidates/candidates/part-r-0000{0,1} and concatenated them: 968 lines.
+- ResolveMain via sbt runMain (Windows needed `cygpath -m` paths and MSYS_NO_PATHCONV=1; a non-run:v1 label was refused by Outputs.writeRun, nothing written). ER run ID run:v1:35c93a61afb0ad6397f77b63786b55252b3a756ac71b8fd272cd8c6442b200ce = sha256("er|phase15-A|<hadoop run>|er-policy-v5").
+- Output line: `policy=er-policy-v5 candidates=968 malformed=0 accepted=20 conflict=0 rejected=431 review-queue=500 unresolved=517` (20+0+431+517 = 968).
+- Decisions directory uploaded unmodified to s3://scholarchain-dev-curated-<acct>/bounded-smoke/er/env=dev/hadoop-run=run-v1-88e830d7...5309/er-run=run-v1-35c93a61...00ce/ (contains _DECISIONS_MANIFEST.json). The attempt-5 evidence was committed by the human in 33ae20b; this ER section was added afterwards by the orchestrator. deploy-engineer's read-only listing of the decisions directory: _DECISIONS_MANIFEST.json 855 B, accepted.jsonl 31463 B, conflict.jsonl 0 B, rejected.jsonl 764923 B, review-queue.jsonl 688751 B, unresolved.jsonl 941260 B.
