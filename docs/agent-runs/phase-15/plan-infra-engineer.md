@@ -92,3 +92,20 @@ STATEFUL-ACTION none; DESTRUCTIVE none. -lock=false (read-only). No output chang
 Risk: with the VPC tagged, the v2 policy may let EMR create an emr-service-vpce endpoint or EMR-tagged SGs
 outside Terraform; read-only inventory after attempt 4. Cost: none; NAT stays on.
 ```
+
+## Plan 5: EMR primary and core security-group egress (after run A attempt 4 BOOTSTRAP_FAILURE)
+
+```text
+git_sha 602d2b1a8a01edef2fbfa64dc2b5c231db2122ba (human-gate.md-only commit on top of ba84596; Terraform
+identical), tree clean under infra/terraform; steps 0-5 OK; first attempt
+Plan file: infra/terraform/envs/dev/plans/dev-602d2b1a8a01-20261126T191333Z.tfplan
+PLAN-SHA256: c6760545009d5645d9c469c9b53a146d17ad5f880c3f2bf78969cf3fde8510a2
+Plan: 2 to add, 0 to change, 0 to destroy. ACTION-COUNTS create=2 update=0 destroy=0 replace=0 unparsed=0;
+IAM-ACTION none; SECURITY-ACTION create emr_nodes_all["emr_core"] and ["emr_primary"];
+STATEFUL-ACTION none; DESTRUCTIVE none. -lock=false (read-only). No output changes.
+1. create module.network.aws_vpc_security_group_egress_rule.emr_nodes_all["emr_core"]: -1, 0.0.0.0/0,
+   on scholarchain-dev-emr-core.
+2. create module.network.aws_vpc_security_group_egress_rule.emr_nodes_all["emr_primary"]: -1, 0.0.0.0/0,
+   on scholarchain-dev-emr-primary.
+Nothing else: no state machine, VPC, SG, NAT, route, endpoint, IAM, or runtime change. Cost: none.
+```
