@@ -1,0 +1,16 @@
+{
+    "executionArn": "arn:aws:states:us-east-1:<account>:execution:scholarchain-dev-pipeline:dev-hadoop-873acf8e3500-ef7a5b2b1809cce9",
+    "stateMachineArn": "arn:aws:states:us-east-1:<account>:stateMachine:scholarchain-dev-pipeline",
+    "name": "dev-hadoop-873acf8e3500-ef7a5b2b1809cce9",
+    "status": "FAILED",
+    "startDate": "2026-11-26T05:11:02.976000-06:00",
+    "stopDate": "2026-11-26T05:30:06.233000-06:00",
+    "input": "{\"runId\":\"run:v1:ef7a5b2b1809cce94feaae9755b951cc82584dfb4953ed69a9cbe08072477183\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-873acf8e3500\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/ac1dbe6ccc202c60ffdcaaf1f396fc3fc1db3913/scholarchain-hadoop-jobs-ac1dbe6ccc202c60ffdcaaf1f396fc3fc1db3913.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/{dblp-sample.xml,dblp-malformed.xml}\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:ef7a5b2b1809cce94feaae9755b951cc82584dfb4953ed69a9cbe08072477183\",\"2\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-873acf8e3500\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/ac1dbe6ccc202c60ffdcaaf1f396fc3fc1db3913/scholarchain-hadoop-jobs-ac1dbe6ccc202c60ffdcaaf1f396fc3fc1db3913.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"sample-manifest-v1\",\"run:v1:ef7a5b2b1809cce94feaae9755b951cc82584dfb4953ed69a9cbe08072477183\",\"2\",\"2\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}}],\"runEmbeddingIngestion\":false}\n",
+    "inputDetails": {
+        "included": true
+    },
+    "error": "ClusterCreationFailed",
+    "cause": "RunJobFlow failed or timed out. Any still-starting cluster of this execution was found by name and termination was requested; the idle timeout is the backstop.",
+    "redriveCount": 0,
+    "redriveStatus": "REDRIVABLE"
+}

@@ -1,0 +1,30 @@
+status=FAILED-CLUSTER-UNVERIFIED
+environment=dev
+region=us-east-1
+stage=hadoop
+git_sha=873acf8e3500a2621a6340a21b2f780952c088f4
+jar_git_sha=ac1dbe6ccc202c60ffdcaaf1f396fc3fc1db3913
+profile=default
+config_profile_reducers=2 export_partitions=2 shuffle_partitions=4 cooldown_seconds=0
+input_set=sample-v1
+execution=dev-hadoop-873acf8e3500-ef7a5b2b1809cce9
+cluster_id=j-078537128NBRSDAMG11E
+jar_uri=s3://scholarchain-dev-artifacts-xxxxxxxx9340/artifacts/hadoop/ac1dbe6ccc202c60ffdcaaf1f396fc3fc1db3913/scholarchain-hadoop-jobs-ac1dbe6ccc202c60ffdcaaf1f396fc3fc1db3913.jar
+run_id=run:v1:ef7a5b2b1809cce94feaae9755b951cc82584dfb4953ed69a9cbe08072477183
+snapshot=sample-manifest-v1
+output=s3://scholarchain-dev-curated-xxxxxxxx9340/bounded-smoke/hadoop/env=dev/run=run-v1-ef7a5b2b1809cce94feaae9755b951cc82584dfb4953ed69a9cbe08072477183/snapshot=sample-manifest-v1
+steps=
+step_names=dblp-jobs-1-6,source-jobs-2-3-45-7
+started_utc=2026-11-26T11:10:43Z
+ended_utc=2026-11-26T11:30:26Z
+execution_input_sha256=0c0d7b6089e6b5c7fa42b1b1ce7d39c387770de70ab94a47cbfa9d925af1f5ed
+config_step_timeout_seconds=1800
+config_max_steps=2
+config_reducers=2 oversize=50 export_partitions=2 max_block=500
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/dblp/manifest_version=1/dblp-sample.xml
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/dblp/manifest_version=1/dblp-malformed.xml
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/dblp/manifest_version=1/dblp.dtd
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/openalex/manifest_version=1/openalex-works-sample.jsonl
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/crossref/manifest_version=1/crossref-works-sample.jsonl
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/opencitations/manifest_version=1/opencitations-index-sample.csv
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml

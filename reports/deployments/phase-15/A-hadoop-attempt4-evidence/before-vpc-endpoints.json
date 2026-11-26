@@ -1,0 +1,414 @@
+{
+    "VpcEndpoints": [
+        {
+            "VpcEndpointId": "vpce-03e844ef3d8463f2b",
+            "VpcEndpointType": "Gateway",
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "ServiceName": "com.amazonaws.us-east-1.s3",
+            "State": "available",
+            "PolicyDocument": "{\"Version\":\"2008-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"*\",\"Resource\":\"*\"}]}",
+            "RouteTableIds": [
+                "rtb-0dc6d877a3fc82175",
+                "rtb-042c34e5155c44185"
+            ],
+            "SubnetIds": [],
+            "Groups": [],
+            "IpAddressType": "ipv4",
+            "DnsOptions": {
+                "DnsRecordIpType": "service-defined"
+            },
+            "PrivateDnsEnabled": false,
+            "RequesterManaged": false,
+            "NetworkInterfaceIds": [],
+            "DnsEntries": [],
+            "CreationTimestamp": "2026-11-22T19:55:59+00:00",
+            "Tags": [
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-s3-gateway"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                }
+            ],
+            "OwnerId": "<account>",
+            "ServiceRegion": "us-east-1"
+        },
+        {
+            "VpcEndpointId": "vpce-002e38bdcf1ba5e7e",
+            "VpcEndpointType": "Gateway",
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "ServiceName": "com.amazonaws.us-east-1.dynamodb",
+            "State": "available",
+            "PolicyDocument": "{\"Version\":\"2008-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"*\",\"Resource\":\"*\"}]}",
+            "RouteTableIds": [
+                "rtb-0dc6d877a3fc82175",
+                "rtb-042c34e5155c44185"
+            ],
+            "SubnetIds": [],
+            "Groups": [],
+            "IpAddressType": "ipv4",
+            "DnsOptions": {
+                "DnsRecordIpType": "service-defined"
+            },
+            "PrivateDnsEnabled": false,
+            "RequesterManaged": false,
+            "NetworkInterfaceIds": [],
+            "DnsEntries": [],
+            "CreationTimestamp": "2026-11-22T19:55:59+00:00",
+            "Tags": [
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-dynamodb-gateway"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                }
+            ],
+            "OwnerId": "<account>",
+            "ServiceRegion": "us-east-1"
+        },
+        {
+            "VpcEndpointId": "vpce-00571d4323dbbf028",
+            "VpcEndpointType": "Interface",
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "ServiceName": "com.amazonaws.us-east-1.ecr.dkr",
+            "State": "available",
+            "PolicyDocument": "{\n  \"Statement\": [\n    {\n      \"Action\": \"*\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Resource\": \"*\"\n    }\n  ]\n}",
+            "RouteTableIds": [],
+            "SubnetIds": [
+                "subnet-02ba137759a051c98"
+            ],
+            "Groups": [
+                {
+                    "GroupId": "sg-0c276197999af75a2",
+                    "GroupName": "scholarchain-dev-endpoints"
+                }
+            ],
+            "IpAddressType": "ipv4",
+            "DnsOptions": {
+                "DnsRecordIpType": "ipv4"
+            },
+            "PrivateDnsEnabled": true,
+            "RequesterManaged": false,
+            "NetworkInterfaceIds": [
+                "eni-04df4fe0c9e4301e4"
+            ],
+            "DnsEntries": [
+                {
+                    "DnsName": "vpce-00571d4323dbbf028-krmh17am.dkr.ecr.us-east-1.vpce.amazonaws.com",
+                    "HostedZoneId": "Z7HUB22UULQXV"
+                },
+                {
+                    "DnsName": "vpce-00571d4323dbbf028-krmh17am-us-east-1a.dkr.ecr.us-east-1.vpce.amazonaws.com",
+                    "HostedZoneId": "Z7HUB22UULQXV"
+                },
+                {
+                    "DnsName": "dkr.ecr.us-east-1.amazonaws.com",
+                    "HostedZoneId": "Z02194271L4AXCBALCNL9"
+                },
+                {
+                    "DnsName": "*.dkr.ecr.us-east-1.amazonaws.com",
+                    "HostedZoneId": "Z02194271L4AXCBALCNL9"
+                },
+                {
+                    "DnsName": "dkr-ecr.us-east-1.on.aws",
+                    "HostedZoneId": "Z08892133GG0VUYFZNE6V"
+                },
+                {
+                    "DnsName": "*.dkr-ecr.us-east-1.on.aws",
+                    "HostedZoneId": "Z08892133GG0VUYFZNE6V"
+                }
+            ],
+            "CreationTimestamp": "2026-11-25T01:49:54.320000+00:00",
+            "Tags": [
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-ecr-dkr-endpoint"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                }
+            ],
+            "OwnerId": "<account>",
+            "ServiceRegion": "us-east-1"
+        },
+        {
+            "VpcEndpointId": "vpce-082865ebb0a184840",
+            "VpcEndpointType": "Interface",
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "ServiceName": "com.amazonaws.us-east-1.secretsmanager",
+            "State": "available",
+            "PolicyDocument": "{\n  \"Statement\": [\n    {\n      \"Action\": \"*\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Resource\": \"*\"\n    }\n  ]\n}",
+            "RouteTableIds": [],
+            "SubnetIds": [
+                "subnet-02ba137759a051c98"
+            ],
+            "Groups": [
+                {
+                    "GroupId": "sg-0c276197999af75a2",
+                    "GroupName": "scholarchain-dev-endpoints"
+                }
+            ],
+            "IpAddressType": "ipv4",
+            "DnsOptions": {
+                "DnsRecordIpType": "ipv4"
+            },
+            "PrivateDnsEnabled": true,
+            "RequesterManaged": false,
+            "NetworkInterfaceIds": [
+                "eni-0ae82e2086bff42b8"
+            ],
+            "DnsEntries": [
+                {
+                    "DnsName": "vpce-082865ebb0a184840-9q7ls6ou.secretsmanager.us-east-1.vpce.amazonaws.com",
+                    "HostedZoneId": "Z7HUB22UULQXV"
+                },
+                {
+                    "DnsName": "vpce-082865ebb0a184840-9q7ls6ou-us-east-1a.secretsmanager.us-east-1.vpce.amazonaws.com",
+                    "HostedZoneId": "Z7HUB22UULQXV"
+                },
+                {
+                    "DnsName": "secretsmanager.us-east-1.amazonaws.com",
+                    "HostedZoneId": "Z0862319X9YMD857FI0L"
+                }
+            ],
+            "CreationTimestamp": "2026-11-25T01:49:54.370000+00:00",
+            "Tags": [
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-secretsmanager-endpoint"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                }
+            ],
+            "OwnerId": "<account>",
+            "ServiceRegion": "us-east-1"
+        },
+        {
+            "VpcEndpointId": "vpce-090b38626907a5cdf",
+            "VpcEndpointType": "Interface",
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "ServiceName": "com.amazonaws.us-east-1.logs",
+            "State": "available",
+            "PolicyDocument": "{\n  \"Statement\": [\n    {\n      \"Action\": \"*\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Resource\": \"*\"\n    }\n  ]\n}",
+            "RouteTableIds": [],
+            "SubnetIds": [
+                "subnet-02ba137759a051c98"
+            ],
+            "Groups": [
+                {
+                    "GroupId": "sg-0c276197999af75a2",
+                    "GroupName": "scholarchain-dev-endpoints"
+                }
+            ],
+            "IpAddressType": "ipv4",
+            "DnsOptions": {
+                "DnsRecordIpType": "ipv4"
+            },
+            "PrivateDnsEnabled": true,
+            "RequesterManaged": false,
+            "NetworkInterfaceIds": [
+                "eni-04bd633a46be10fcb"
+            ],
+            "DnsEntries": [
+                {
+                    "DnsName": "vpce-090b38626907a5cdf-nuvi90ie.logs.us-east-1.vpce.amazonaws.com",
+                    "HostedZoneId": "Z7HUB22UULQXV"
+                },
+                {
+                    "DnsName": "vpce-090b38626907a5cdf-nuvi90ie-us-east-1a.logs.us-east-1.vpce.amazonaws.com",
+                    "HostedZoneId": "Z7HUB22UULQXV"
+                },
+                {
+                    "DnsName": "logs.us-east-1.amazonaws.com",
+                    "HostedZoneId": "Z05576271H17KCFBNI5QZ"
+                },
+                {
+                    "DnsName": "streaming-logs.us-east-1.amazonaws.com",
+                    "HostedZoneId": "Z02200277DEILEI1DNDO"
+                },
+                {
+                    "DnsName": "streaming-logs.us-east-1.api.aws",
+                    "HostedZoneId": "Z0221045JOC1B6KC2CFS"
+                },
+                {
+                    "DnsName": "logs.us-east-1.api.aws",
+                    "HostedZoneId": "Z0910756OXSUSP3XT2C0"
+                }
+            ],
+            "CreationTimestamp": "2026-11-25T01:49:54.466000+00:00",
+            "Tags": [
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-logs-endpoint"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                }
+            ],
+            "OwnerId": "<account>",
+            "ServiceRegion": "us-east-1"
+        },
+        {
+            "VpcEndpointId": "vpce-03f5b3506c7719759",
+            "VpcEndpointType": "Interface",
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "ServiceName": "com.amazonaws.us-east-1.ecr.api",
+            "State": "available",
+            "PolicyDocument": "{\n  \"Statement\": [\n    {\n      \"Action\": \"*\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Resource\": \"*\"\n    }\n  ]\n}",
+            "RouteTableIds": [],
+            "SubnetIds": [
+                "subnet-02ba137759a051c98"
+            ],
+            "Groups": [
+                {
+                    "GroupId": "sg-0c276197999af75a2",
+                    "GroupName": "scholarchain-dev-endpoints"
+                }
+            ],
+            "IpAddressType": "ipv4",
+            "DnsOptions": {
+                "DnsRecordIpType": "ipv4"
+            },
+            "PrivateDnsEnabled": true,
+            "RequesterManaged": false,
+            "NetworkInterfaceIds": [
+                "eni-05c4d54b4e1f1225a"
+            ],
+            "DnsEntries": [
+                {
+                    "DnsName": "vpce-03f5b3506c7719759-lvfpwe84.api.ecr.us-east-1.vpce.amazonaws.com",
+                    "HostedZoneId": "Z7HUB22UULQXV"
+                },
+                {
+                    "DnsName": "vpce-03f5b3506c7719759-lvfpwe84-us-east-1a.api.ecr.us-east-1.vpce.amazonaws.com",
+                    "HostedZoneId": "Z7HUB22UULQXV"
+                },
+                {
+                    "DnsName": "api.ecr.us-east-1.amazonaws.com",
+                    "HostedZoneId": "Z02209961L36MFZP5KEC2"
+                },
+                {
+                    "DnsName": "ecr.us-east-1.api.aws",
+                    "HostedZoneId": "Z09105651NM2J4BLUYFK9"
+                }
+            ],
+            "CreationTimestamp": "2026-11-25T01:49:54.471000+00:00",
+            "Tags": [
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-ecr-api-endpoint"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                }
+            ],
+            "OwnerId": "<account>",
+            "ServiceRegion": "us-east-1"
+        }
+    ]
+}

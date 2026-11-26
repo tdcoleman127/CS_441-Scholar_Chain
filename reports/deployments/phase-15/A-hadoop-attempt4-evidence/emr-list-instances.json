@@ -1,0 +1,85 @@
+{
+    "Instances": [
+        {
+            "Id": "ci-00454903GHP8KKUM5BOD",
+            "Ec2InstanceId": "i-0f1c02a4bf15b00da",
+            "PublicDnsName": "",
+            "PrivateDnsName": "ip-10-42-65-58.ec2.internal",
+            "PrivateIpAddress": "10.42.65.58",
+            "Status": {
+                "State": "BOOTSTRAPPING",
+                "StateChangeReason": {},
+                "Timeline": {
+                    "CreationDateTime": "2026-11-26T05:11:12.461000-06:00"
+                }
+            },
+            "InstanceGroupId": "ig-10075821MSPFF1C1TOAH",
+            "Market": "ON_DEMAND",
+            "InstanceType": "m5.xlarge",
+            "EbsVolumes": [
+                {
+                    "Device": "/dev/sdb",
+                    "VolumeId": "vol-04d2051b61da013e6"
+                },
+                {
+                    "Device": "/dev/sdc",
+                    "VolumeId": "vol-0c5e0635e6ea082d2"
+                }
+            ]
+        },
+        {
+            "Id": "ci-088862212PDJ844UK6MI",
+            "Ec2InstanceId": "i-0269a377ab2b0f72c",
+            "PublicDnsName": "",
+            "PrivateDnsName": "ip-10-42-66-107.ec2.internal",
+            "PrivateIpAddress": "10.42.66.107",
+            "Status": {
+                "State": "BOOTSTRAPPING",
+                "StateChangeReason": {},
+                "Timeline": {
+                    "CreationDateTime": "2026-11-26T05:11:12.466000-06:00"
+                }
+            },
+            "InstanceGroupId": "ig-10075821MSPFF1C1TOAH",
+            "Market": "ON_DEMAND",
+            "InstanceType": "m5.xlarge",
+            "EbsVolumes": [
+                {
+                    "Device": "/dev/sdb",
+                    "VolumeId": "vol-0c4662a514128d2a7"
+                },
+                {
+                    "Device": "/dev/sdc",
+                    "VolumeId": "vol-0d33eb7110c0b1a0b"
+                }
+            ]
+        },
+        {
+            "Id": "ci-06340131M5G6TKTYH0KZ",
+            "Ec2InstanceId": "i-09fd40361993f58b5",
+            "PublicDnsName": "",
+            "PrivateDnsName": "ip-10-42-75-180.ec2.internal",
+            "PrivateIpAddress": "10.42.75.180",
+            "Status": {
+                "State": "BOOTSTRAPPING",
+                "StateChangeReason": {},
+                "Timeline": {
+                    "CreationDateTime": "2026-11-26T05:11:12.468000-06:00"
+                }
+            },
+            "InstanceGroupId": "ig-080043711W66PGJVHDJE",
+            "Market": "ON_DEMAND",
+            "InstanceType": "m5.xlarge",
+            "EbsVolumes": [
+                {
+                    "Device": "/dev/sdb",
+                    "VolumeId": "vol-0fefe9a6b3bfa9ae2"
+                },
+                {
+                    "Device": "/dev/sdc",
+                    "VolumeId": "vol-0015de406c3fc9a54"
+                }
+            ]
+        }
+    ]
+}
