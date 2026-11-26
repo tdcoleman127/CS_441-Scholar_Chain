@@ -57,3 +57,18 @@ ECS, ALB, ECR. Output pipeline.nat_gateway_enabled false -> true.
 Risk: during apply the data subnets may briefly lack gateway routes; apply only with no pipeline run active.
 Cost (estimated): NAT about USD 0.05/h plus USD 0.045/GB; about USD 36/month if left on; final plan turns it off after B.
 ```
+
+## Plan 3: EMR cleanup service-linked role (after run A attempt 2 failed EMR validation)
+
+```text
+git_sha 98ad0482c78a3f3ec085785b55be7f0b7fe6a74d, tree clean under infra/terraform
+Plan file: infra/terraform/envs/dev/plans/dev-98ad0482c78a-20261126T023317Z.tfplan
+PLAN-SHA256: abef5f4fdec0cb276c636ae3d643cad1ec3834c8579d4e4cbf36489f4de88d63
+Plan: 1 to add, 0 to change, 0 to destroy. ACTION-COUNTS create=1 update=0 destroy=0 replace=0;
+STATEFUL-ACTION none; DESTRUCTIVE none; SECURITY-ACTION none. -lock=false (read-only).
+Create: module.iam.aws_iam_service_linked_role.emr_cleanup[0], aws_service_name elasticmapreduce.amazonaws.com
+(AWSServiceRoleForEMRCleanup; AWS-defined permissions). tags_all from provider default tags:
+scholarchain:cost-center, environment=dev, managed-by=terraform, owner=infra-engineer, project=scholarchain.
+Watch at apply: a tagging error after creation would taint the resource; report it rather than re-applying.
+No other change; no output change; NAT stays on.
+```
