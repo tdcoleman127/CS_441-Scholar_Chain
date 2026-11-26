@@ -1,0 +1,718 @@
+{
+    "SecurityGroups": [
+        {
+            "GroupId": "sg-03ab846027855f811",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 8182,
+                    "ToPort": 8182,
+                    "UserIdGroupPairs": [
+                        {
+                            "Description": "Neptune HTTPS/Gremlin/openCypher port",
+                            "UserId": "<account>",
+                            "GroupId": "sg-06804a1404012ff57"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 443,
+                    "ToPort": 443,
+                    "UserIdGroupPairs": [
+                        {
+                            "Description": "HTTPS to interface endpoints",
+                            "UserId": "<account>",
+                            "GroupId": "sg-0c276197999af75a2"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": [
+                        {
+                            "Description": "HTTPS to DynamoDB through the gateway endpoint",
+                            "PrefixListId": "pl-02cd2c6b"
+                        },
+                        {
+                            "Description": "HTTPS to S3 through the gateway endpoint",
+                            "PrefixListId": "pl-63a5400a"
+                        }
+                    ]
+                }
+            ],
+            "Tags": [
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                },
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-worker"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                }
+            ],
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:<account>:security-group/sg-03ab846027855f811",
+            "OwnerId": "<account>",
+            "GroupName": "scholarchain-dev-worker",
+            "Description": "Worker and embedding-ingestion Fargate tasks: no ingress",
+            "IpPermissions": []
+        },
+        {
+            "GroupId": "sg-06804a1404012ff57",
+            "IpPermissionsEgress": [],
+            "Tags": [
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-neptune"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                },
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                }
+            ],
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:<account>:security-group/sg-06804a1404012ff57",
+            "OwnerId": "<account>",
+            "GroupName": "scholarchain-dev-neptune",
+            "Description": "Neptune Serverless: 8182 only from API and worker tasks",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 8182,
+                    "ToPort": 8182,
+                    "UserIdGroupPairs": [
+                        {
+                            "Description": "From worker tasks",
+                            "UserId": "<account>",
+                            "GroupId": "sg-03ab846027855f811"
+                        },
+                        {
+                            "Description": "From api tasks",
+                            "UserId": "<account>",
+                            "GroupId": "sg-0ca39cdcad4421278"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        },
+        {
+            "GroupId": "sg-0bc9193e2766efae3",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "-1",
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "Description": "EMR emr_primary nodes: all outbound (EMR private-subnet default)",
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ],
+            "Tags": [
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-emr-primary"
+                }
+            ],
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:<account>:security-group/sg-0bc9193e2766efae3",
+            "OwnerId": "<account>",
+            "GroupName": "scholarchain-dev-emr-primary",
+            "Description": "EMR primary node (EMR adds its managed rules)",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 0,
+                    "ToPort": 65535,
+                    "UserIdGroupPairs": [
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0e06e29d543adc2ea"
+                        },
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0bc9193e2766efae3"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 8443,
+                    "ToPort": 8443,
+                    "UserIdGroupPairs": [
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0df0f099799cbb7a1"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "udp",
+                    "FromPort": 0,
+                    "ToPort": 65535,
+                    "UserIdGroupPairs": [
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0bc9193e2766efae3"
+                        },
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0e06e29d543adc2ea"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "icmp",
+                    "FromPort": -1,
+                    "ToPort": -1,
+                    "UserIdGroupPairs": [
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0e06e29d543adc2ea"
+                        },
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0bc9193e2766efae3"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        },
+        {
+            "GroupId": "sg-0c276197999af75a2",
+            "IpPermissionsEgress": [],
+            "Tags": [
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-endpoints"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                }
+            ],
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:<account>:security-group/sg-0c276197999af75a2",
+            "OwnerId": "<account>",
+            "GroupName": "scholarchain-dev-endpoints",
+            "Description": "Interface VPC endpoints: 443 only from ScholarChain workloads",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 443,
+                    "ToPort": 443,
+                    "UserIdGroupPairs": [
+                        {
+                            "Description": "HTTPS from worker",
+                            "UserId": "<account>",
+                            "GroupId": "sg-03ab846027855f811"
+                        },
+                        {
+                            "Description": "HTTPS from api",
+                            "UserId": "<account>",
+                            "GroupId": "sg-0ca39cdcad4421278"
+                        },
+                        {
+                            "Description": "HTTPS from emr_primary",
+                            "UserId": "<account>",
+                            "GroupId": "sg-0bc9193e2766efae3"
+                        },
+                        {
+                            "Description": "HTTPS from emr_core",
+                            "UserId": "<account>",
+                            "GroupId": "sg-0e06e29d543adc2ea"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        },
+        {
+            "GroupId": "sg-0e06e29d543adc2ea",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "-1",
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "Description": "EMR emr_core nodes: all outbound (EMR private-subnet default)",
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ],
+            "Tags": [
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-emr-core"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                }
+            ],
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:<account>:security-group/sg-0e06e29d543adc2ea",
+            "OwnerId": "<account>",
+            "GroupName": "scholarchain-dev-emr-core",
+            "Description": "EMR core and task nodes (EMR adds its managed rules)",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 0,
+                    "ToPort": 65535,
+                    "UserIdGroupPairs": [
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0e06e29d543adc2ea"
+                        },
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0bc9193e2766efae3"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 8443,
+                    "ToPort": 8443,
+                    "UserIdGroupPairs": [
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0df0f099799cbb7a1"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "udp",
+                    "FromPort": 0,
+                    "ToPort": 65535,
+                    "UserIdGroupPairs": [
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0bc9193e2766efae3"
+                        },
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0e06e29d543adc2ea"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "icmp",
+                    "FromPort": -1,
+                    "ToPort": -1,
+                    "UserIdGroupPairs": [
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0e06e29d543adc2ea"
+                        },
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0bc9193e2766efae3"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        },
+        {
+            "GroupId": "sg-0ca39cdcad4421278",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 8182,
+                    "ToPort": 8182,
+                    "UserIdGroupPairs": [
+                        {
+                            "Description": "Neptune HTTPS/Gremlin/openCypher port",
+                            "UserId": "<account>",
+                            "GroupId": "sg-06804a1404012ff57"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 443,
+                    "ToPort": 443,
+                    "UserIdGroupPairs": [
+                        {
+                            "Description": "HTTPS to interface endpoints",
+                            "UserId": "<account>",
+                            "GroupId": "sg-0c276197999af75a2"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": [
+                        {
+                            "Description": "HTTPS to DynamoDB through the gateway endpoint",
+                            "PrefixListId": "pl-02cd2c6b"
+                        },
+                        {
+                            "Description": "HTTPS to S3 through the gateway endpoint",
+                            "PrefixListId": "pl-63a5400a"
+                        }
+                    ]
+                }
+            ],
+            "Tags": [
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                },
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-api"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                }
+            ],
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:<account>:security-group/sg-0ca39cdcad4421278",
+            "OwnerId": "<account>",
+            "GroupName": "scholarchain-dev-api",
+            "Description": "REST API Fargate tasks: ingress only from the ALB",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 8080,
+                    "ToPort": 8080,
+                    "UserIdGroupPairs": [
+                        {
+                            "Description": "From the ALB only",
+                            "UserId": "<account>",
+                            "GroupId": "sg-0a84f1b74f7b91d3d"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        },
+        {
+            "GroupId": "sg-0a84f1b74f7b91d3d",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 8080,
+                    "ToPort": 8080,
+                    "UserIdGroupPairs": [
+                        {
+                            "Description": "Forward to API tasks",
+                            "UserId": "<account>",
+                            "GroupId": "sg-0ca39cdcad4421278"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ],
+            "Tags": [
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-alb"
+                },
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                }
+            ],
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:<account>:security-group/sg-0a84f1b74f7b91d3d",
+            "OwnerId": "<account>",
+            "GroupName": "scholarchain-dev-alb",
+            "Description": "Public ALB: listener from approved CIDRs, forwards only to the API tasks",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 80,
+                    "ToPort": 80,
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "Description": "ALB listener (HTTP in dev, API-key auth enforced by the service)",
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        },
+        {
+            "GroupId": "sg-0a29143924c943a2e",
+            "IpPermissionsEgress": [],
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-default-unused"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                },
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                }
+            ],
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:<account>:security-group/sg-0a29143924c943a2e",
+            "OwnerId": "<account>",
+            "GroupName": "default",
+            "Description": "default VPC security group",
+            "IpPermissions": []
+        },
+        {
+            "GroupId": "sg-0df0f099799cbb7a1",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 8443,
+                    "ToPort": 8443,
+                    "UserIdGroupPairs": [
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0bc9193e2766efae3"
+                        },
+                        {
+                            "UserId": "<account>",
+                            "GroupId": "sg-0e06e29d543adc2ea"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ],
+            "Tags": [
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                },
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-emr-service-access"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                }
+            ],
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:<account>:security-group/sg-0df0f099799cbb7a1",
+            "OwnerId": "<account>",
+            "GroupName": "scholarchain-dev-emr-service-access",
+            "Description": "EMR service access group for private subnets",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 9443,
+                    "ToPort": 9443,
+                    "UserIdGroupPairs": [
+                        {
+                            "Description": "EMR service access from the primary node",
+                            "UserId": "<account>",
+                            "GroupId": "sg-0bc9193e2766efae3"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        }
+    ]
+}
