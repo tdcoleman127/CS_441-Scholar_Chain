@@ -25,3 +25,5 @@ jar sha did not print the expected efcdaac45b9c0728344b345ae3df8bcd71c86c6d, bui
 EMR has been failing multiple times while el creating the cluster, for difetnt set up gaps
 Currently on attempts 3-4
 "No EMR job has run yet. EMR spend is about $0. NAT costs about $0.05 an hour."
+
+- Phase 15 plan 4 approved: dev-398d5ea79925-20261126T104205Z.tfplan, sha256 389a50fa4366de691c67cd65282560489b769cae251fe359b6d1df8263b8086a; 0 add / 3 change / 0 destroy; adds the for-use-with-amazon-emr-managed-policies tag to the EMR CreateCluster request and the VPC (required by AmazonEMRServicePolicy_v2), and grants the pipeline runner read-only elasticmapreduce:ListInstanceGroups and ListBootstrapActions on dev-tagged clusters (security change approved). Applied by the human outside Claude with scholarchain-admin.
