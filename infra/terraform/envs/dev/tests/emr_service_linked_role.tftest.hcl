@@ -45,10 +45,10 @@ run "dev_creates_the_emr_cleanup_role" {
   }
   assert {
     condition     = module.iam.emr_cleanup_service_linked_role.count == 1
-    error_message = "Exactly one EMR cleanup service-linked role."
+    error_message = "Exactly one EMR cleanup service-linked role (counted from the resource)."
   }
   assert {
-    condition     = module.iam.emr_cleanup_service_linked_role.aws_service_name == "elasticmapreduce.amazonaws.com"
+    condition     = join(",", module.iam.emr_cleanup_service_linked_role.aws_service_names) == "elasticmapreduce.amazonaws.com"
     error_message = "The role must be linked to elasticmapreduce.amazonaws.com (AWSServiceRoleForEMRCleanup)."
   }
 }
@@ -61,7 +61,7 @@ run "toggle_off_creates_nothing" {
   }
 
   assert {
-    condition     = module.iam.emr_cleanup_service_linked_role == null
+    condition     = module.iam.emr_cleanup_service_linked_role.count == 0
     error_message = "With the toggle off (role managed elsewhere), no service-linked role is planned."
   }
 }

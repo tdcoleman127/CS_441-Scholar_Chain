@@ -31,11 +31,16 @@ locals {
   endpoint_subnet_ids = slice(aws_subnet.app[*].id, 0, var.interface_endpoint_az_count)
 }
 
+# Phase 15 repair: the VPC carries the EMR managed-policy tag too. EMR Management Guide, "Amazon EMR
+# managed policies", "Tagging resources to use managed policies": "To launch clusters with v2 managed
+# policies in VPCs, you must tag those VPCs with the predefined user tag". AmazonEMRServicePolicy_v2
+# scopes its VPC-level actions (CreateSecurityGroup in the VPC, CreateVpcEndpoint/ModifyVpcEndpoint for
+# the EMR service endpoint) to VPCs with this tag. In-place tag change; the VPC is not replaced.
 resource "aws_vpc" "this" {
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
-  tags                 = { Name = "${var.name_prefix}-vpc" }
+  tags                 = merge({ Name = "${var.name_prefix}-vpc" }, var.emr_managed_policy_tag)
 }
 
 # VPC flow logs to the logs bucket (s3://<logs>/logs/vpc-flow/), not CloudWatch Logs: S3 vended

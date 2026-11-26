@@ -38,6 +38,16 @@ output "route_wiring" {
   }
 }
 
+# Phase 15 repair: EMR managed-policy tag on the VPC, data subnets, and EMR security groups (the v2
+# service policy acts only on resources carrying it). Used by envs/dev/tests/emr_v2_tags.tftest.hcl.
+output "emr_managed_policy_tags" {
+  value = {
+    vpc             = lookup(aws_vpc.this.tags, "for-use-with-amazon-emr-managed-policies", null)
+    data_subnets    = [for s in aws_subnet.data : lookup(s.tags, "for-use-with-amazon-emr-managed-policies", null)]
+    security_groups = [for g in [aws_security_group.emr_primary, aws_security_group.emr_core, aws_security_group.emr_service_access] : lookup(g.tags, "for-use-with-amazon-emr-managed-policies", null)]
+  }
+}
+
 output "s3_gateway_endpoint_id" {
   value = aws_vpc_endpoint.s3.id
 }

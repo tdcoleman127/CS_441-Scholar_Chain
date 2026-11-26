@@ -21,8 +21,8 @@
 #   5 terraform fmt -check -recursive infra/terraform
 #   6 terraform validate infra/terraform/bootstrap   (init -backend=false, temporary TF_DATA_DIR)
 #   7 terraform validate infra/terraform/envs/dev    (init -backend=false, temporary TF_DATA_DIR)
-#     Steps 6 and 7 then run `terraform test` when the root has tests/*.tftest.hcl (plan-only
-#     against a mock_provider, so still no credentials and no AWS call).
+#     Steps 6 and 7 then run `terraform test` when the root has tests/*.tftest.hcl (plan and
+#     mocked-apply runs against a mock_provider, so still no credentials and no AWS call).
 #   8 sbt -batch check (build.sbt alias: scalafmt checks, compile, Test/compile, every aggregated test
 #     task including the AWS-free contract tests in tests/contracts, then markTestRun)
 #   9 the Git working tree is unchanged during the run: a read-only content fingerprint (status, the
@@ -498,7 +498,8 @@ pg_tests() {
   pg_expect "record: noclobber write refused" 1 "$rc"
   pg_expect "record: earlier FAILED record intact" "status=FAILED" "$(cat "$rec")"
 
-  # Phase 15 repair: step IDs only from StepId fields; account ID never in a record
+  # Phase 15 repair: step IDs only from key-anchored StepId, StepIds, and step Id values; account ID
+  # never in a record
   local hist out acct="123456789012"
   hist='{"events":[{"type":"TaskScheduled","taskScheduledEventDetails":{"parameters":"{\"Args\":[\"s3://scholarchain-dev-samples-123456789012/samples/dblp/x.xml\"]}"}}]}'
   pg_expect "step ids: bucket name s-<12 digits> yields no step ID" "" "$(printf '%s' "$hist" | pg_extract_step_ids)"
@@ -616,8 +617,8 @@ gate_tf_validate() {
     marker "TF-FAIL root=$rel step=validate exit=$rc"
     return "$rc"
   fi
-  # terraform test, only when the root has tests/*.tftest.hcl. The tests run plan-only against a
-  # mock_provider: no credentials, no AWS call, no backend, no state.
+  # terraform test, only when the root has tests/*.tftest.hcl. The tests run plan and mocked-apply
+  # runs against a mock_provider: no credentials, no AWS call, no backend; test state is in memory.
   if compgen -G "$rel/tests/*.tftest.hcl" >/dev/null; then
     (cd -- "$rel" && TF_DATA_DIR="$(native_path "$data_dir")" timeout -k "$KILL_GRACE_SECONDS" "$TF_TIMEOUT_SECONDS" \
       terraform test -no-color) || rc=$?

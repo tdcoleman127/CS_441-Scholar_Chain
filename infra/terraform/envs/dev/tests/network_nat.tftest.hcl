@@ -1,6 +1,7 @@
 # enable_nat_gateway (Phase 15 D2): off by default; when on, exactly one NAT gateway, one EIP, one
 # data-only route table with one default route, and both gateway endpoints on both private tables.
-# Plan-only against a mocked AWS provider: no credentials, no AWS call, no backend, no state.
+# Mocked AWS provider only: no credentials, no AWS call, no backend. Plan runs plus mocked-apply runs
+# (in-memory test state, discarded at the end).
 # Run from infra/terraform/envs/dev: terraform init -backend=false, then terraform test.
 
 mock_provider "aws" {

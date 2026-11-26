@@ -865,8 +865,9 @@ print_step_counters() {
 
 # Cluster and step IDs from the execution output or history (IDs only; formats are fixed).
 extract_cluster_id() { grep -oE 'j-[A-Z0-9]{8,20}' | head -n 1 || true; }
-# Step IDs only from "StepId" fields (Phase 15 repair: the bare pattern matched s-<account> inside a
-# bucket name and put the account ID into a FAILED record as a fake step ID).
+# Step IDs only from key-anchored "StepId", "StepIds", and step "Id" values (pg_extract_step_ids;
+# Phase 15 repair: the bare pattern matched s-<account> inside a bucket name and put the account ID
+# into a FAILED record as a fake step ID).
 extract_step_ids() { pg_extract_step_ids; }
 
 # ---------------------------------------------------------------------------------------------

@@ -86,7 +86,15 @@ resource "aws_cloudwatch_log_group" "pipeline" {
 # ---- State machine -------------------------------------------------------------------------------
 
 locals {
-  emr_tags = [for k in sort(keys(var.required_tags)) : { Key = k, Value = var.required_tags[k] }]
+  # Phase 15 repair (run A attempt 3: "Service role scholarchain-dev-emr-service has insufficient EC2
+  # permissions"; CloudTrail: ec2:RunInstances on instance/* denied). AmazonEMRServicePolicy_v2 allows
+  # RunInstances/CreateFleet on instance/* and volume/*, and CreateNetworkInterface for the private-subnet
+  # service ENI, only with aws:RequestTag/for-use-with-amazon-emr-managed-policies = true. EMR
+  # Management Guide, "Amazon EMR managed policies", "Tagging resources to use managed policies": pass
+  # this user tag when you provision the cluster; EMR propagates it to the ENIs, instances, EBS volumes,
+  # and launch templates it creates.
+  emr_cluster_tags = merge(var.required_tags, { "for-use-with-amazon-emr-managed-policies" = "true" })
+  emr_tags         = [for k in sort(keys(local.emr_cluster_tags)) : { Key = k, Value = local.emr_cluster_tags[k] }]
 
   # Managed scaling only when the ceiling exceeds the fixed core size (default: equal, fixed size).
   # Phase 15 D1: the limits count core and task nodes only; the primary node is never part of them

@@ -1,5 +1,6 @@
 # EMR managed scaling ComputeLimits (Phase 15 D1): the limits count core and task nodes only.
-# Plan-only against a mocked AWS provider: no credentials, no AWS call, no backend, no state.
+# Mocked AWS provider only: no credentials, no AWS call, no backend. Plan runs plus mocked-apply runs
+# (in-memory test state, discarded at the end).
 # Run from infra/terraform/envs/dev: terraform init -backend=false, then terraform test.
 
 mock_provider "aws" {

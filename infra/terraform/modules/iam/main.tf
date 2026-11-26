@@ -936,6 +936,23 @@ resource "aws_iam_role" "pipeline_runner" {
   max_session_duration = 3600
 }
 
+# Phase 15 repair (run A attempts 2 and 3: AccessDenied on elasticmapreduce:ListInstanceGroups). The
+# AWS CLI `aws emr describe-cluster` is a composite command: besides DescribeCluster it lists the
+# cluster's instance groups (or fleets) and bootstrap actions, so the script's failure-path
+# describe-cluster failed and printed state=UNKNOWN. ListInstanceGroups and ListBootstrapActions are
+# added read-only on this environment's tagged clusters, as in the EMR Management Guide example "Allow
+# actions only on clusters with specific tag values" (DescribeCluster, ListSteps, ListInstances,
+# ListInstanceGroups, ListBootstrapActions under elasticmapreduce:ResourceTag). ListInstanceFleets is
+# not added: the pipeline cluster uses instance groups only (modules/workflow InstanceGroups).
+locals {
+  pipeline_runner_inspect_cluster_actions = [
+    "elasticmapreduce:DescribeCluster",
+    "elasticmapreduce:ListSteps",
+    "elasticmapreduce:ListInstanceGroups",
+    "elasticmapreduce:ListBootstrapActions",
+  ]
+}
+
 data "aws_iam_policy_document" "pipeline_runner" {
   statement {
     # stepfunctions start-execution (the script's single mutating call).
@@ -965,7 +982,7 @@ data "aws_iam_policy_document" "pipeline_runner" {
   statement {
     # emr describe-cluster, list-steps (failure evidence), only on this environment's clusters.
     sid       = "InspectOwnClusters"
-    actions   = ["elasticmapreduce:DescribeCluster", "elasticmapreduce:ListSteps"]
+    actions   = local.pipeline_runner_inspect_cluster_actions
     resources = ["${local.arn}:elasticmapreduce:${var.region}:${var.account_id}:cluster/*"]
     condition {
       test     = "StringEquals"

@@ -61,11 +61,24 @@ output "step_functions_policy_create_statements" {
 
 # Phase 15 repair: the EMR cleanup service-linked role (null when not created by this state). Used by
 # envs/dev/tests/emr_service_linked_role.tftest.hcl.
+# Review-07: counted from the resource itself, not from the toggle, so the test is not a tautology.
 output "emr_cleanup_service_linked_role" {
-  value = var.create_emr_cleanup_service_linked_role ? {
-    aws_service_name = aws_iam_service_linked_role.emr_cleanup[0].aws_service_name
-    count            = length(aws_iam_service_linked_role.emr_cleanup)
-  } : null
+  value = {
+    count             = length(aws_iam_service_linked_role.emr_cleanup)
+    aws_service_names = [for r in aws_iam_service_linked_role.emr_cleanup : r.aws_service_name]
+  }
+}
+
+# Phase 15 repair: the runner's InspectOwnClusters statement as it reaches the policy document (read
+# back from the data source's statement blocks). Used by envs/dev/tests/pipeline_runner_iam.tftest.hcl.
+output "pipeline_runner_inspect_clusters_statement" {
+  value = [
+    for s in data.aws_iam_policy_document.pipeline_runner.statement : {
+      actions    = sort(tolist(s.actions))
+      resources  = sort(tolist(s.resources))
+      conditions = [for c in s.condition : { test = c.test, variable = c.variable, values = tolist(c.values) }]
+    } if coalesce(s.sid, "-") == "InspectOwnClusters"
+  ]
 }
 
 output "emr_service_role_name" {
