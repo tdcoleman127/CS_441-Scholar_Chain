@@ -72,3 +72,23 @@ scholarchain:cost-center, environment=dev, managed-by=terraform, owner=infra-eng
 Watch at apply: a tagging error after creation would taint the resource; report it rather than re-applying.
 No other change; no output change; NAT stays on.
 ```
+
+## Plan 4: EMR v2 managed-policy tag; runner describe-cluster actions (after run A attempt 3 failed)
+
+```text
+git_sha 398d5ea79925a9635b531ca05ac1688768a846e8, tree clean under infra/terraform; steps 0-5 OK; first attempt
+Plan file: infra/terraform/envs/dev/plans/dev-398d5ea79925-20261126T104205Z.tfplan
+PLAN-SHA256: 389a50fa4366de691c67cd65282560489b769cae251fe359b6d1df8263b8086a
+Plan: 0 to add, 3 to change, 0 to destroy. ACTION-COUNTS create=0 update=3 destroy=0 replace=0 unparsed=0;
+IAM-ACTION update module.iam.aws_iam_role_policy.pipeline_runner[0]; SECURITY-ACTION none;
+STATEFUL-ACTION none; DESTRUCTIVE none. -lock=false (read-only). No output changes.
+1. update in place module.iam.aws_iam_role_policy.pipeline_runner[0]: InspectOwnClusters adds
+   elasticmapreduce:ListInstanceGroups and elasticmapreduce:ListBootstrapActions (resource cluster/*,
+   env-tag condition, Sid unchanged); other statements unchanged.
+2. update in place module.network.aws_vpc.this: tags and tags_all gain
+   for-use-with-amazon-emr-managed-policies = "true"; no replacement.
+3. update in place module.workflow.aws_sfn_state_machine.pipeline: CreateCluster.Parameters.Tags gains
+   {Key = for-use-with-amazon-emr-managed-policies, Value = true}; other 5 tags and fields unchanged.
+Risk: with the VPC tagged, the v2 policy may let EMR create an emr-service-vpce endpoint or EMR-tagged SGs
+outside Terraform; read-only inventory after attempt 4. Cost: none; NAT stays on.
+```
