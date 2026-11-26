@@ -48,6 +48,18 @@ output "emr_managed_policy_tags" {
   }
 }
 
+# Phase 15 repair 5: egress of the EMR node groups, read from the rule resources themselves. Used by
+# envs/dev/tests/emr_v2_tags.tftest.hcl (fails if a rule is deleted or narrowed).
+output "emr_node_egress" {
+  value = {
+    for k, r in aws_vpc_security_group_egress_rule.emr_nodes_all : k => {
+      ip_protocol = r.ip_protocol
+      cidr_ipv4   = r.cidr_ipv4
+      on_group    = r.security_group_id == (k == "emr_primary" ? aws_security_group.emr_primary.id : aws_security_group.emr_core.id)
+    }
+  }
+}
+
 output "s3_gateway_endpoint_id" {
   value = aws_vpc_endpoint.s3.id
 }

@@ -96,7 +96,7 @@ variable "enable_nat_gateway" {
 }
 
 variable "emr_managed_policy_tag" {
-  description = "Tag required by AmazonEMRServicePolicy_v2 on subnets and security groups EMR uses."
+  description = "Tag required by AmazonEMRServicePolicy_v2 on the VPC, the data subnets, and the security groups EMR uses."
   type        = map(string)
   default     = { "for-use-with-amazon-emr-managed-policies" = "true" }
 }

@@ -384,6 +384,29 @@ resource "aws_vpc_security_group_ingress_rule" "endpoints_from_clients" {
   referenced_security_group_id = each.value
 }
 
+# Phase 15 repair (run A attempt 4: BOOTSTRAP_FAILURE "application provisioning failed" after ~15
+# minutes in BOOTSTRAPPING, empty EMR log prefix). aws_security_group removes AWS's default allow-all
+# egress, and EMR adds only missing *inbound* rules to custom managed groups, so the primary and core
+# nodes had no outbound path at all (no S3 for the application repository and log push, no EMR
+# control plane, no node-to-node connections). EMR Management Guide, "Working with Amazon EMR-managed
+# security groups": the private-subnet primary (ElasticMapReduce-Primary-Private) and core
+# (ElasticMapReduce-Core-Private) groups have the outbound rule "All traffic, All, All, 0.0.0.0/0",
+# and the minimum rules EMR documents if it is removed (S3 prefix list, the two node groups, 9443 to
+# service access) are "not added when you use a custom managed security group". Egress only: inbound is
+# unchanged, and traffic leaves only through the gateway endpoints, the interface endpoints, or the NAT
+# (no public IPs, private subnets).
+resource "aws_vpc_security_group_egress_rule" "emr_nodes_all" {
+  #checkov:skip=CKV_AWS_382:EMR's documented default egress for private-subnet primary and core groups is all traffic to 0.0.0.0/0; EMR applications need varied egress. Private subnets, no public IPs, NAT or endpoints only.
+  for_each = {
+    emr_primary = aws_security_group.emr_primary.id
+    emr_core    = aws_security_group.emr_core.id
+  }
+  security_group_id = each.value
+  description       = "EMR ${each.key} nodes: all outbound (EMR private-subnet default)"
+  ip_protocol       = "-1"
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
 # EMR in a private subnet: the service access group must accept 9443 from the primary group.
 resource "aws_vpc_security_group_ingress_rule" "emr_service_access_from_primary" {
   security_group_id            = aws_security_group.emr_service_access.id

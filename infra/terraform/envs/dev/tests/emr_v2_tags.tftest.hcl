@@ -94,6 +94,25 @@ run "create_cluster_sends_the_emr_managed_policy_tag" {
   }
 }
 
+# Phase 15 repair 5 (attempt 4 BOOTSTRAP_FAILURE: the EMR node groups had no outbound rule). Mocked apply,
+# so the security group IDs are known and each rule is checked against its own group.
+run "emr_node_groups_have_all_traffic_egress" {
+  command = apply
+
+  assert {
+    condition     = join(",", sort(keys(module.network.emr_node_egress))) == "emr_core,emr_primary"
+    error_message = "Both EMR node groups (primary and core) must have the egress rule."
+  }
+  assert {
+    condition     = alltrue([for k, r in module.network.emr_node_egress : r.ip_protocol == "-1" && r.cidr_ipv4 == "0.0.0.0/0"])
+    error_message = "Each EMR node group egress rule must be all traffic to 0.0.0.0/0 (EMR private-subnet default)."
+  }
+  assert {
+    condition     = alltrue([for k, r in module.network.emr_node_egress : r.on_group])
+    error_message = "Each egress rule must be attached to its own EMR node security group."
+  }
+}
+
 run "vpc_subnets_and_security_groups_carry_the_tag" {
   command = plan
 

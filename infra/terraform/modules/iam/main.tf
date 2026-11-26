@@ -187,8 +187,9 @@ resource "aws_iam_role" "emr_service" {
 }
 
 # AWS managed policy for EMR v2. It acts only on EC2 resources tagged
-# for-use-with-amazon-emr-managed-policies=true (the network module tags the data subnets and the
-# EMR security groups).
+# for-use-with-amazon-emr-managed-policies=true: the network module tags the VPC, the data subnets,
+# and the EMR security groups, and the workflow module's CreateCluster passes the same tag as a
+# request tag, which EMR propagates to the instances, volumes, ENIs, and launch templates it creates.
 resource "aws_iam_role_policy_attachment" "emr_service_v2" {
   role       = aws_iam_role.emr_service.name
   policy_arn = "${local.arn}:iam::aws:policy/service-role/AmazonEMRServicePolicy_v2"
