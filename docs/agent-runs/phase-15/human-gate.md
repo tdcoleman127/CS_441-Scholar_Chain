@@ -27,3 +27,8 @@ Currently on attempts 3-4
 "No EMR job has run yet. EMR spend is about $0. NAT costs about $0.05 an hour."
 
 - Phase 15 plan 4 approved: dev-398d5ea79925-20261126T104205Z.tfplan, sha256 389a50fa4366de691c67cd65282560489b769cae251fe359b6d1df8263b8086a; 0 add / 3 change / 0 destroy; adds the for-use-with-amazon-emr-managed-policies tag to the EMR CreateCluster request and the VPC (required by AmazonEMRServicePolicy_v2), and grants the pipeline runner read-only elasticmapreduce:ListInstanceGroups and ListBootstrapActions on dev-tagged clusters (security change approved). Applied by the human outside Claude with scholarchain-admin.
+
+
+Attempt 4 fail possible reason
+infra-engineer added an allow-all outbound rule to the EMR primary and core security groups, and to nothing else. It confirmed this against the AWS guide "Working with Amazon EMR-managed security groups". That page gives all outbound traffic as the default for nodes in a private subnet, and says EMR adds missing inbound rules but never outbound ones. That explains the attempt 4 failure.
+
