@@ -18,3 +18,5 @@
 
 jar sha=c646e9f99e36c912814fe7d4229247be2bedbf10
 jar sha did not print the expected efcdaac45b9c0728344b345ae3df8bcd71c86c6d, built from a different commit
+
+- Phase 15 plan 3 approved: dev-98ad0482c78a-20261126T023317Z.tfplan, sha256 abef5f4fdec0cb276c636ae3d643cad1ec3834c8579d4e4cbf36489f4de88d63; 1 add / 0 change / 0 destroy; creates the EMR cleanup service-linked role (AWSServiceRoleForEMRCleanup) required by EMR cluster validation. Applied by the human outside Claude with scholarchain-admin.
