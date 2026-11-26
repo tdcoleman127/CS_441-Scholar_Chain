@@ -534,6 +534,8 @@ pg_tests() {
   pg_expect "wiring: write_record redacts before its noclobber write" "yes" \
     "$([[ -n "$ln_redact" && -n "$ln_write" && "$ln_redact" -lt "$ln_write" ]] && echo yes || echo no)"
   pg_expect "wiring: write_record never writes the raw record" 0 "$(printf '%s\n' "$wr" | grep -cE 'pg_write_new_file[^<]*<"\$WORK_DIR/run-record\.raw"')"
+  pg_expect "wiring: describe-cluster error kept and printed account-redacted" "0 1" \
+    "$(grep -c '2>/dev/null || echo UNKNOWN' "$rbp") $(grep -c 'describe-cluster.err" | tr .* | pg_redact_account "\$account"' "$rbp")"
   pg_expect "wiring: tree, jar, and record-path gates called" "1 1 1" \
     "$(grep -c 'pg_blocking_status)' "$rbp") $(grep -c 'pg_jar_revision "\$JAR_URI"' "$rbp") $(grep -c 'pg_record_target_ok "' "$rbp")"
 

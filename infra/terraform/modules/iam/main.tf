@@ -625,6 +625,21 @@ resource "aws_iam_role_policy" "neptune_loader" {
 # 9. Step Functions: transient EMR cluster per bounded run, embedding-ingestion task
 # ------------------------------------------------------------------------------------------------
 
+# Phase 15 repair: EMR's cleanup service-linked role. Run A attempt 2 failed in EMR validation with
+# "Service-linked role 'AWSServiceRoleForEMRCleanup' for EMR is required". EMR Management Guide,
+# "Using service-linked roles for Amazon EMR for cleanup": the role trusts elasticmapreduce.amazonaws.com,
+# EMR uses it to terminate and delete EC2 resources if its service role loses that capability, and EMR
+# creates it at cluster launch only when the caller may iam:CreateServiceLinkedRole. Creating it here
+# (law 5, human-applied) avoids granting iam:CreateServiceLinkedRole to the automated Step Functions
+# role. It is account-wide; the doc allows deleting it only after every EMR cluster in the account is
+# terminated, so a cleanup destroy fails while any cluster is still running. Set the variable to false
+# when the role already exists outside this state (import it instead of creating it).
+resource "aws_iam_service_linked_role" "emr_cleanup" {
+  count            = var.create_emr_cleanup_service_linked_role ? 1 : 0
+  aws_service_name = "elasticmapreduce.amazonaws.com"
+  description      = "EMR cleanup service-linked role (AWSServiceRoleForEMRCleanup), managed by ScholarChain Terraform"
+}
+
 resource "aws_iam_role" "step_functions" {
   name               = "${var.name_prefix}-step-functions"
   assume_role_policy = data.aws_iam_policy_document.trust_states.json

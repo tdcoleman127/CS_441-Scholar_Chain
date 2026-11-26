@@ -90,6 +90,8 @@ module "iam" {
     run_manifest_prefix   = local.run_manifest_prefix
   }
 
+  create_emr_cleanup_service_linked_role = var.create_emr_cleanup_service_linked_role
+
   api_key_secret_arn      = aws_secretsmanager_secret.api_key_digests.arn
   generation_model_id     = var.generation_model_id
   embedding_model_id      = var.embedding_model_id

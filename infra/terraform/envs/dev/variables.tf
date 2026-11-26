@@ -124,6 +124,17 @@ variable "deployer_principal_arns" {
   default     = []
 }
 
+variable "create_emr_cleanup_service_linked_role" {
+  description = <<-EOT
+    Phase 15: create the account-wide EMR service-linked role AWSServiceRoleForEMRCleanup (EMR refuses
+    to launch a cluster without it, and the Step Functions role may not create it). Default true for
+    dev. Set false if the role already exists outside this state (import it instead). Deleting it
+    (destroy or cleanup) fails while any EMR cluster in the account is not terminated.
+  EOT
+  type        = bool
+  default     = true
+}
+
 variable "pipeline_runner_principal_arns" {
   description = "IAM principal ARNs allowed to assume scholarchain-<env>-pipeline-runner (scripts/run-bounded-pipeline.sh). Empty: no pipeline-runner role."
   type        = list(string)

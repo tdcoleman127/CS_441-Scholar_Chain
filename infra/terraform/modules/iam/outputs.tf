@@ -59,6 +59,15 @@ output "step_functions_policy_create_statements" {
   ]
 }
 
+# Phase 15 repair: the EMR cleanup service-linked role (null when not created by this state). Used by
+# envs/dev/tests/emr_service_linked_role.tftest.hcl.
+output "emr_cleanup_service_linked_role" {
+  value = var.create_emr_cleanup_service_linked_role ? {
+    aws_service_name = aws_iam_service_linked_role.emr_cleanup[0].aws_service_name
+    count            = length(aws_iam_service_linked_role.emr_cleanup)
+  } : null
+}
+
 output "emr_service_role_name" {
   description = "RunJobFlow ServiceRole (part B state machine)."
   value       = aws_iam_role.emr_service.name

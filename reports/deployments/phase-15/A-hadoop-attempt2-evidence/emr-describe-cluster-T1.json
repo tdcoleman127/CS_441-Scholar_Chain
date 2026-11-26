@@ -1,0 +1,153 @@
+{
+    "Cluster": {
+        "Id": "j-01769222KGVVWRO3JLLD",
+        "Name": "scholarchain-dev-pipeline-dev-hadoop-50e3ad334745-0861241024d2dae4",
+        "Status": {
+            "State": "TERMINATED_WITH_ERRORS",
+            "StateChangeReason": {
+                "Code": "VALIDATION_ERROR",
+                "Message": "Service-linked role 'AWSServiceRoleForEMRCleanup' for EMR is required. Please create this role directly or add permission to create it in your IAM entity."
+            },
+            "Timeline": {
+                "CreationDateTime": "2026-11-25T20:09:18.822000-06:00",
+                "EndDateTime": "2026-11-25T20:09:21.282000-06:00"
+            }
+        },
+        "Ec2InstanceAttributes": {
+            "Ec2SubnetId": "subnet-01edde550704eefd1",
+            "RequestedEc2SubnetIds": [
+                "subnet-01edde550704eefd1"
+            ],
+            "RequestedEc2AvailabilityZones": [],
+            "IamInstanceProfile": "scholarchain-dev-emr-instance",
+            "EmrManagedMasterSecurityGroup": "sg-0bc9193e2766efae3",
+            "EmrManagedSlaveSecurityGroup": "sg-0e06e29d543adc2ea",
+            "ServiceAccessSecurityGroup": "sg-0df0f099799cbb7a1"
+        },
+        "InstanceCollectionType": "INSTANCE_GROUP",
+        "LogUri": "s3n://scholarchain-dev-logs-<account>/logs/emr/",
+        "ReleaseLabel": "emr-7.14.0",
+        "AutoTerminate": false,
+        "TerminationProtected": false,
+        "UnhealthyNodeReplacement": true,
+        "VisibleToAllUsers": true,
+        "Applications": [
+            {
+                "Name": "Hadoop",
+                "Version": "3.4.2"
+            },
+            {
+                "Name": "Spark",
+                "Version": "3.5.8"
+            }
+        ],
+        "Tags": [
+            {
+                "Key": "scholarchain:managed-by",
+                "Value": "terraform"
+            },
+            {
+                "Key": "scholarchain:environment",
+                "Value": "dev"
+            },
+            {
+                "Key": "scholarchain:project",
+                "Value": "scholarchain"
+            },
+            {
+                "Key": "scholarchain:cost-center",
+                "Value": "cs441-course"
+            },
+            {
+                "Key": "scholarchain:owner",
+                "Value": "infra-engineer"
+            }
+        ],
+        "ServiceRole": "scholarchain-dev-emr-service",
+        "NormalizedInstanceHours": 0,
+        "Configurations": [],
+        "ScaleDownBehavior": "TERMINATE_AT_TASK_COMPLETION",
+        "KerberosAttributes": {},
+        "ClusterArn": "arn:aws:elasticmapreduce:us-east-1:<account>:cluster/j-01769222KGVVWRO3JLLD",
+        "StepConcurrencyLevel": 1,
+        "PlacementGroups": [],
+        "SessionEnabled": false,
+        "BootstrapActions": [],
+        "InstanceGroups": [
+            {
+                "Id": "ig-09645202C4DBULDGL8VU",
+                "Name": "primary",
+                "Market": "ON_DEMAND",
+                "InstanceGroupType": "MASTER",
+                "InstanceType": "m5.xlarge",
+                "RequestedInstanceCount": 1,
+                "RunningInstanceCount": 0,
+                "Status": {
+                    "State": "TERMINATED",
+                    "StateChangeReason": {
+                        "Code": "CLUSTER_TERMINATED",
+                        "Message": "Job flow terminated"
+                    },
+                    "Timeline": {
+                        "CreationDateTime": "2026-11-25T20:09:18.836000-06:00",
+                        "EndDateTime": "2026-11-25T20:09:21.268000-06:00"
+                    }
+                },
+                "Configurations": [],
+                "ConfigurationsVersion": 0,
+                "EbsBlockDevices": [
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        }
+                    },
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        }
+                    }
+                ],
+                "ShrinkPolicy": {}
+            },
+            {
+                "Id": "ig-0346967OUTLPS86EGLO",
+                "Name": "core",
+                "Market": "ON_DEMAND",
+                "InstanceGroupType": "CORE",
+                "InstanceType": "m5.xlarge",
+                "RequestedInstanceCount": 2,
+                "RunningInstanceCount": 0,
+                "Status": {
+                    "State": "TERMINATED",
+                    "StateChangeReason": {
+                        "Code": "CLUSTER_TERMINATED",
+                        "Message": "Job flow terminated"
+                    },
+                    "Timeline": {
+                        "CreationDateTime": "2026-11-25T20:09:18.836000-06:00",
+                        "EndDateTime": "2026-11-25T20:09:21.268000-06:00"
+                    }
+                },
+                "Configurations": [],
+                "ConfigurationsVersion": 0,
+                "EbsBlockDevices": [
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        }
+                    },
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        }
+                    }
+                ],
+                "ShrinkPolicy": {}
+            }
+        ]
+    }
+}

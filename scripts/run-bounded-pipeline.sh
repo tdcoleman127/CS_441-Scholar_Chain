@@ -925,8 +925,15 @@ if [[ "$status" != "SUCCEEDED" ]]; then
     for sid in "${submitted[@]}"; do
       print_step_counters "$cluster_id" "$sid"
     done
-    state="$(aws_call emr describe-cluster --cluster-id "$cluster_id" --query 'Cluster.Status.State' \
-      --output text 2>/dev/null || echo UNKNOWN)"
+    # Phase 15 (run A attempt 2 printed state=UNKNOWN with the error hidden): keep the CLI error and
+    # print it account-redacted, so an AccessDenied or timeout is visible instead of silent.
+    if ! state="$(aws_call emr describe-cluster --cluster-id "$cluster_id" --query 'Cluster.Status.State' \
+      --output text 2>"$WORK_DIR/describe-cluster.err")"; then
+      state="UNKNOWN"
+      describe_err="$(head -c 600 "$WORK_DIR/describe-cluster.err" | tr '\r\n\t' '   ' | pg_redact_account "$account" ||
+        echo '(error text withheld: account redaction failed)')"
+      marker "EXECUTION-FAILURE describe-cluster failed: ${describe_err:-no error text}"
+    fi
     marker "EXECUTION-FAILURE cluster=$cluster_id state=$state (expected TERMINATING or TERMINATED)"
   fi
   # Review finding N2: claim termination only when it was observed. The state machine's cleanup

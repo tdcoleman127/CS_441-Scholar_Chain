@@ -1,0 +1,2 @@
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the GetManagedScalingPolicy operation: User: arn:aws:sts::<account>:assumed-role/AWSReservedSSO_ScholarChainReadOnly_553840750e428672/tc is not authorized to perform: elasticmapreduce:GetManagedScalingPolicy on resource: arn:aws:elasticmapreduce:us-east-1:<account>:cluster/j-01769222KGVVWRO3JLLD because no identity-based policy allows the elasticmapreduce:GetManagedScalingPolicy action

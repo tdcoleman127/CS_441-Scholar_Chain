@@ -71,3 +71,9 @@ variable "pipeline_runner_principal_arns" {
   type        = list(string)
   default     = []
 }
+
+variable "create_emr_cleanup_service_linked_role" {
+  description = "Create the account-wide AWSServiceRoleForEMRCleanup service-linked role (EMR requires it). false when it already exists outside this state."
+  type        = bool
+  default     = true
+}
