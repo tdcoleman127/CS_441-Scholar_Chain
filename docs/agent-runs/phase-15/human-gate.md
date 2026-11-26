@@ -12,3 +12,9 @@
 - A-hadoop-attempt1 FAILED at CreateCluster (elasticmapreduce:AddTags denied); no cluster, no cost; kept as negative evidence. The human redacted the account ID from the record's steps= field (script defect, fixed in this commit).
 - IAM security change approved: step-functions role gains AddTags, PutAutoTerminationPolicy, PutManagedScalingPolicy on dev-tagged clusters only. PutManagedScalingPolicy kept without an AWS doc citation to avoid a second CreateCluster failure; review after the first successful run.
 - NAT window extended to all Phase 15 pipeline runs (A, ER, Spark, F, B), because EMR auto-termination and managed scaling need the public endpoint; NAT turned off by a final plan after B.
+
+- Phase 15 plan 2 approved: dev-efcdaac45b9c-20261126T014837Z.tfplan, sha256 816fddd2f5a8896968a1b19ec9dfefcb1608a1a64b63dfc2287f7dd85e018dca; 4 add / 5 change / 0 destroy / 0 replace; NAT gateway for data subnets (egress only) and 3 step-functions IAM statements (AddTags, PutAutoTerminationPolicy, PutManagedScalingPolicy; dev-tag scoped). Applied by the human outside Claude with scholarchain-admin, with no pipeline run active.
+
+
+jar sha=c646e9f99e36c912814fe7d4229247be2bedbf10
+jar sha did not print the expected efcdaac45b9c0728344b345ae3df8bcd71c86c6d, built from a different commit

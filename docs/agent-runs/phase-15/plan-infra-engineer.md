@@ -31,3 +31,29 @@ Risk: jars and conf files must be uploaded under the artifacts/ key prefix, or t
 (exit 3, no execution).
 Cost: none for this plan; EMR billed per run; NAT stays off.
 ```
+
+## Plan 2: IAM createCluster grants plus NAT on (after run A attempt 1 failed)
+
+Attempt 1 at efcdaac (FAILED, negative result kept): plan.sh exited 3 at step 1, terraform fmt -check on the
+human-owned dev.tfvars (adding enable_nat_gateway = true changed the alignment block). The human ran
+terraform fmt; the orchestrator verified fmt -check passes.
+
+Attempt 2 (COMPLETE), git_sha efcdaac45b9c0728344b345ae3df8bcd71c86c6d, tree clean under infra/terraform:
+
+```text
+Plan file: infra/terraform/envs/dev/plans/dev-efcdaac45b9c-20261126T014837Z.tfplan
+PLAN-SHA256: 816fddd2f5a8896968a1b19ec9dfefcb1608a1a64b63dfc2287f7dd85e018dca
+Plan: 4 to add, 5 to change, 0 to destroy. ACTION-COUNTS create=4 update=5 destroy=0 replace=0;
+STATEFUL-ACTION none; DESTRUCTIVE none; SECURITY-ACTION none. -lock=false (read-only).
+Creates: aws_eip.nat[0]; aws_nat_gateway.data_egress[0] (public subnet 0); aws_route_table.data[0];
+aws_route.data_nat_egress[0] (0.0.0.0/0 to the NAT, data route table only).
+Updates in place: step-functions role policy (+TagOwnClustersOnCreate AddTags,
++AttachAutoTerminationOnCreate PutAutoTerminationPolicy, +AttachManagedScalingOnCreate
+PutManagedScalingPolicy, each on cluster/* with ResourceTag scholarchain:environment = dev; existing
+statements unchanged); 2 data route-table associations move private -> data (in place, not replaced);
+s3 and dynamodb gateway endpoints add the data table to route_table_ids (policies unchanged).
+Unchanged: app-subnet associations, private route table (no default route), all security groups,
+ECS, ALB, ECR. Output pipeline.nat_gateway_enabled false -> true.
+Risk: during apply the data subnets may briefly lack gateway routes; apply only with no pipeline run active.
+Cost (estimated): NAT about USD 0.05/h plus USD 0.045/GB; about USD 36/month if left on; final plan turns it off after B.
+```
