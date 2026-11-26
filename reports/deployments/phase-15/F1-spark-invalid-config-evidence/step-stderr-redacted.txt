@@ -1,0 +1,261 @@
+26/11/26 20:44:25 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+26/11/26 20:44:28 WARN DependencyUtils: Skip remote jar s3://scholarchain-dev-artifacts-<account>/artifacts/spark/793b7eb5ebd9a418891c49b56ac63cf7120db895/scholarchain-spark-jobs-793b7eb5ebd9a418891c49b56ac63cf7120db895.jar.
+26/11/26 20:44:28 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at ip-10-42-75-185.ec2.internal/10.42.75.185:8032
+26/11/26 20:44:29 INFO Configuration: resource-types.xml not found
+26/11/26 20:44:29 INFO ResourceUtils: Unable to find 'resource-types.xml'.
+26/11/26 20:44:29 INFO Client: Verifying our application has not requested more than the maximum memory capability of the cluster (12288 MB per container)
+26/11/26 20:44:29 INFO Client: Will allocate AM container, with 2432 MB memory including 384 MB overhead
+26/11/26 20:44:29 INFO Client: Setting up container launch context for our AM
+26/11/26 20:44:29 INFO Client: Setting up the launch environment for our AM container
+26/11/26 20:44:29 INFO Client: PLATFORM_TYPE env variable found. Setting it in SparkConf spark.emr.platformType
+26/11/26 20:44:29 INFO Client: JOB_IDENTIFIER env variable found. Setting it in SparkConf spark.emr.jobId
+26/11/26 20:44:29 INFO Client: Preparing resources for our AM container
+26/11/26 20:44:29 WARN Client: Neither spark.yarn.jars nor spark.yarn.archive is set, falling back to uploading libraries under SPARK_HOME.
+26/11/26 20:44:31 INFO Client: Uploading resource file:/mnt/tmp/spark-35615a22-7f81-4688-b509-b302168f4a3c/__spark_libs__2037546460110393011.zip -> hdfs://ip-10-42-75-185.ec2.internal:8020/user/hadoop/.sparkStaging/application_1795725797317_0001/__spark_libs__2037546460110393011.zip
+26/11/26 20:44:32 INFO Client: Uploading resource s3://scholarchain-dev-artifacts-<account>/artifacts/spark/793b7eb5ebd9a418891c49b56ac63cf7120db895/scholarchain-spark-jobs-793b7eb5ebd9a418891c49b56ac63cf7120db895.jar -> hdfs://ip-10-42-75-185.ec2.internal:8020/user/hadoop/.sparkStaging/application_1795725797317_0001/scholarchain-spark-jobs-793b7eb5ebd9a418891c49b56ac63cf7120db895.jar
+26/11/26 20:44:33 INFO Client: Uploading resource file:/etc/hudi/conf.dist/hudi-defaults.conf -> hdfs://ip-10-42-75-185.ec2.internal:8020/user/hadoop/.sparkStaging/application_1795725797317_0001/hudi-defaults.conf
+26/11/26 20:44:34 INFO Client: Uploading resource s3://scholarchain-dev-artifacts-<account>/artifacts/experiments/phase-15/f1/invalid-config-missing-graph-keys.conf -> hdfs://ip-10-42-75-185.ec2.internal:8020/user/hadoop/.sparkStaging/application_1795725797317_0001/invalid-config-missing-graph-keys.conf
+26/11/26 20:44:34 INFO Client: Uploading resource file:/mnt/tmp/spark-35615a22-7f81-4688-b509-b302168f4a3c/__spark_conf__9169061928540819591.zip -> hdfs://ip-10-42-75-185.ec2.internal:8020/user/hadoop/.sparkStaging/application_1795725797317_0001/__spark_conf__.zip
+26/11/26 20:44:34 INFO SecurityManager: Changing view acls to: hadoop
+26/11/26 20:44:34 INFO SecurityManager: Changing modify acls to: hadoop
+26/11/26 20:44:34 INFO SecurityManager: Changing view acls groups to: 
+26/11/26 20:44:34 INFO SecurityManager: Changing modify acls groups to: 
+26/11/26 20:44:34 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: hadoop; groups with view permissions: EMPTY; users with modify permissions: hadoop; groups with modify permissions: EMPTY
+26/11/26 20:44:34 INFO Client: Submitting application application_1795725797317_0001 to ResourceManager
+26/11/26 20:44:35 INFO YarnClientImpl: Submitted application application_1795725797317_0001
+26/11/26 20:44:36 INFO Client: Application report for application_1795725797317_0001 (state: ACCEPTED)
+26/11/26 20:44:36 INFO Client: 
+	 client token: N/A
+	 diagnostics: AM container is launched, waiting for AM container to Register with RM
+	 ApplicationMaster host: N/A
+	 ApplicationMaster RPC port: -1
+	 queue: root.default
+	 start time: 1795725874855
+	 final status: UNDEFINED
+	 tracking URL: http://ip-10-42-75-185.ec2.internal:20888/proxy/application_1795725797317_0001/
+	 user: hadoop
+26/11/26 20:44:49 INFO Client: Application report for application_1795725797317_0001 (state: FAILED)
+26/11/26 20:44:49 INFO Client: 
+	 client token: N/A
+	 diagnostics: Application application_1795725797317_0001 failed 2 times due to AM Container for appattempt_1795725797317_0001_000002 exited with  exitCode: 13
+Failing this attempt.Diagnostics: [2026-11-26 20:44:48.833]Exception from container-launch.
+Container id: container_1795725797317_0001_02_000001
+Exit code: 13
+
+[2026-11-26 20:44:48.855]Container exited with a non-zero exit code 13. Error file: prelaunch.err.
+Last 4096 bytes of prelaunch.err :
+Last 4096 bytes of stderr :
+eption: java.lang.NoSuchMethodError: 'java.lang.Object scala.Predef$.refArrayOps(java.lang.Object[])'
+	at edu.uic.cs441.scholarchain.spark.PartAMain$.main(PartA.scala:1220)
+	at edu.uic.cs441.scholarchain.spark.PartAMain.main(PartA.scala)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$2.run(ApplicationMaster.scala:777)
+)
+26/11/26 20:44:48 ERROR ApplicationMaster: Uncaught exception: 
+org.apache.spark.SparkException: Exception thrown in awaitResult: 
+	at org.apache.spark.util.SparkThreadUtils$.awaitResult(SparkThreadUtils.scala:56) ~[spark-common-utils_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.util.ThreadUtils$.awaitResult(ThreadUtils.scala:310) ~[spark-core_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster.runDriver(ApplicationMaster.scala:528) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster.run(ApplicationMaster.scala:270) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$3.run(ApplicationMaster.scala:973) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$3.run(ApplicationMaster.scala:972) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at java.security.AccessController.doPrivileged(AccessController.java:712) [?:?]
+	at javax.security.auth.Subject.doAs(Subject.java:439) [?:?]
+	at org.apache.hadoop.security.authentication.util.SubjectUtil.doAs(SubjectUtil.java:247) [hadoop-client-api-3.4.2-amzn-2.jar:?]
+	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1951) [hadoop-client-api-3.4.2-amzn-2.jar:?]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$.main(ApplicationMaster.scala:972) [spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster.main(ApplicationMaster.scala) [spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+Caused by: java.util.concurrent.ExecutionException: Boxed Error
+	at scala.concurrent.impl.Promise$.resolver(Promise.scala:87) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.impl.Promise$.scala$concurrent$impl$Promise$$resolveTry(Promise.scala:79) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.impl.Promise$DefaultPromise.tryComplete(Promise.scala:284) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.Promise.tryFailure(Promise.scala:112) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.Promise.tryFailure$(Promise.scala:112) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.impl.Promise$DefaultPromise.tryFailure(Promise.scala:187) ~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$2.run(ApplicationMaster.scala:796) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+Caused by: java.lang.NoSuchMethodError: 'java.lang.Object scala.Predef$.refArrayOps(java.lang.Object[])'
+	at edu.uic.cs441.scholarchain.spark.PartAMain$.main(PartA.scala:1220) ~[?:?]
+	at edu.uic.cs441.scholarchain.spark.PartAMain.main(PartA.scala) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$2.run(ApplicationMaster.scala:777) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+26/11/26 20:44:48 INFO ApplicationMaster: Deleting staging directory hdfs://ip-10-42-75-185.ec2.internal:8020/user/hadoop/.sparkStaging/application_1795725797317_0001
+26/11/26 20:44:48 INFO ShutdownHookManager: Shutdown hook called
+
+
+[2026-11-26 20:44:48.856]Container exited with a non-zero exit code 13. Error file: prelaunch.err.
+Last 4096 bytes of prelaunch.err :
+Last 4096 bytes of stderr :
+eption: java.lang.NoSuchMethodError: 'java.lang.Object scala.Predef$.refArrayOps(java.lang.Object[])'
+	at edu.uic.cs441.scholarchain.spark.PartAMain$.main(PartA.scala:1220)
+	at edu.uic.cs441.scholarchain.spark.PartAMain.main(PartA.scala)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$2.run(ApplicationMaster.scala:777)
+)
+26/11/26 20:44:48 ERROR ApplicationMaster: Uncaught exception: 
+org.apache.spark.SparkException: Exception thrown in awaitResult: 
+	at org.apache.spark.util.SparkThreadUtils$.awaitResult(SparkThreadUtils.scala:56) ~[spark-common-utils_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.util.ThreadUtils$.awaitResult(ThreadUtils.scala:310) ~[spark-core_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster.runDriver(ApplicationMaster.scala:528) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster.run(ApplicationMaster.scala:270) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$3.run(ApplicationMaster.scala:973) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$3.run(ApplicationMaster.scala:972) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at java.security.AccessController.doPrivileged(AccessController.java:712) [?:?]
+	at javax.security.auth.Subject.doAs(Subject.java:439) [?:?]
+	at org.apache.hadoop.security.authentication.util.SubjectUtil.doAs(SubjectUtil.java:247) [hadoop-client-api-3.4.2-amzn-2.jar:?]
+	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1951) [hadoop-client-api-3.4.2-amzn-2.jar:?]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$.main(ApplicationMaster.scala:972) [spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster.main(ApplicationMaster.scala) [spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+Caused by: java.util.concurrent.ExecutionException: Boxed Error
+	at scala.concurrent.impl.Promise$.resolver(Promise.scala:87) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.impl.Promise$.scala$concurrent$impl$Promise$$resolveTry(Promise.scala:79) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.impl.Promise$DefaultPromise.tryComplete(Promise.scala:284) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.Promise.tryFailure(Promise.scala:112) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.Promise.tryFailure$(Promise.scala:112) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.impl.Promise$DefaultPromise.tryFailure(Promise.scala:187) ~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$2.run(ApplicationMaster.scala:796) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+Caused by: java.lang.NoSuchMethodError: 'java.lang.Object scala.Predef$.refArrayOps(java.lang.Object[])'
+	at edu.uic.cs441.scholarchain.spark.PartAMain$.main(PartA.scala:1220) ~[?:?]
+	at edu.uic.cs441.scholarchain.spark.PartAMain.main(PartA.scala) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$2.run(ApplicationMaster.scala:777) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+26/11/26 20:44:48 INFO ApplicationMaster: Deleting staging directory hdfs://ip-10-42-75-185.ec2.internal:8020/user/hadoop/.sparkStaging/application_1795725797317_0001
+26/11/26 20:44:48 INFO ShutdownHookManager: Shutdown hook called
+
+
+For more detailed output, check the application tracking page: http://ip-10-42-75-185.ec2.internal:8088/cluster/app/application_1795725797317_0001 Then click on links to logs of each attempt.
+. Failing the application.
+	 ApplicationMaster host: N/A
+	 ApplicationMaster RPC port: -1
+	 queue: root.default
+	 start time: 1795725874855
+	 final status: FAILED
+	 tracking URL: http://ip-10-42-75-185.ec2.internal:8088/cluster/app/application_1795725797317_0001
+	 user: hadoop
+26/11/26 20:44:49 ERROR Client: Application diagnostics message: Application application_1795725797317_0001 failed 2 times due to AM Container for appattempt_1795725797317_0001_000002 exited with  exitCode: 13
+Failing this attempt.Diagnostics: [2026-11-26 20:44:48.833]Exception from container-launch.
+Container id: container_1795725797317_0001_02_000001
+Exit code: 13
+
+[2026-11-26 20:44:48.855]Container exited with a non-zero exit code 13. Error file: prelaunch.err.
+Last 4096 bytes of prelaunch.err :
+Last 4096 bytes of stderr :
+eption: java.lang.NoSuchMethodError: 'java.lang.Object scala.Predef$.refArrayOps(java.lang.Object[])'
+	at edu.uic.cs441.scholarchain.spark.PartAMain$.main(PartA.scala:1220)
+	at edu.uic.cs441.scholarchain.spark.PartAMain.main(PartA.scala)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$2.run(ApplicationMaster.scala:777)
+)
+26/11/26 20:44:48 ERROR ApplicationMaster: Uncaught exception: 
+org.apache.spark.SparkException: Exception thrown in awaitResult: 
+	at org.apache.spark.util.SparkThreadUtils$.awaitResult(SparkThreadUtils.scala:56) ~[spark-common-utils_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.util.ThreadUtils$.awaitResult(ThreadUtils.scala:310) ~[spark-core_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster.runDriver(ApplicationMaster.scala:528) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster.run(ApplicationMaster.scala:270) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$3.run(ApplicationMaster.scala:973) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$3.run(ApplicationMaster.scala:972) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at java.security.AccessController.doPrivileged(AccessController.java:712) [?:?]
+	at javax.security.auth.Subject.doAs(Subject.java:439) [?:?]
+	at org.apache.hadoop.security.authentication.util.SubjectUtil.doAs(SubjectUtil.java:247) [hadoop-client-api-3.4.2-amzn-2.jar:?]
+	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1951) [hadoop-client-api-3.4.2-amzn-2.jar:?]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$.main(ApplicationMaster.scala:972) [spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster.main(ApplicationMaster.scala) [spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+Caused by: java.util.concurrent.ExecutionException: Boxed Error
+	at scala.concurrent.impl.Promise$.resolver(Promise.scala:87) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.impl.Promise$.scala$concurrent$impl$Promise$$resolveTry(Promise.scala:79) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.impl.Promise$DefaultPromise.tryComplete(Promise.scala:284) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.Promise.tryFailure(Promise.scala:112) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.Promise.tryFailure$(Promise.scala:112) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.impl.Promise$DefaultPromise.tryFailure(Promise.scala:187) ~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$2.run(ApplicationMaster.scala:796) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+Caused by: java.lang.NoSuchMethodError: 'java.lang.Object scala.Predef$.refArrayOps(java.lang.Object[])'
+	at edu.uic.cs441.scholarchain.spark.PartAMain$.main(PartA.scala:1220) ~[?:?]
+	at edu.uic.cs441.scholarchain.spark.PartAMain.main(PartA.scala) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$2.run(ApplicationMaster.scala:777) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+26/11/26 20:44:48 INFO ApplicationMaster: Deleting staging directory hdfs://ip-10-42-75-185.ec2.internal:8020/user/hadoop/.sparkStaging/application_1795725797317_0001
+26/11/26 20:44:48 INFO ShutdownHookManager: Shutdown hook called
+
+
+[2026-11-26 20:44:48.856]Container exited with a non-zero exit code 13. Error file: prelaunch.err.
+Last 4096 bytes of prelaunch.err :
+Last 4096 bytes of stderr :
+eption: java.lang.NoSuchMethodError: 'java.lang.Object scala.Predef$.refArrayOps(java.lang.Object[])'
+	at edu.uic.cs441.scholarchain.spark.PartAMain$.main(PartA.scala:1220)
+	at edu.uic.cs441.scholarchain.spark.PartAMain.main(PartA.scala)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$2.run(ApplicationMaster.scala:777)
+)
+26/11/26 20:44:48 ERROR ApplicationMaster: Uncaught exception: 
+org.apache.spark.SparkException: Exception thrown in awaitResult: 
+	at org.apache.spark.util.SparkThreadUtils$.awaitResult(SparkThreadUtils.scala:56) ~[spark-common-utils_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.util.ThreadUtils$.awaitResult(ThreadUtils.scala:310) ~[spark-core_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster.runDriver(ApplicationMaster.scala:528) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster.run(ApplicationMaster.scala:270) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$3.run(ApplicationMaster.scala:973) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$3.run(ApplicationMaster.scala:972) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at java.security.AccessController.doPrivileged(AccessController.java:712) [?:?]
+	at javax.security.auth.Subject.doAs(Subject.java:439) [?:?]
+	at org.apache.hadoop.security.authentication.util.SubjectUtil.doAs(SubjectUtil.java:247) [hadoop-client-api-3.4.2-amzn-2.jar:?]
+	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1951) [hadoop-client-api-3.4.2-amzn-2.jar:?]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$.main(ApplicationMaster.scala:972) [spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+	at org.apache.spark.deploy.yarn.ApplicationMaster.main(ApplicationMaster.scala) [spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+Caused by: java.util.concurrent.ExecutionException: Boxed Error
+	at scala.concurrent.impl.Promise$.resolver(Promise.scala:87) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.impl.Promise$.scala$concurrent$impl$Promise$$resolveTry(Promise.scala:79) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.impl.Promise$DefaultPromise.tryComplete(Promise.scala:284) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.Promise.tryFailure(Promise.scala:112) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.Promise.tryFailure$(Promise.scala:112) ~[scala-library-2.12.18.jar:?]
+	at scala.concurrent.impl.Promise$DefaultPromise.tryFailure(Promise.scala:187) ~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$2.run(ApplicationMaster.scala:796) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+Caused by: java.lang.NoSuchMethodError: 'java.lang.Object scala.Predef$.refArrayOps(java.lang.Object[])'
+	at edu.uic.cs441.scholarchain.spark.PartAMain$.main(PartA.scala:1220) ~[?:?]
+	at edu.uic.cs441.scholarchain.spark.PartAMain.main(PartA.scala) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at org.apache.spark.deploy.yarn.ApplicationMaster$$anon$2.run(ApplicationMaster.scala:777) ~[spark-yarn_2.12-3.5.8-amzn-0.jar:3.5.8-amzn-0]
+26/11/26 20:44:48 INFO ApplicationMaster: Deleting staging directory hdfs://ip-10-42-75-185.ec2.internal:8020/user/hadoop/.sparkStaging/application_1795725797317_0001
+26/11/26 20:44:48 INFO ShutdownHookManager: Shutdown hook called
+
+
+For more detailed output, check the application tracking page: http://ip-10-42-75-185.ec2.internal:8088/cluster/app/application_1795725797317_0001 Then click on links to logs of each attempt.
+. Failing the application.
+Exception in thread "main" org.apache.spark.SparkException: Application application_1795725797317_0001 finished with failed status
+	at org.apache.spark.deploy.yarn.Client.run(Client.scala:1478)
+	at org.apache.spark.deploy.yarn.YarnClusterApplication.start(Client.scala:1911)
+	at org.apache.spark.deploy.SparkSubmit.org$apache$spark$deploy$SparkSubmit$$runMain(SparkSubmit.scala:1153)
+	at org.apache.spark.deploy.SparkSubmit.doRunMain$1(SparkSubmit.scala:200)
+	at org.apache.spark.deploy.SparkSubmit.submit(SparkSubmit.scala:223)
+	at org.apache.spark.deploy.SparkSubmit.doSubmit(SparkSubmit.scala:92)
+	at org.apache.spark.deploy.SparkSubmit$$anon$2.doSubmit(SparkSubmit.scala:1249)
+	at org.apache.spark.deploy.SparkSubmit$.main(SparkSubmit.scala:1258)
+	at org.apache.spark.deploy.SparkSubmit.main(SparkSubmit.scala)
+26/11/26 20:44:49 INFO ShutdownHookManager: Shutdown hook called
+26/11/26 20:44:49 INFO ShutdownHookManager: Deleting directory /mnt/tmp/spark-35615a22-7f81-4688-b509-b302168f4a3c
+26/11/26 20:44:49 INFO ShutdownHookManager: Deleting directory /mnt/tmp/spark-3eee8b05-cab6-4240-82cc-8e133d5cc52f
+Command exiting with ret '1'

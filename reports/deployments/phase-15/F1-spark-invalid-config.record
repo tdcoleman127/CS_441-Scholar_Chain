@@ -1,0 +1,26 @@
+status=FAILED
+environment=dev
+region=us-east-1
+stage=spark-part-a
+git_sha=0e9c79a117a50ff6dfb0f8a4b02183bf52f342c9
+jar_git_sha=793b7eb5ebd9a418891c49b56ac63cf7120db895
+profile=default
+config_profile_reducers=2 export_partitions=2 shuffle_partitions=4 cooldown_seconds=0
+input_set=sample-v1
+execution=dev-spark-part-a-0e9c79a117a5-cac5ccfa357fc5db
+cluster_id=j-01926183HMDU2DTC875X
+jar_uri=s3://scholarchain-dev-artifacts-xxxxxxxx9340/artifacts/spark/793b7eb5ebd9a418891c49b56ac63cf7120db895/scholarchain-spark-jobs-793b7eb5ebd9a418891c49b56ac63cf7120db895.jar
+run_id=run:v1:cac5ccfa357fc5dbd9d1117d213bf4518357195dc77624c749d11a5c76cb9f2c
+snapshot=sample-manifest-v1
+output=s3://scholarchain-dev-curated-xxxxxxxx9340/bounded-smoke/spark/env=dev/part-a
+steps=s-044527619YVDVULEUS0B
+step_names=spark-part-a
+started_utc=2026-11-26T20:39:11Z
+ended_utc=2026-11-26T20:52:06Z
+execution_input_sha256=02890a75778f9687671225eaa93fd3b8545e5fad166bf6106778dd10fb2d2a24
+config_step_timeout_seconds=1800
+config_max_steps=1
+config_shuffle_partitions=4 cc_max_iterations=20 lp_iterations=10 max_path_depth=4 kcore_max_rounds=20
+config_uri=s3://scholarchain-dev-artifacts-xxxxxxxx9340/artifacts/experiments/phase-15/f1/invalid-config-missing-graph-keys.conf
+input=s3://scholarchain-dev-curated-xxxxxxxx9340/bounded-smoke/hadoop/env=dev/run=run-v1-88e830d78b4e0ed8f276a8e0af6554a0efe2a1f81a28c4f861367c74b6525309/snapshot=sample-manifest-v1
+input=s3://scholarchain-dev-curated-xxxxxxxx9340/bounded-smoke/er/env=dev/hadoop-run=run-v1-88e830d78b4e0ed8f276a8e0af6554a0efe2a1f81a28c4f861367c74b6525309/er-run=run-v1-35c93a61afb0ad6397f77b63786b55252b3a756ac71b8fd272cd8c6442b200ce/
