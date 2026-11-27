@@ -1,7 +1,7 @@
 {
   "schema": "scholarchain-experiment/v1",
   "id": "p15-a-baseline-spark-part-b",
-  "description": "Phase 15 A baseline: spark-part-b stage over the A Part A run at 1 primary plus 2 core m5.xlarge; collection of EMR and Step Functions metrics; per-run cost share 0.66 of the A total 2.00 bound",
+  "description": "NOT RUN ON EMR (Scala 2.12 runtime blocker, see the F1 record). Phase 15 A baseline: spark-part-b over the A Part A run at 1 primary plus 2 core m5.xlarge; EMR and Step Functions metrics; cost share 0.66 of the A 2.00 bound",
   "kind": "pipeline-baseline",
   "environment": "dev",
   "command": "none",
@@ -10,8 +10,8 @@
   "max_cost_usd": 0.66,
   "aws_access": "read-only",
   "metric_queries": "experiments/phase-15/metrics/emr-pipeline.json",
-  "metrics_start_utc": "FILL-YYYY-MM-DDTHH:MM:SSZ",
-  "metrics_end_utc": "FILL-YYYY-MM-DDTHH:MM:SSZ",
+  "metrics_start_utc": "NOT-RUN-ON-EMR",
+  "metrics_end_utc": "NOT-RUN-ON-EMR",
   "dataset_snapshot": "sample-manifest-v1",
-  "pipeline_run_id": "run:v1:FILL"
+  "pipeline_run_id": "run:v1:NOT-RUN-ON-EMR"
 }

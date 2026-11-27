@@ -1,8 +1,12 @@
 # Experiment D (optional, low cost): query load against the live dev API in fixture mode.
-# Owner: experiment-engineer (design, load generator, collection).
+# Owner: experiment-engineer (design, load generator, collection design). Executed by the HUMAN outside Claude.
 experiment: D
 kind: query-load
-status: designed, not run; cost bound approved in docs/agent-runs/phase-15/human-gate.md (D 0.50); load generator NOT WRITTEN (load-tests/ is empty)
+status: >-
+  PENDING HUMAN RUN. Load generator written (load-tests/query-load.sh) and repaired after review-10
+  (Alice Adams question, per-row answer_status, actual-window summary for interrupted runs); bash -n and
+  --self-test (101 checks) pass. Not yet committed; run-experiment.sh refuses an untracked entrypoint, so the human
+  commits it first. Cost bound approved in docs/agent-runs/phase-15/human-gate.md (D 0.50).
 cost_bound_usd: 0.50   # ESTIMATED: ALB LCU and ECS already running; fixture mode makes no model calls; CloudWatch reads are cents; per-run shares 0.17 / 0.17 / 0.16
 levels: [1, 5, 10]   # concurrent clients; reduced from the specification's 1/10/50/100 for budget and the rate limit
 duration_per_level_seconds: 120   # plus 30 s warm-up excluded from the statistics
@@ -11,29 +15,55 @@ manifests:
   c5: experiments/phase-15/D-query-load/manifest-c5.json
   c10: experiments/phase-15/D-query-load/manifest-c10.json
 
-load_generator_to_write:   # experiment-engineer territory; not written in this step (time box)
+load_generator:
   path: load-tests/query-load.sh
-  size: about 150-200 lines of bash using curl and date (no new dependency)
-  interface: "bash load-tests/query-load.sh dev --clients=<n> --duration=<s> --warmup=<s>  (args from the manifest; run-experiment.sh passes dev first)"
+  interface: "bash load-tests/query-load.sh dev --clients=<n> --duration=<s> --warmup=<s>  (run-experiment.sh passes dev first, then the manifest args)"
+  other_modes:
+    summarize: "bash load-tests/query-load.sh --summarize <run-dir>   # re-derives summary.txt from requests.csv + load-window.txt (stdout)"
+    self_test: "bash load-tests/query-load.sh --self-test   # offline; fixture load-tests/fixtures/query-load-selftest/ with hand-computed expected values"
   behavior:
-    - refuses clients > SCHOLARCHAIN_EXPERIMENT_MAX_CONCURRENCY and duration > SCHOLARCHAIN_EXPERIMENT_MAX_DURATION_SECONDS
-    - n worker loops, each sending POST /v1/query (the same bounded body as smoke-test.sh check 4, a fresh Idempotency-Key per request) back to back
-    - API key from SCHOLARCHAIN_SMOKE_API_KEY through a mode-600 header file, never on the command line or in logs
-    - writes one CSV row per request to $SCHOLARCHAIN_EXPERIMENT_OUTPUT_DIR/requests.csv (utc_start, worker, http_status, error_code, latency_ms from curl time_total)
-    - writes summary.txt (count, throughput, error rate, p50/p95/p99 by nearest rank) computed from requests.csv by a committed derivation, never edited
-  outputs_declared: [requests.csv, summary.txt]
+    - refuses clients > SCHOLARCHAIN_EXPERIMENT_MAX_CONCURRENCY (and > 10 built in), and warmup + duration + 20 s request limit + 15 s margin > SCHOLARCHAIN_EXPERIMENT_MAX_DURATION_SECONDS (300 built in); duration <= 300, warmup <= 120
+    - preflight GET /healthz must be 200, otherwise exit 3 and no load is sent
+    - n worker loops send POST /v1/query back to back with the smoke-test.sh check 4 body shape (synchronous; graphLimit 5, maxPathDepth 2, vectorLimit 5) and a fresh Idempotency-Key per request
+    - question "Who are the coauthors of Alice Adams?" (review-10 finding 1). Alice Adams is a LocalFixture researcher (LocalFixture.scala:51). The smoke-test default "Ada Sample 0001" is not, and would only exercise the 200 ABSTAINED unknown-researcher early exit (QueryApiSuite.scala:142-150)
+    - every 2xx row records answer_status, the top-level "status" of the body (ANSWERED, ABSTAINED, REFUSED, or UNPARSED); non-2xx rows record n/a
+    - an interrupted or failed run is summarized over the time it actually ran: measure_end_utc = min(planned end, load end rounded up to the ms), never before the measurement start (review-10 finding 3); planned_measure_end_utc is kept
+    - the API key is read from SCHOLARCHAIN_SMOKE_API_KEY at run time, written with the printf builtin into a mode-600 header file in a private temp directory, passed as curl -H @file, then unset; never on a command line or in a log; the temp directory is removed on exit
+    - per-request curl limits --connect-timeout 10, --max-time 20
+  outputs: [requests.csv, summary.txt, load-window.txt]   # manifests declare the first two; load-window.txt holds the window the derivation needs
+  csv_columns: utc_start,worker,http_status,error_code,answer_status,latency_ms
+  summary_definition: >-
+    Rows with utc_start in [measure_start, measure_end) only. count, throughput (all and 2xx), status
+    classes 2xx / 429 / 5xx / other 4xx / transport (000) kept separate, answer-status counts among
+    2xx rows (answered_2xx, abstained_2xx, other_answer_2xx, answer_statuses), error_rate (non-2xx),
+    rate_429, error_rate_excluding_429, error_rate_5xx, latency p50/p95/p99/max by nearest rank
+    (rank = ceil(p/100 * N)) for all requests and for 2xx only, error code counts. A row whose
+    answer_status disagrees with its status class counts as malformed.
 
 what_this_measures_honestly:
-  - The API enforces a per-principal rate limit of 2 requests/s with burst 10 (smoke-test.sh header, ServiceSettings defaults). With one API key, levels 5 and 10 will mostly measure the rate limiter (429 responses), not service capacity. Results report 429 separately from 5xx.
-  - Dev runs at most one api task (api_desired_count 0 or 1), so no ECS scale-out is expected; task count is recorded to show it stayed constant.
+  - The API enforces a per-principal token bucket of 2 requests/s with burst 10 (ServiceSettings defaults; Terraform sets no override). With one API key and back-to-back requests, any level whose request rate exceeds 2/s (likely even c1 if one round trip is under 500 ms) measures the rate limiter (429) for most requests, not service capacity. 2xx throughput is expected to plateau near 2 req/s at every level. Results report 429 separately from 5xx and transport failures.
+  - Dev runs at most one api task (api_desired_count 0 or 1), so no ECS scale-out is expected; the human records desired and running counts before and after each level to show they stayed constant.
   - Fixture mode answers from the in-process LocalFixture; there is no Neptune, vector, or LLM latency to measure.
+  - Path exercised: the question names Alice Adams, a LocalFixture researcher. The services test QueryApiSuite.scala:8-30 shows this question (body without the retrieval block) returns 200 ANSWERED with non-empty claims, each VERIFIED with evidence IDs and naming Bob Brown, overallStatus VERIFIED. No test covers the exact bounded body (graphLimit 5, maxPathDepth 2, vectorLimit 5) with this question. The per-row answer_status and the summary counts (answered_2xx, abstained_2xx, other_answer_2xx) show which path each 2xx actually took, so an abstention-only result is visible and is reported as such.
+  - Client latency includes the internet path from the human's machine to us-east-1; ALB TargetResponseTime (metrics export) isolates the server side.
 
-commands:
-  collection_per_level: |   # experiment-engineer; ask prompt; the API key is set by the human in the shell
-    export SCHOLARCHAIN_AWS_REGION=us-east-1 SCHOLARCHAIN_SMOKE_BASE_URL=<terraform output runtime.alb_base_url> SCHOLARCHAIN_SMOKE_API_KEY=<human sets>
-    bash scripts/run-experiment.sh experiments/phase-15/D-query-load/manifest-c1.json
-    bash scripts/run-experiment.sh experiments/phase-15/D-query-load/manifest-c5.json
-    bash scripts/run-experiment.sh experiments/phase-15/D-query-load/manifest-c10.json
+human_run:   # outside Claude, in the human's Git Bash, from the repository root
+  why_human: guard-dangerous blocks agents from referencing the smoke API key variable (secret floor), so agents cannot run D
+  wrapper: >-
+    scripts/run-experiment.sh is still the right wrapper and runs outside Claude. It requires: the manifest
+    and load-tests/query-load.sh tracked by Git; a clean tree (untracked experiments/results/ allowed, so
+    c5 and c10 can follow c1 without a commit); SCHOLARCHAIN_AWS_REGION; no AWS_ACCESS_KEY_ID,
+    AWS_SECRET_ACCESS_KEY, or AWS_SESSION_TOKEN in the environment; a valid scholarchain-readonly SSO
+    session (the manifests name metric_queries, so step 3 needs the read-only identity).
+  api_key_source: >-
+    The Terraform secret scholarchain/dev/api-key-digests holds SHA-256 DIGESTS of API keys, not keys
+    (infra/terraform/envs/dev/main.tf, resource aws_secretsmanager_secret.api_key_digests). A digest does
+    not authenticate, so the plaintext smoke key cannot be read from Secrets Manager. The human types or
+    pastes the plaintext key they hold into a hidden read prompt.
+  raw_output: experiments/results/p15-d-query-load-c<n>/<run-id>/ (manifest.json, command.log, requests.csv, load-window.txt, summary.txt, metrics/, run.json, SHA256SUMS; sealed read-only)
+  commands: see experiments/phase-15/results-summary.md section D (copy-paste block)
+
 metrics_to_collect:
-  client: requests.csv, summary.txt
+  client: requests.csv, load-window.txt, summary.txt
   cloudwatch: experiments/phase-15/metrics/query-load.json (ALB TargetResponseTime p50/p95/p99, RequestCount, target 4xx and 5xx, ECS CPU and memory, RunningTaskCount if Container Insights is on)
+  ecs: desired and running count of scholarchain-dev-api before and after each level (read-only describe-services)

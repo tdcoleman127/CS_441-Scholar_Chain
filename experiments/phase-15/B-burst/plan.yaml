@@ -2,7 +2,10 @@
 # Owner: experiment-engineer (design, collection). Pipeline executions: deploy-engineer.
 experiment: B
 kind: pipeline-burst
-status: designed, not run; cost bound approved in docs/agent-runs/phase-15/human-gate.md (B 3.00, B0 0.60)
+status: >-
+  B COMPLETED (attempt 1, run:v1:a538d9cc...5987); one scale-out (core 2 -> 3) and one scale-in (3 -> 2)
+  shown with metric evidence. B0 null control NOT RUN (human decision). Cost bounds approved in
+  docs/agent-runs/phase-15/human-gate.md (B 3.00, B0 0.60). Results: ../results-summary.md.
 cost_bound_usd: 3.00   # ESTIMATED: up to 1 primary + 3 core m5.xlarge for up to 60 min (about USD 0.96), NAT about USD 0.10, plus margin
 max_wall_clock: 90 min per execution, plus the two NAT applies
 manifest: experiments/phase-15/B-burst/manifest-hadoop-burst.json

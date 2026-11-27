@@ -2,7 +2,12 @@
 # Owner: experiment-engineer (design, collection). Pipeline executions: deploy-engineer.
 experiment: F
 kind: failure-recovery
-status: designed, not run; cost bound approved in docs/agent-runs/phase-15/human-gate.md (F 1.50)
+status: >-
+  F1 ran (run:v1:cac5ccfa...9f2c) and FAILED SAFELY (step FAILED, cluster terminated, nothing written,
+  alarm fired), but for an UNINTENDED cause: NoSuchMethodError at PartA.scala:1220 (Scala 3 / 2.13 jar on
+  the EMR 7.14 Scala 2.12 Spark runtime), before the config was loaded. The intended ConfigLoader
+  rejection was NOT OBSERVED. F0 not run. F2 recovery NOT RUN on EMR (same blocker). Cost bound approved
+  in docs/agent-runs/phase-15/human-gate.md (F 1.50). Results: ../results-summary.md.
 cost_bound_usd: 1.50   # ESTIMATED: one failing execution (cluster up about 15-20 min, about USD 0.25); the recovery execution is counted in A; plus margin
 
 why_not_an_invalid_input_path: >-

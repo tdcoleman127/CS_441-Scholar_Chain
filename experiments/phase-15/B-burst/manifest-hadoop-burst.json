@@ -1,7 +1,7 @@
 {
   "schema": "scholarchain-experiment/v1",
   "id": "p15-b-burst-hadoop",
-  "description": "Phase 15 B burst: hadoop stage on sample-v1 with SCHOLARCHAIN_PIPELINE_PROFILE burst, EMR managed scaling core 2 to 3, NAT on for the window; node counts, YARN pending containers and memory before, during and after",
+  "description": "Phase 15 B burst: hadoop stage on sample-v1 with SCHOLARCHAIN_PIPELINE_PROFILE burst, EMR managed scaling core 2 to 3, NAT on; node counts, YARN pending containers and memory; window filled AFTER the run from the record (start - 10 min to end + 10 min)",
   "kind": "pipeline-burst",
   "environment": "dev",
   "command": "none",
@@ -10,8 +10,8 @@
   "max_cost_usd": 3,
   "aws_access": "read-only",
   "metric_queries": "experiments/phase-15/metrics/emr-pipeline.json",
-  "metrics_start_utc": "FILL-YYYY-MM-DDTHH:MM:SSZ",
-  "metrics_end_utc": "FILL-YYYY-MM-DDTHH:MM:SSZ",
+  "metrics_start_utc": "2026-11-26T20:59:13Z",
+  "metrics_end_utc": "2026-11-26T21:59:47Z",
   "dataset_snapshot": "sample-manifest-v1",
-  "pipeline_run_id": "run:v1:FILL"
+  "pipeline_run_id": "run:v1:a538d9cca8460fae88b734f5f328c1db6ed5b94ec064fc7bf49a5f1686205987"
 }

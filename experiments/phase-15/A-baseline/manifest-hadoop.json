@@ -1,7 +1,7 @@
 {
   "schema": "scholarchain-experiment/v1",
   "id": "p15-a-baseline-hadoop",
-  "description": "Phase 15 A baseline: hadoop stage on sample-manifest-v1 at 1 primary plus 2 core m5.xlarge; collection of EMR and Step Functions metrics over the pre-registered window; per-run cost share 0.67 of the A total 2.00 bound",
+  "description": "Phase 15 A baseline: hadoop stage (attempt 5) on sample-manifest-v1 at 1 primary plus 2 core m5.xlarge; EMR and Step Functions metrics over a window filled AFTER the run from the record (start - 10 min to end + 10 min); cost share 0.67 of the A 2.00 bound",
   "kind": "pipeline-baseline",
   "environment": "dev",
   "command": "none",
@@ -10,8 +10,8 @@
   "max_cost_usd": 0.67,
   "aws_access": "read-only",
   "metric_queries": "experiments/phase-15/metrics/emr-pipeline.json",
-  "metrics_start_utc": "FILL-YYYY-MM-DDTHH:MM:SSZ",
-  "metrics_end_utc": "FILL-YYYY-MM-DDTHH:MM:SSZ",
+  "metrics_start_utc": "2026-11-26T19:08:37Z",
+  "metrics_end_utc": "2026-11-26T19:40:30Z",
   "dataset_snapshot": "sample-manifest-v1",
-  "pipeline_run_id": "run:v1:FILL"
+  "pipeline_run_id": "run:v1:88e830d78b4e0ed8f276a8e0af6554a0efe2a1f81a28c4f861367c74b6525309"
 }

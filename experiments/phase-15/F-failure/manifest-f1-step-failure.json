@@ -1,7 +1,7 @@
 {
   "schema": "scholarchain-experiment/v1",
   "id": "p15-f1-step-failure",
-  "description": "Phase 15 F1: spark-part-a with a deliberately invalid config file in a scratch key; expect step FAILED, cluster terminated, ExecutionsFailed 1 and the pipeline-failed alarm; no data written or deleted",
+  "description": "Phase 15 F1: spark-part-a with a deliberately invalid config file in a scratch key; expect step FAILED, cluster terminated, ExecutionsFailed 1 and the pipeline-failed alarm; nothing written or deleted; window filled AFTER the run from the record (start - 10 min to end + 10 min)",
   "kind": "failure-recovery",
   "environment": "dev",
   "command": "none",
@@ -10,8 +10,8 @@
   "max_cost_usd": 1.5,
   "aws_access": "read-only",
   "metric_queries": "experiments/phase-15/metrics/states-pipeline.json",
-  "metrics_start_utc": "FILL-YYYY-MM-DDTHH:MM:SSZ",
-  "metrics_end_utc": "FILL-YYYY-MM-DDTHH:MM:SSZ",
+  "metrics_start_utc": "2026-11-26T20:29:11Z",
+  "metrics_end_utc": "2026-11-26T21:02:06Z",
   "dataset_snapshot": "sample-manifest-v1",
-  "pipeline_run_id": "run:v1:FILL"
+  "pipeline_run_id": "run:v1:cac5ccfa357fc5dbd9d1117d213bf4518357195dc77624c749d11a5c76cb9f2c"
 }
