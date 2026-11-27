@@ -16,7 +16,10 @@
 #   3 bash -n on .claude/hooks/*.sh, scripts/*.sh, datasets/scripts/*.sh
 #   3b bash -n and offline unit tests of scripts/lib/pipeline-gates.sh (run-bounded-pipeline.sh gates:
 #     clean tree, jar revision, profile, input-set manifest) in temporary Git repositories under the
-#     run's temporary directory
+#     run's temporary directory (plan 8 adds the Spark runtime gates)
+#   3c static infrastructure assertions (plan 8): create_before_destroy on the NAT data route table and
+#     route (terraform test cannot see lifecycle), and the EMR Spark bootstrap script (bash -n, refusal
+#     of bad arguments before any AWS call, SHA-512 and Scala 2.13 checks present)
 #   4 bash datasets/scripts/validate-datasets.sh (manifest, schemas, sample checksums)
 #   5 terraform fmt -check -recursive infra/terraform
 #   6 terraform validate infra/terraform/bootstrap   (init -backend=false, temporary TF_DATA_DIR)
@@ -392,6 +395,20 @@ pg_tests() {
   pg_expect "jar: unknown SHA refused" 1 "$(pg_jar "s3://b/hadoop/$(printf 'f%.0s' {1..40})/h.jar" "$h4" | cut -d: -f1)"
   pg_expect "jar: no SHA segment refused" 1 "$(pg_jar "s3://b/hadoop/latest/h.jar" "$h4" | cut -d: -f1)"
   pg_expect "jar: two SHA segments refused" 1 "$(pg_jar "s3://b/$base/$h4/h.jar" "$h4" | cut -d: -f1)"
+  # Plan 8: input-set manifests (datasets/input-sets/) are never packaged, so a later manifest commit
+  # keeps the jar valid; any other datasets/ path still forces a rebuild.
+  local h5 h6
+  mkdir -p datasets/input-sets datasets/scripts
+  printf 'snapshot\ts1\n' >datasets/input-sets/dblp-real-10k.tsv
+  gc add -A && gc commit -q -m input-set || return 1
+  h5="$(git rev-parse HEAD)"
+  pg_expect "jar: diff touches only datasets/input-sets accepted" "0:$h4" "$(pg_jar "s3://b/hadoop/$h4/h.jar" "$h5")"
+  printf 'x\n' >datasets/scripts/x.sh
+  gc add -A && gc commit -q -m dataset-script || return 1
+  h6="$(git rev-parse HEAD)"
+  pg_expect "jar: diff touches datasets/scripts refused" 1 "$(pg_jar "s3://b/hadoop/$h5/h.jar" "$h6" | cut -d: -f1)"
+  pg_expect "jar: build.sbt packages no datasets/ path (manifests cannot change jar bytes)" 0 \
+    "$(grep -c 'datasets' "$REPO_ROOT/build.sbt")"
 
   # D3 profile
   pg_expect "profile: default unchanged" "2 2 4 0" "$(pg_profile_values default)"
@@ -540,6 +557,47 @@ pg_tests() {
   pg_expect "wiring: tree, jar, and record-path gates called" "1 1 1" \
     "$(grep -c 'pg_blocking_status)' "$rbp") $(grep -c 'pg_jar_revision "\$JAR_URI"' "$rbp") $(grep -c 'pg_record_target_ok "' "$rbp")"
 
+  # Plan 8: Spark runtime on EMR (scala213 bootstrap distribution, or the previous emr path)
+  pg_expect "spark runtime: unset is scala213" "scala213" "$(pg_spark_runtime "")"
+  pg_expect "spark runtime: emr kept" "emr" "$(pg_spark_runtime emr)"
+  rc=0
+  pg_spark_runtime Scala213 >/dev/null || rc=$?
+  pg_expect "spark runtime: unknown refused" 1 "$rc"
+  pg_expect "spark submit: emr arguments unchanged" \
+    "spark-submit,--deploy-mode,cluster,--conf,spark.sql.shuffle.partitions=4,--conf,spark.dynamicAllocation.maxExecutors=4" \
+    "$(pg_spark_submit_args emr 4 | paste -sd, -)"
+  pg_expect "spark submit: scala213 wrapper, fixed bounded executors" \
+    "/opt/scholarchain/bin/spark-submit-scala213,--deploy-mode,cluster,--conf,spark.sql.shuffle.partitions=48,--conf,spark.dynamicAllocation.enabled=false,--num-executors,4,--executor-cores,2,--executor-memory,3g,--driver-memory,2g" \
+    "$(pg_spark_submit_args scala213 48 | paste -sd, -)"
+  rc=0
+  pg_spark_submit_args scala213 65 >/dev/null || rc=$?
+  pg_expect "spark submit: shuffle partitions above the cap refused" 1 "$rc"
+  rc=0
+  pg_spark_submit_args local 4 >/dev/null || rc=$?
+  pg_expect "spark submit: unknown runtime refused" 1 "$rc"
+  local dist="s3://scholarchain-dev-artifacts-123456789012/artifacts/spark-dist/spark-3.5.8-bin-hadoop3-scala2.13.tgz"
+  printf '{"States":{"CreateClusterSparkScala213":{"Parameters":{"BootstrapActions":[{"ScriptBootstrapAction":{"Args":["%s","x","us-east-1"]}}]}}}}' "$dist" >"$t/def-ok.json"
+  printf '{"States":{"CreateCluster":{},"SparkBootstrapNotConfigured":{}}}' >"$t/def-off.json"
+  rc=0
+  pg_definition_has_spark_bootstrap "$t/def-ok.json" "$dist" || rc=$?
+  pg_expect "definition: bootstrap state with this tarball accepted" 0 "$rc"
+  rc=0
+  pg_definition_has_spark_bootstrap "$t/def-off.json" "$dist" || rc=$?
+  pg_expect "definition: no bootstrap state refused" 1 "$rc"
+  rc=0
+  pg_definition_has_spark_bootstrap "$t/def-ok.json" "${dist%.tgz}-other.tgz" || rc=$?
+  pg_expect "definition: other tarball refused" 1 "$rc"
+  rc=0
+  pg_definition_has_spark_bootstrap "$t/def-ok.json" "s3://b-123/artifacts/hadoop/x.tgz" || rc=$?
+  pg_expect "definition: dist outside artifacts/spark-dist refused" 1 "$rc"
+  pg_expect "bootstrap uri: same bucket, fixed key" "s3://scholarchain-dev-artifacts-123456789012/artifacts/spark-dist/bootstrap-spark-scala213.sh" \
+    "$(pg_spark_bootstrap_uri "$dist")"
+  pg_expect "wiring: spark-submit prefix from pg_spark_submit_args" 1 "$(grep -cF 'pg_spark_submit_args "$SPARK_RUNTIME" "$SHUFFLE_PARTITIONS"' "$rbp")"
+  pg_expect "wiring: definition and tarball preflight called" "1 1" \
+    "$(grep -cF 'pg_definition_has_spark_bootstrap "$WORK_DIR/definition.json" "$SPARK_DIST_URI"' "$rbp") $(grep -cF 's3_head "$SPARK_DIST_URI"' "$rbp")"
+  pg_expect "wiring: execution input carries sparkScala213Bootstrap" 1 "$(grep -cF '"sparkScala213Bootstrap":%s}' "$rbp")"
+  pg_expect "wiring: no hardcoded EMR spark-submit array left" 0 "$(grep -cE '^    "spark-submit" "--deploy-mode"' "$rbp")"
+
   m="PG-RESULT pass=$pass fail=$fail"
   marker "$m"
   ((fail == 0 && pass > 0))
@@ -558,6 +616,56 @@ gate_pipeline_gates() {
   (pg_tests "$lib" "$WORK_DIR/pipeline-gates")
 }
 run_gate 3b "pipeline gate tests (scripts/lib/pipeline-gates.sh; temporary Git repositories)" gate_pipeline_gates
+
+# ---- Step 3c: static infrastructure assertions (Phase 15 plan 8) -----------------------------------------
+# Facts terraform test cannot see: lifecycle meta-arguments (the NAT toggle destroy order) and the EMR
+# bootstrap script, which runs only on EMR nodes. The bootstrap script is checked with bash -n and with
+# argument refusals that exit before any AWS call (bad arguments are rejected first by design).
+
+tf_block_has() { # <file> <exact resource header line> <fixed string>: 0 when the block contains it
+  awk -v hdr="$2" '$0 == hdr { f = 1 } f { print } f && /^}/ { exit }' "$1" | grep -qF "$3"
+}
+
+gate_infra_static() {
+  local net="infra/terraform/modules/network/main.tf" boot="infra/terraform/modules/workflow/files/bootstrap-spark-scala213.sh"
+  local rc=0 r out code sha
+  for r in 'resource "aws_route_table" "data" {' 'resource "aws_route" "data_nat_egress" {'; do
+    if tf_block_has "$net" "$r" "create_before_destroy = true"; then
+      marker "STATIC-OK create_before_destroy in $r"
+    else
+      marker "STATIC-FAIL missing create_before_destroy = true in $r ($net)"
+      rc=1
+    fi
+  done
+  if [[ -f "$boot" ]] && bash -n "$boot"; then marker "SYNTAX-OK file=$boot"; else
+    marker "SYNTAX-FAIL file=$boot"
+    return 1
+  fi
+  sha="$(printf 'a%.0s' {1..128})"
+  for r in "none" "uri" "sha" "region"; do
+    code=0
+    case "$r" in
+      none) out="$(bash "$boot" </dev/null 2>&1)" || code=$? ;;
+      uri) out="$(bash "$boot" "s3://b-1/raw/spark.tgz" "$sha" us-east-1 </dev/null 2>&1)" || code=$? ;;
+      sha) out="$(bash "$boot" "s3://bk1/artifacts/spark-dist/s.tgz" "ABC" us-east-1 </dev/null 2>&1)" || code=$? ;;
+      region) out="$(bash "$boot" "s3://bk1/artifacts/spark-dist/s.tgz" "$sha" "us east" </dev/null 2>&1)" || code=$? ;;
+    esac
+    if ((code == 1)) && [[ "$out" == *"FAIL:"* && "$out" != *"STEP 1 BEGIN"* ]]; then
+      marker "STATIC-OK bootstrap refuses bad arguments ($r) before any download"
+    else
+      marker "STATIC-FAIL bootstrap did not refuse bad arguments ($r): exit $code"
+      rc=1
+    fi
+  done
+  if grep -qF 'sha512sum -c --status' "$boot" && grep -qF 'jars/scala-library-2.13.*.jar' "$boot"; then
+    marker "STATIC-OK bootstrap verifies SHA-512 and the Scala 2.13 layout"
+  else
+    marker "STATIC-FAIL bootstrap lost its SHA-512 or Scala 2.13 check"
+    rc=1
+  fi
+  return "$rc"
+}
+run_gate 3c "static infrastructure assertions (NAT destroy order, EMR Spark bootstrap script)" gate_infra_static
 
 # ---- Step 4: datasets -------------------------------------------------------------------------------------
 

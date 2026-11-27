@@ -65,7 +65,8 @@
 #     experiments/results/** no longer block a run. Every other entry still blocks, and so does any
 #     deleted, staged-added, renamed, copied, or type-changed entry, even under those prefixes.
 #   - Jar revision (S1): the jar's SHA segment may name HEAD (as before) or an ancestor of HEAD whose
-#     `git diff --name-only <jar sha> HEAD` touches only experiments/**, reports/**, docs/agent-runs/**.
+#     `git diff --name-only <jar sha> HEAD` touches only experiments/**, reports/**, docs/agent-runs/**
+#     (plan 8: also datasets/input-sets/**, input-set manifests, which no jar packages).
 #     The run record holds jar_git_sha and git_sha (HEAD). Spark --code-version is the jar's SHA.
 #   - Profile (D3): SCHOLARCHAIN_PIPELINE_PROFILE=default (unset: unchanged behavior) or burst. burst
 #     raises only reducers (2 -> 24, cap 32), export partitions (2 -> 8, cap 16), and Spark shuffle
@@ -78,6 +79,24 @@
 #     samples/ of the sample bucket, total at most 512 MiB, and each object's size must equal the
 #     manifest. The snapshot ID comes from the manifest. The record holds the set name, manifest path,
 #     manifest SHA-256, and each object's manifest SHA-256 (S3 object contents are size-checked only).
+#
+# Changes in Phase 15 plan 8 (Spark on EMR with Scala 2.13; gates in scripts/lib/pipeline-gates.sh,
+# tested by scripts/check.sh gate 3b):
+#   - SCHOLARCHAIN_SPARK_RUNTIME (Spark stages only) = scala213 (default) or emr. scala213 runs Part A
+#     and Part B with /opt/scholarchain/bin/spark-submit-scala213, the Apache Spark Scala 2.13
+#     distribution that the EMR bootstrap action installs (the state machine's
+#     CreateClusterSparkScala213 path; execution input "sparkScala213Bootstrap": true), on EMR's YARN,
+#     Hadoop, and EMRFS, so s3:// URIs are unchanged. Fixed executors (4 x 2 cores x 3g, driver 2g),
+#     dynamic allocation off. emr keeps the previous EMR spark-submit arguments exactly (EMR's Spark
+#     is Scala 2.12, so the Scala 3 jar is not expected to run there; kept for comparison only).
+#   - scala213 preflight (read-only): SCHOLARCHAIN_SPARK_DIST_URI (Terraform output
+#     pipeline.spark_scala213.dist_uri) must be in this account's artifacts bucket, the deployed
+#     definition must carry the CreateClusterSparkScala213 state with exactly that tarball URI, and the
+#     tarball and the bootstrap script must exist (head-object). The hadoop stage refuses the variable.
+#   - The record holds spark_runtime=. Spark counter lines (PART-A/PART-B) are printed by the driver,
+#     which runs in the YARN ApplicationMaster in cluster mode, so they are in the AM container log
+#     (<emr log uri>/<cluster>/containers/application_*/container_*_000001/stdout.gz), not the step
+#     stdout; COUNTERS for Spark steps can read "no counter lines" (unchanged from before plan 8).
 #
 # Bounds: sample inputs only (s3://$SCHOLARCHAIN_SAMPLE_BUCKET/samples/...), never the raw bucket;
 # Spark inputs only from the bounded-smoke/ prefix of the curated bucket; at most MAX_STEPS steps;
@@ -96,6 +115,8 @@
 #   stage spark-part-b:  SCHOLARCHAIN_SPARK_JAR_URI, SCHOLARCHAIN_SPARK_CONFIG_URI,
 #                        SCHOLARCHAIN_SPARK_PART_A_RUN_DIR (the PART-A output= of a Part A run),
 #                        SCHOLARCHAIN_SPARK_PATH_PAIRS_URI (benchmark pairs text file)
+#   Spark stages with SCHOLARCHAIN_SPARK_RUNTIME=scala213 (the default):
+#                        SCHOLARCHAIN_SPARK_DIST_URI (pipeline.spark_scala213.dist_uri)
 # Optional:
 #   SCHOLARCHAIN_PIPELINE_STAGE (hadoop | spark-part-a | spark-part-b; default hadoop),
 #   SCHOLARCHAIN_EMR_LOG_URI (pipeline.emr_log_uri; counters are skipped when unset),
@@ -105,6 +126,7 @@
 #   SCHOLARCHAIN_PIPELINE_STEP_TIMEOUT_SECONDS (default 1800, max 3600),
 #   SCHOLARCHAIN_PIPELINE_PROFILE (default | burst; default default),
 #   SCHOLARCHAIN_PIPELINE_INPUT_SET (sample-v1 | <committed manifest name>; default sample-v1),
+#   SCHOLARCHAIN_SPARK_RUNTIME (Spark stages only: scala213 | emr; default scala213),
 #   SCHOLARCHAIN_PIPELINE_RECORD_FILE (reports/deployments/<name>; key=value run record, written on
 #     every outcome after the execution starts: COMPLETED, FAILED, FAILED-CLUSTER-UNVERIFIED,
 #     TIMEOUT, SUCCEEDED-OUTPUT-UNREADABLE, or SUCCEEDED-STEP-COUNT-MISMATCH. It holds the dataset
@@ -355,6 +377,21 @@ if [[ "$INPUT_SET" != "$DEFAULT_INPUT_SET" && "$STAGE" != "hadoop" ]]; then
 fi
 ((MAX_STEPS <= STATE_MACHINE_MAX_STEPS)) || die 2 "MAX_STEPS=$MAX_STEPS exceeds the state machine limit $STATE_MACHINE_MAX_STEPS"
 
+# Spark runtime (plan 8): Spark stages only. scala213 needs the bootstrap tarball URI.
+SPARK_RUNTIME="$(pg_spark_runtime "${SCHOLARCHAIN_SPARK_RUNTIME:-}")" ||
+  die 2 "SCHOLARCHAIN_SPARK_RUNTIME must be scala213 or emr (got '${SCHOLARCHAIN_SPARK_RUNTIME:-}')"
+SPARK_BOOTSTRAP="false"
+SPARK_DIST_URI=""
+if [[ "$STAGE" == "hadoop" ]]; then
+  [[ -z "${SCHOLARCHAIN_SPARK_RUNTIME:-}" ]] || die 2 "SCHOLARCHAIN_SPARK_RUNTIME applies to the Spark stages only"
+  SPARK_RUNTIME="none"
+elif [[ "$SPARK_RUNTIME" == "scala213" ]]; then
+  require_env SCHOLARCHAIN_SPARK_DIST_URI "$PG_SPARK_DIST_URI_RE"
+  SPARK_DIST_URI="$SCHOLARCHAIN_SPARK_DIST_URI"
+  SPARK_BOOTSTRAP="true"
+fi
+readonly SPARK_RUNTIME SPARK_BOOTSTRAP SPARK_DIST_URI
+
 EMR_LOG_URI="${SCHOLARCHAIN_EMR_LOG_URI:-}"
 if [[ -n "$EMR_LOG_URI" ]]; then
   [[ "$EMR_LOG_URI" =~ ^s3://[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/[A-Za-z0-9._/=-]*$ ]] ||
@@ -419,6 +456,7 @@ marker "ENV state_machine=scholarchain-$ENVIRONMENT-pipeline emr_log_uri=${EMR_L
 marker "ENV sample_bucket=$SCHOLARCHAIN_SAMPLE_BUCKET output_bucket=$SCHOLARCHAIN_CURATED_BUCKET"
 marker "ENV snapshot=$SNAPSHOT_ID step_timeout_seconds=$STEP_TIMEOUT_SECONDS max_steps=$MAX_STEPS"
 marker "PROFILE profile=$PROFILE reducers=$REDUCERS export_partitions=$EXPORT_PARTITIONS shuffle_partitions=$SHUFFLE_PARTITIONS cooldown_seconds=$COOLDOWN_SECONDS input_set=$INPUT_SET"
+marker "SPARK-RUNTIME runtime=$SPARK_RUNTIME bootstrap=$SPARK_BOOTSTRAP dist_key=${SPARK_DIST_URI#s3://*/}"
 step_ok 0 "environment and configuration"
 
 # ---------------------------------------------------------------------------------------------
@@ -546,6 +584,19 @@ if [[ -n "$active_clusters" && "$active_clusters" != "None" ]]; then
   die 3 "an active scholarchain-$ENVIRONMENT-pipeline cluster exists; refusing (cost bound: one cluster at a time)"
 fi
 marker "STATE-MACHINE status=$sm_status env_tag=$env_tag running_executions=0 active_pipeline_clusters=0"
+
+# Plan 8: the scala213 runtime needs the deployed bootstrap path for exactly this tarball, in this
+# account's artifacts bucket (read-only describe; no cluster is created on a mismatch).
+if [[ "$SPARK_BOOTSTRAP" == "true" ]]; then
+  [[ "$SPARK_DIST_URI" == "s3://scholarchain-$ENVIRONMENT-artifacts-$account/"* ]] ||
+    die 3 "SCHOLARCHAIN_SPARK_DIST_URI must be in this account's scholarchain-$ENVIRONMENT-artifacts bucket"
+  [[ -n "$WORK_DIR" ]] || WORK_DIR="$(mktemp -d)"
+  aws_call stepfunctions describe-state-machine --state-machine-arn "$SCHOLARCHAIN_PIPELINE_STATE_MACHINE_ARN" \
+    --query definition --output text >"$WORK_DIR/definition.json" || die 3 "cannot read the state machine definition"
+  pg_definition_has_spark_bootstrap "$WORK_DIR/definition.json" "$SPARK_DIST_URI" ||
+    die 3 "the state machine has no $PG_SPARK_BOOTSTRAP_STATE path for this tarball; apply the plan with spark_scala213_dist_sha512 set (and the same dist key) first, or use SCHOLARCHAIN_SPARK_RUNTIME=emr"
+  marker "SPARK-BOOTSTRAP state=$PG_SPARK_BOOTSTRAP_STATE present dist_key=${SPARK_DIST_URI#s3://*/}"
+fi
 step_ok 3 "state machine"
 
 # ---------------------------------------------------------------------------------------------
@@ -621,6 +672,15 @@ case "$STAGE" in
     marker "INPUT part_a=$SCHOLARCHAIN_SPARK_PART_A_RUN_DIR present"
     ;;
 esac
+if [[ "$SPARK_BOOTSTRAP" == "true" ]]; then
+  meta="$(s3_head "$SPARK_DIST_URI")" ||
+    die 3 "Spark distribution tarball not found: $SPARK_DIST_URI (the human uploads it; see the plan-8 report)"
+  marker "INPUT spark_dist=$SPARK_DIST_URI meta=${meta//$'\t'/ }"
+  bootstrap_uri="$(pg_spark_bootstrap_uri "$SPARK_DIST_URI")" || die 3 "cannot derive the bootstrap script URI"
+  meta="$(s3_head "$bootstrap_uri")" ||
+    die 3 "bootstrap script not found: $bootstrap_uri (Terraform uploads it when spark_scala213_dist_sha512 is set)"
+  marker "INPUT spark_bootstrap=$bootstrap_uri meta=${meta//$'\t'/ }"
+fi
 step_ok 4 "jar, inputs, output prefix"
 
 # ---------------------------------------------------------------------------------------------
@@ -671,14 +731,12 @@ if [[ "$STAGE" == "hadoop" ]]; then
   )
 else
   # spark-submit through command-runner.jar, cluster deploy mode; the config file is localized into
-  # the driver's working directory by --files, so --config takes its base name.
+  # the driver's working directory by --files, so --config takes its base name. Plan 8: the prefix
+  # depends on SPARK_RUNTIME (pg_spark_submit_args; emr = the previous arguments exactly).
   config_name="${SCHOLARCHAIN_SPARK_CONFIG_URI##*/}"
-  SPARK_SUBMIT=(
-    "spark-submit" "--deploy-mode" "cluster"
-    "--conf" "spark.sql.shuffle.partitions=$SHUFFLE_PARTITIONS"
-    "--conf" "spark.dynamicAllocation.maxExecutors=4"
-    "--files" "$SCHOLARCHAIN_SPARK_CONFIG_URI"
-  )
+  mapfile -t SPARK_SUBMIT < <(pg_spark_submit_args "$SPARK_RUNTIME" "$SHUFFLE_PARTITIONS")
+  ((${#SPARK_SUBMIT[@]} > 0)) || die 2 "cannot build the spark-submit arguments for runtime $SPARK_RUNTIME"
+  SPARK_SUBMIT+=("--files" "$SCHOLARCHAIN_SPARK_CONFIG_URI")
   if [[ "$STAGE" == "spark-part-a" ]]; then
     hro="${SCHOLARCHAIN_HADOOP_RUN_OUTPUT%/}"
     # >>> PartAMain argument block. ALIGN WITH modules/spark/.../PartA.scala (PartAMain scaladoc):
@@ -733,7 +791,7 @@ if ((COOLDOWN_SECONDS > 0)); then
 fi
 ((${#STEP_NAMES[@]} <= MAX_STEPS)) || die 2 "step count ${#STEP_NAMES[@]} exceeds MAX_STEPS=$MAX_STEPS"
 
-WORK_DIR="$(mktemp -d)"
+[[ -n "$WORK_DIR" ]] || WORK_DIR="$(mktemp -d)"
 INPUT_FILE="$WORK_DIR/execution-input.json"
 {
   printf '{"runId":"%s","steps":[' "$RUN_ID"
@@ -742,7 +800,7 @@ INPUT_FILE="$WORK_DIR/execution-input.json"
     printf '{"Name":"scholarchain-%s-%s-%s","HadoopJarStep":%s}' \
       "$ENVIRONMENT" "${STEP_NAMES[$idx]}" "$GIT_SHORT_SHA" "${STEP_JSON[$idx]}"
   done
-  printf '],"runEmbeddingIngestion":false}\n'
+  printf '],"runEmbeddingIngestion":false,"sparkScala213Bootstrap":%s}\n' "$SPARK_BOOTSTRAP"
 } >"$INPUT_FILE"
 INPUT_SHA256="$(sha256sum "$INPUT_FILE")"
 INPUT_SHA256="${INPUT_SHA256%% *}"
@@ -780,6 +838,8 @@ write_record() { # status
     printf 'git_sha=%s\n' "$GIT_SHA"
     printf 'jar_git_sha=%s\n' "$JAR_SHA"
     printf 'profile=%s\n' "$PROFILE"
+    printf 'spark_runtime=%s spark_bootstrap=%s\n' "$SPARK_RUNTIME" "$SPARK_BOOTSTRAP"
+    if [[ -n "$SPARK_DIST_URI" ]]; then printf 'spark_dist_uri=%s\n' "$(redact_uri "$SPARK_DIST_URI")"; fi
     printf 'config_profile_reducers=%s export_partitions=%s shuffle_partitions=%s cooldown_seconds=%s\n' \
       "$REDUCERS" "$EXPORT_PARTITIONS" "$SHUFFLE_PARTITIONS" "$COOLDOWN_SECONDS"
     printf 'input_set=%s\n' "$INPUT_SET"

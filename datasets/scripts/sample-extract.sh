@@ -16,8 +16,11 @@
 #   starts with a venue-stream prefix listed in P (one per line, conf/<x>/ or journals/<x>/), and
 #   whose <year> is within [Y-min, Y-max]. It never truncates: if more records match than
 #   --max-records, it prints the statistics and writes nothing (exit 3), so the selection rule is
-#   exact and reproducible. It checks the one-record-start-per-line layout on the whole input and
-#   refuses (exit 4) if any line outside a record, or after a record's close tag, is unexpected.
+#   exact and reproducible. Record starts begin a line or directly follow the previous record's
+#   close tag on the same line (the real dump does both); each line is cut at those boundaries.
+#   Integrity check over the whole input, refused with exit 4: text outside records, a record
+#   start before the open record closed, a close tag of another record type, a record still open
+#   at end of input, or record starts not equal to record closes.
 #   It prints "action=stats" lines: records by type, year, and prefix; author mentions; teams over
 #   50 authors; ORCID and DOI counts; and an ESTIMATE of the Hadoop Job 4+5 blocking candidates
 #   (mention key surname|first-initial, work key first 4 title tokens, chunks of 500, as in
@@ -199,46 +202,73 @@ case "$mode" in
           return s
         }
         function clip(s) { s = substr(s, 1, 80); gsub(/[^A-Za-z0-9<>\/="._:-]/, "_", s); return s }
+        # Layout of the real dump (dblp-2026-10-03): a record close and the next record start can
+        # share a line ("</incollection><incollection ...>"). Each line is cut at record
+        # boundaries, so every record is read, and each emitted record ends at its own close tag
+        # with a newline (the extract has one record start per line).
+        function startrec(s) {
+          t = s; sub(/^</, "", t); sub(/[ >].*$/, "", t)
+          k = ""; if (match(s, /key="[^"]*"/)) k = substr(s, RSTART + 5, RLENGTH - 6)
+          kp = ""; if (split(k, ks, "/") >= 3) kp = ks[1] "/" ks[2] "/"
+          pt = ""; if (match(s, /publtype="[^"]*"/)) pt = substr(s, RSTART + 10, RLENGTH - 11)
+          inrec = 1; keep = (t in okt) && (kp in want); starts++
+          buf = ""; year = ""; title = ""; na = 0; doi = 0; orc = 0; hi = 0
+        }
+        function addline(s,   a) {
+          buf = buf s "\n"
+          if (s ~ /[\200-\377]/) hi++
+          if (s ~ /^<author[ >]/) {
+            a = s; if (a ~ /^<author[^>]* orcid="/) orc++
+            sub(/^<author[^>]*>/, "", a); sub(/<\/author>.*$/, "", a); au[++na] = a
+          } else if (s ~ /^<year>/) year = substr(s, 7, 4)
+          else if (s ~ /^<title[ >]/) title = s
+          else if (s ~ /^<ee[ >]/ && s ~ /doi\.org\//) doi = 1
+        }
+        function endrec(   i, m, w) {
+          inrec = 0; closes++
+          if (keep && year ~ /^[0-9][0-9][0-9][0-9]$/ && year + 0 >= ymin + 0 && year + 0 <= ymax + 0) {
+            printf "%s", buf
+            matched++; tc[t]++; yc[year]++; pc[kp]++; if (pt != "") ptc[pt]++
+            mentions += na; if (na > maxa) maxa = na; if (na > 50) over50++; if (na == 0) noauth++
+            orcids += orc; dois += doi; nonascii += hi
+            for (i = 1; i <= na; i++) { m = mkey(norm(au[i])); if (m != "") mb[m]++; else nokey++ }
+            w = wkey(title); if (w != "") wb[w]++
+          }
+        }
         BEGIN {
           while ((getline p < keyfile) > 0) want[p] = 1
           nt = split(typelist, ta, ","); for (i = 1; i <= nt; i++) okt[ta[i]] = 1
-          types = "^<(article|inproceedings|proceedings|book|incollection|phdthesis|mastersthesis|www|person|data)[ >]"
+          rt = "(article|inproceedings|proceedings|book|incollection|phdthesis|mastersthesis|www|person|data)"
+          types = "^<" rt "[ >]"; closeany = "^</" rt ">"
         }
-        !inrec {
-          if ($0 ~ types) {
-            t = $0; sub(/^</, "", t); sub(/[ >].*$/, "", t)
-            k = ""; if (match($0, /key="[^"]*"/)) k = substr($0, RSTART + 5, RLENGTH - 6)
-            kp = ""; if (split(k, ks, "/") >= 3) kp = ks[1] "/" ks[2] "/"
-            pt = ""; if (match($0, /publtype="[^"]*"/)) pt = substr($0, RSTART + 10, RLENGTH - 11)
-            inrec = 1; keep = (t in okt) && (kp in want)
-            buf = ""; year = ""; title = ""; na = 0; doi = 0; orc = 0; hi = 0
-          } else if ($0 !~ /^(<\?xml |<!DOCTYPE |<dblp>[ \t\r]*$|<\/dblp>[ \t\r]*$)/ && $0 !~ /^[ \t\r]*$/) {
-            stray++; if (fstray == "") fstray = clip($0)
-          }
-        }
-        inrec {
-          if (keep) {
-            buf = buf $0 "\n"
-            if ($0 ~ /[\200-\377]/) hi++
-            if ($0 ~ /^<author[ >]/) {
-              a = $0; if (a ~ /^<author[^>]* orcid="/) orc++
-              sub(/^<author[^>]*>/, "", a); sub(/<\/author>.*$/, "", a); au[++na] = a
-            } else if ($0 ~ /^<year>/) year = substr($0, 7, 4)
-            else if ($0 ~ /^<title[ >]/) title = $0
-            else if ($0 ~ /^<ee[ >]/ && $0 ~ /doi\.org\//) doi = 1
-          }
-          c = index($0, "</" t ">")
-          if (c) {
-            inrec = 0
-            if (substr($0, c + length(t) + 3) !~ /^[ \t\r]*$/) { trailing++; if (ftrail == "") ftrail = clip($0) }
-            if (keep && year ~ /^[0-9][0-9][0-9][0-9]$/ && year + 0 >= ymin + 0 && year + 0 <= ymax + 0) {
-              printf "%s", buf
-              matched++; tc[t]++; yc[year]++; pc[kp]++; if (pt != "") ptc[pt]++
-              mentions += na; if (na > maxa) maxa = na; if (na > 50) over50++; if (na == 0) noauth++
-              orcids += orc; dois += doi; nonascii += hi
-              for (i = 1; i <= na; i++) { m = mkey(norm(au[i])); if (m != "") mb[m]++; else nokey++ }
-              w = wkey(title); if (w != "") wb[w]++
+        {
+          line = $0
+          while (1) {
+            # Leading blanks are insignificant between elements; some record starts have one
+            # (" <phdthesis ...>" in phd/ records of the 2026-10-03 dump).
+            sub(/^[ \t]+/, "", line)
+            if (!inrec) {
+              if (line ~ types) startrec(line)
+              else {
+                if (line !~ /^(<\?xml |<!DOCTYPE |<dblp>[ \t\r]*$|<\/dblp>[ \t\r]*$)/ && line !~ /^[ \t\r]*$/) {
+                  stray++; if (fstray == "") fstray = clip(line)
+                }
+                break
+              }
+            } else if (line ~ types) {
+              # A new record starts before the open one closed: the open one is broken.
+              mism++; if (fmism == "") fmism = clip(line); startrec(line)
+            } else if (line ~ closeany && index(line, "</" t ">") != 1) {
+              mism++; if (fmism == "") fmism = clip(line)
             }
+            c = index(line, "</" t ">")
+            if (!c) { if (keep) addline(line); break }
+            e = c + length(t) + 2
+            if (keep) addline(substr(line, 1, e))
+            endrec()
+            line = substr(line, e + 1)
+            if (line ~ /^[ \t\r]*$/) break
+            shared++
           }
         }
         END {
@@ -257,7 +287,7 @@ case "$mode" in
           gsub(/ /, "_", wbigk)
           printf "mention_blocks=%d largest_mention_block=%s:%d mention_blocks_over_500=%d mentions_without_key=%d est_mention_candidates=%.0f\n", nb, bigk, big, ov, nokey, mc > f
           printf "work_blocks=%d largest_work_block=%s:%d est_work_candidates=%.0f est_candidates=%.0f\n", nw, wbigk, wbig, wc, mc + wc > f
-          printf "layout_stray_lines=%d layout_trailing_after_close=%d layout_unclosed_at_end=%d first_stray=%s first_trailing=%s\n", stray, trailing, inrec ? 1 : 0, (fstray == "" ? "-" : fstray), (ftrail == "" ? "-" : ftrail) > f
+          printf "layout_record_starts=%d layout_record_closes=%d layout_shared_line_boundaries=%d layout_type_mismatches=%d layout_stray_lines=%d layout_unclosed_at_end=%d first_stray=%s first_mismatch=%s\n", starts, closes, shared, mism, stray, inrec ? 1 : 0, (fstray == "" ? "-" : fstray), (fmism == "" ? "-" : fmism) > f
         }
       ' || sc_die 4 "reading or filtering the input failed (corrupt or truncated input?): $input"
       printf '</dblp>\n'
@@ -282,8 +312,11 @@ if [[ "$mode" == "dblp-filter" ]]; then
   while IFS= read -r l; do sc_step "action=stats $l"; done <"$tmp.stats"
   # stat NAME: the value of NAME=<value> in the statistics (0 if absent).
   stat() { tr ' ' '\n' <"$tmp.stats" | awk -F= -v k="$1" '$1 == k { print $2; f = 1; exit } END { if (!f) print 0 }'; }
-  if (($(stat layout_stray_lines) + $(stat layout_trailing_after_close) + $(stat layout_unclosed_at_end) > 0)); then
-    sc_die 4 "input layout differs from one record start per line (see layout_* stats); nothing written"
+  # Integrity: no text outside records, no record started before the open one closed or closed by
+  # another type's tag, nothing open at end of input, and every record start has its close.
+  if (($(stat layout_stray_lines) + $(stat layout_type_mismatches) + $(stat layout_unclosed_at_end) > 0)) ||
+    (($(stat layout_record_starts) != $(stat layout_record_closes))); then
+    sc_die 4 "input record structure failed the integrity check (see layout_* stats); nothing written"
   fi
   n_rec="$(stat records)"
   ((n_rec > 0)) || sc_die 3 "no record matched the prefixes, types, and years; nothing written"

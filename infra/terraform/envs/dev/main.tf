@@ -75,19 +75,20 @@ module "iam" {
   bucket_arns = module.data_lake.bucket_arns
 
   names = {
-    dynamodb_table_prefix = local.dynamodb_table_prefix
-    dynamodb_tables       = local.dynamodb_tables
-    vector_bucket_name    = local.vector_bucket_name
-    vector_index_names    = local.vector_index_names
-    ecr_repository_name   = local.ecr_repository_name
-    ecs_cluster_name      = local.ecs_cluster_name
-    ecs_service_names     = local.ecs_service_names
-    ecs_task_families     = local.ecs_task_families
-    log_groups            = local.log_groups
-    sqs_jobs_queue_name   = local.sqs_jobs_queue_name
-    sqs_jobs_dlq_name     = local.sqs_jobs_dlq_name
-    state_machine_name    = local.state_machine_name
-    run_manifest_prefix   = local.run_manifest_prefix
+    dynamodb_table_prefix    = local.dynamodb_table_prefix
+    dynamodb_tables          = local.dynamodb_tables
+    vector_bucket_name       = local.vector_bucket_name
+    vector_index_names       = local.vector_index_names
+    ecr_repository_name      = local.ecr_repository_name
+    ecs_cluster_name         = local.ecs_cluster_name
+    ecs_service_names        = local.ecs_service_names
+    ecs_task_families        = local.ecs_task_families
+    log_groups               = local.log_groups
+    sqs_jobs_queue_name      = local.sqs_jobs_queue_name
+    sqs_jobs_dlq_name        = local.sqs_jobs_dlq_name
+    sqs_embedding_queue_name = local.sqs_embedding_queue_name
+    state_machine_name       = local.state_machine_name
+    run_manifest_prefix      = local.run_manifest_prefix
   }
 
   create_emr_cleanup_service_linked_role = var.create_emr_cleanup_service_linked_role
@@ -161,6 +162,10 @@ module "neptune" {
     worker_task    = module.iam.role_names["worker_task"]
     runtime_reader = module.iam.role_names["runtime_reader"]
   }
+  # Phase 15 plan 8: the release-loader task starts and polls bulk-loader jobs on this cluster.
+  loader_invoker_role_names = {
+    release_loader = module.iam.role_names["release_loader"]
+  }
   deletion_protection   = var.neptune_deletion_protection
   skip_final_snapshot   = var.neptune_skip_final_snapshot
   backup_retention_days = var.neptune_backup_retention_days
@@ -198,6 +203,24 @@ locals {
     },
     var.runtime_algorithm_env
   )
+
+  # Phase 15 plan 8: per-family additions (merged over container_environment, so a key here wins).
+  # Contract for the application owners (no code reads these yet):
+  #   SCHOLARCHAIN_EMBEDDING_QUEUE_URL     worker (consumer) and release-loader (producer)
+  #   SCHOLARCHAIN_NEPTUNE_ENDPOINT        release-loader only: the WRITER (cluster) endpoint, because
+  #                                        the Neptune bulk loader must be called on the writer
+  #   SCHOLARCHAIN_NEPTUNE_LOADER_ROLE_ARN release-loader only: iamRoleArn of the loader request
+  # The api family gets nothing new, so its task definition does not change here.
+  family_environment = {
+    worker = {
+      SCHOLARCHAIN_EMBEDDING_QUEUE_URL = module.workflow.embedding_queue.url
+    }
+    release_loader = {
+      SCHOLARCHAIN_EMBEDDING_QUEUE_URL     = module.workflow.embedding_queue.url
+      SCHOLARCHAIN_NEPTUNE_ENDPOINT        = var.enable_neptune ? module.neptune[0].endpoint : "neptune-not-provisioned"
+      SCHOLARCHAIN_NEPTUNE_LOADER_ROLE_ARN = module.iam.role_arns["neptune_loader"]
+    }
+  }
 }
 
 module "runtime" {
@@ -216,29 +239,41 @@ module "runtime" {
     api                 = local.log_groups["api"]
     worker              = local.log_groups["worker"]
     embedding_ingestion = local.log_groups["embedding_ingestion"]
+    release_loader      = local.log_groups["release_loader"]
   }
   log_retention_days    = var.cloudwatch_log_retention_days
   role_arns             = module.iam.role_arns
   image_tag             = var.image_tag
   container_environment = local.container_environment
+  family_environment    = local.family_environment
   api_key_secret_arn    = aws_secretsmanager_secret.api_key_digests.arn
   service_port          = var.service_port
   task_sizes = {
     api                 = { cpu = 512, memory = 1024 }
     worker              = { cpu = 512, memory = 1024 }
     embedding_ingestion = { cpu = 512, memory = 1024 }
+    release_loader      = { cpu = 1024, memory = 2048 }
   }
   embedding_ingestion_command = var.embedding_ingestion_command
-  enable_runtime              = var.enable_runtime
-  alb_deletion_protection     = var.alb_deletion_protection
-  api_desired_count           = var.api_desired_count
-  worker_desired_count        = var.worker_desired_count
-  health_check_path           = var.health_check_path
-  vpc_id                      = module.network.vpc_id
-  public_subnet_ids           = module.network.public_subnet_ids
-  app_subnet_ids              = module.network.app_subnet_ids
-  security_group_ids          = module.network.security_group_ids
-  logs_bucket_name            = module.data_lake.bucket_names["logs"]
+  release_loader_command      = var.release_loader_command
+  worker_command              = var.worker_command
+  enable_container_insights   = var.enable_container_insights
+  worker_autoscaling = {
+    enabled                 = var.enable_worker_autoscaling
+    max_capacity            = var.worker_autoscaling_max_capacity
+    backlog_per_task_target = var.worker_backlog_per_task_target
+    queue_name              = module.workflow.embedding_queue.name
+  }
+  enable_runtime          = var.enable_runtime
+  alb_deletion_protection = var.alb_deletion_protection
+  api_desired_count       = var.api_desired_count
+  worker_desired_count    = var.worker_desired_count
+  health_check_path       = var.health_check_path
+  vpc_id                  = module.network.vpc_id
+  public_subnet_ids       = module.network.public_subnet_ids
+  app_subnet_ids          = module.network.app_subnet_ids
+  security_group_ids      = module.network.security_group_ids
+  logs_bucket_name        = module.data_lake.bucket_names["logs"]
 
   # The ALB checks write access to the logs bucket when it enables access logs.
   depends_on = [module.data_lake]
@@ -277,6 +312,15 @@ module "workflow" {
   ingestion_subnet_ids        = module.network.app_subnet_ids
   ingestion_security_group_id = module.network.security_group_ids["worker"]
 
+  sqs_embedding_queue_name = local.sqs_embedding_queue_name
+  sqs_embedding_dlq_name   = local.sqs_embedding_dlq_name
+  spark_scala213 = {
+    artifacts_bucket = module.data_lake.bucket_names["artifacts"]
+    dist_key         = var.spark_scala213_dist_key
+    dist_sha512      = var.spark_scala213_dist_sha512
+    region           = local.region
+  }
+
   # The roles and the instance profile must exist before the state machine can pass them.
   depends_on = [module.iam]
 }
@@ -292,6 +336,8 @@ module "observability" {
   state_machine_arn          = module.workflow.state_machine_arn
   jobs_queue_name            = module.workflow.jobs_queue_name
   jobs_dlq_name              = module.workflow.jobs_dlq_name
+  embedding_dlq_name         = module.workflow.embedding_queue.dlq_name
+  embedding_queue_name       = module.workflow.embedding_queue.name
   dynamodb_table_names       = [for t in local.dynamodb_tables : "${local.dynamodb_table_prefix}-${t}"]
   ecs_cluster_name           = local.ecs_cluster_name
   ecs_service_names          = local.ecs_service_names

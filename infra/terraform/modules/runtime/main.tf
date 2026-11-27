@@ -8,6 +8,9 @@
 #   ALB   the only public component: HTTP listener in dev (D12), forwarding to the API tasks in the
 #         private app subnets (target type ip). API-key authentication stays on in the service.
 #   Services  api and worker, created only when enable_runtime is true, desired count 0 or 1.
+#   Phase 15 plan 8: optional Container Insights; optional worker autoscaling (min 1, max <= 3) on
+#         embedding-queue backlog per task; a release-loader task family (one-off, ecs run-task by
+#         the human), registered only when release_loader_command is set.
 #
 # No internal service discovery: the API composes rag in-process and the worker reaches nothing but
 # AWS APIs and the SQS queue, so no service calls another by name (modules/services Main.scala).
@@ -26,8 +29,21 @@ locals {
   create_task_definitions = var.image_tag != ""
   image                   = "${aws_ecr_repository.this.repository_url}:${var.image_tag}"
 
-  base_environment = [for k in sort(keys(var.container_environment)) : { name = k, value = var.container_environment[k] }]
-  secrets          = [{ name = "SCHOLARCHAIN_API_KEYS", valueFrom = var.api_key_secret_arn }]
+  # Shared environment plus the family's additions (Phase 15 plan 8), sorted by name. A family with
+  # no additions gets exactly the shared list (the api task definition is unchanged).
+  family_env_maps = {
+    for f in ["api", "worker", "embedding_ingestion", "release_loader"] :
+    f => merge(var.container_environment, lookup(var.family_environment, f, {}))
+  }
+  family_environment = {
+    for f, m in local.family_env_maps : f => [for k in sort(keys(m)) : { name = k, value = m[k] }]
+  }
+  secrets = [{ name = "SCHOLARCHAIN_API_KEYS", valueFrom = var.api_key_secret_arn }]
+
+  # The release-loader family is registered only with a command (no loader entrypoint exists yet).
+  task_definition_families = {
+    for k, v in var.ecs_task_families : k => v if k != "release_loader" || length(var.release_loader_command) > 0
+  }
 
   # /tmp on a task-scoped ephemeral volume so the root file system stays read-only.
   tmp_mount = [{ sourceVolume = "tmp", containerPath = "/tmp", readOnly = false }]
@@ -38,7 +54,7 @@ locals {
       image                  = local.image
       essential              = true
       readonlyRootFilesystem = true
-      environment            = concat(local.base_environment, [{ name = "SCHOLARCHAIN_SVC_PORT", value = tostring(var.service_port) }])
+      environment            = concat(local.family_environment["api"], [{ name = "SCHOLARCHAIN_SVC_PORT", value = tostring(var.service_port) }])
       secrets                = local.secrets
       portMappings           = [{ containerPort = var.service_port, protocol = "tcp" }]
       mountPoints            = local.tmp_mount
@@ -51,30 +67,35 @@ locals {
         }
       }
     }
-    worker = {
-      name                   = "worker"
-      image                  = local.image
-      essential              = true
-      readonlyRootFilesystem = true
-      environment            = local.base_environment
-      secrets                = local.secrets
-      mountPoints            = local.tmp_mount
-      logConfiguration = {
-        logDriver = "awslogs"
-        options = {
-          "awslogs-group"         = aws_cloudwatch_log_group.ecs["worker"].name
-          "awslogs-region"        = var.region
-          "awslogs-stream-prefix" = "worker"
+    # Phase 15 plan 8: worker_command overrides the image command once a worker entrypoint exists
+    # (empty: the image default, unchanged).
+    worker = merge(
+      {
+        name                   = "worker"
+        image                  = local.image
+        essential              = true
+        readonlyRootFilesystem = true
+        environment            = local.family_environment["worker"]
+        secrets                = local.secrets
+        mountPoints            = local.tmp_mount
+        logConfiguration = {
+          logDriver = "awslogs"
+          options = {
+            "awslogs-group"         = aws_cloudwatch_log_group.ecs["worker"].name
+            "awslogs-region"        = var.region
+            "awslogs-stream-prefix" = "worker"
+          }
         }
-      }
-    }
+      },
+      length(var.worker_command) > 0 ? { command = var.worker_command } : {}
+    )
     embedding_ingestion = merge(
       {
         name                   = "embedding-ingestion"
         image                  = local.image
         essential              = true
         readonlyRootFilesystem = true
-        environment            = local.base_environment
+        environment            = local.family_environment["embedding_ingestion"]
         mountPoints            = local.tmp_mount
         logConfiguration = {
           logDriver = "awslogs"
@@ -87,12 +108,31 @@ locals {
       },
       length(var.embedding_ingestion_command) > 0 ? { command = var.embedding_ingestion_command } : {}
     )
+    # Phase 15 plan 8: one-off loader (ecs run-task by the human). No secrets: it serves no API.
+    release_loader = {
+      name                   = "release-loader"
+      image                  = local.image
+      essential              = true
+      readonlyRootFilesystem = true
+      environment            = local.family_environment["release_loader"]
+      mountPoints            = local.tmp_mount
+      command                = var.release_loader_command
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          "awslogs-group"         = aws_cloudwatch_log_group.ecs["release_loader"].name
+          "awslogs-region"        = var.region
+          "awslogs-stream-prefix" = "release-loader"
+        }
+      }
+    }
   }
 
   task_roles = {
     api                 = var.role_arns["api_task"]
     worker              = var.role_arns["worker_task"]
     embedding_ingestion = var.role_arns["embedding_ingestion"]
+    release_loader      = var.role_arns["release_loader"]
   }
 }
 
@@ -157,10 +197,15 @@ resource "aws_cloudwatch_log_group" "ecs" {
 resource "aws_ecs_cluster" "this" {
   name = var.ecs_cluster_name
 
+  # Phase 15 plan 8: Container Insights is a toggle (enable_container_insights, default false). On,
+  # it publishes ECS/ContainerInsights (RunningTaskCount, DesiredTaskCount per service), which worker
+  # autoscaling divides by (ECS Developer Guide, "Scale Amazon ECS services based on an Amazon SQS
+  # queue": without Container Insights the backlog-per-task expression has no divisor and scaling
+  # does not occur). Billed as custom metrics, so it is on only for the experiment window.
   setting {
-    #checkov:skip=CKV_AWS_65:Container Insights bills custom metrics per task; dev keeps the free AWS/ECS service metrics (CPU, memory) used by the alarms.
+    #checkov:skip=CKV_AWS_65:Container Insights bills custom metrics; dev turns it on only for the experiment window (enable_container_insights).
     name  = "containerInsights"
-    value = "disabled"
+    value = var.enable_container_insights ? "enabled" : "disabled"
   }
 }
 
@@ -175,7 +220,7 @@ resource "aws_ecs_cluster_capacity_providers" "this" {
 }
 
 resource "aws_ecs_task_definition" "this" {
-  for_each = local.create_task_definitions ? var.ecs_task_families : {}
+  for_each = local.create_task_definitions ? local.task_definition_families : {}
 
   family                   = each.value
   requires_compatibilities = ["FARGATE"]
@@ -326,6 +371,87 @@ resource "aws_ecs_service" "worker" {
   }
 }
 
+# ---- Worker autoscaling (Phase 15 plan 8, experiment C, extra X3) --------------------------------
+# Target tracking on the embedding queue's backlog per running task, as in the ECS Developer Guide,
+# "Scale Amazon ECS services based on an Amazon SQS queue" (m1 = SQS ApproximateNumberOfMessagesVisible
+# Sum, m2 = ECS/ContainerInsights RunningTaskCount Average, e1 = m1 / m2). The minimum is 1, not 0:
+# with no running task the divisor is 0 and the expression has no value, so target tracking could
+# never scale out from zero. Ceiling: worker_autoscaling.max_capacity (dev cap 3). Application Auto
+# Scaling creates and owns the two CloudWatch alarms. Desired count drifts from Terraform while it
+# scales; worker_desired_count = 1 (the minimum) keeps an idle plan clean.
+locals {
+  worker_autoscaling_enabled = var.enable_runtime && var.worker_autoscaling.enabled
+}
+
+resource "aws_appautoscaling_target" "worker" {
+  count              = local.worker_autoscaling_enabled ? 1 : 0
+  service_namespace  = "ecs"
+  scalable_dimension = "ecs:service:DesiredCount"
+  resource_id        = "service/${aws_ecs_cluster.this.name}/${aws_ecs_service.worker[0].name}"
+  min_capacity       = 1
+  max_capacity       = var.worker_autoscaling.max_capacity
+}
+
+resource "aws_appautoscaling_policy" "worker_backlog" {
+  count              = local.worker_autoscaling_enabled ? 1 : 0
+  name               = "${var.name_prefix}-worker-embedding-backlog-per-task"
+  policy_type        = "TargetTrackingScaling"
+  service_namespace  = aws_appautoscaling_target.worker[0].service_namespace
+  scalable_dimension = aws_appautoscaling_target.worker[0].scalable_dimension
+  resource_id        = aws_appautoscaling_target.worker[0].resource_id
+
+  target_tracking_scaling_policy_configuration {
+    target_value       = var.worker_autoscaling.backlog_per_task_target
+    scale_out_cooldown = 60
+    scale_in_cooldown  = 120
+
+    customized_metric_specification {
+      metrics {
+        id          = "m1"
+        label       = "Embedding queue messages visible"
+        return_data = false
+        metric_stat {
+          stat = "Sum"
+          metric {
+            namespace   = "AWS/SQS"
+            metric_name = "ApproximateNumberOfMessagesVisible"
+            dimensions {
+              name  = "QueueName"
+              value = var.worker_autoscaling.queue_name
+            }
+          }
+        }
+      }
+      metrics {
+        id          = "m2"
+        label       = "Worker running task count"
+        return_data = false
+        metric_stat {
+          stat = "Average"
+          metric {
+            namespace   = "ECS/ContainerInsights"
+            metric_name = "RunningTaskCount"
+            dimensions {
+              name  = "ClusterName"
+              value = aws_ecs_cluster.this.name
+            }
+            dimensions {
+              name  = "ServiceName"
+              value = aws_ecs_service.worker[0].name
+            }
+          }
+        }
+      }
+      metrics {
+        id          = "e1"
+        label       = "Embedding backlog per running worker task"
+        expression  = "m1 / m2"
+        return_data = true
+      }
+    }
+  }
+}
+
 # ---- Outputs -------------------------------------------------------------------------------------
 
 output "ecr_repository_url" {
@@ -369,4 +495,35 @@ output "target_group_arn_suffix" {
 
 output "log_group_arns" {
   value = { for k, g in aws_cloudwatch_log_group.ecs : k => g.arn }
+}
+
+# Phase 15 plan 8: read back from the resources (envs/dev/tests/aws_mode_infra.tftest.hcl).
+output "container_insights" {
+  value = one([for s in aws_ecs_cluster.this.setting : s.value if s.name == "containerInsights"])
+}
+
+locals {
+  worker_backlog_metrics = try(one(one(aws_appautoscaling_policy.worker_backlog[0].target_tracking_scaling_policy_configuration).customized_metric_specification).metrics, [])
+}
+
+output "worker_autoscaling" {
+  value = {
+    targets         = length(aws_appautoscaling_target.worker)
+    min_capacity    = try(aws_appautoscaling_target.worker[0].min_capacity, null)
+    max_capacity    = try(aws_appautoscaling_target.worker[0].max_capacity, null)
+    policy_type     = try(aws_appautoscaling_policy.worker_backlog[0].policy_type, null)
+    target_value    = try(one(aws_appautoscaling_policy.worker_backlog[0].target_tracking_scaling_policy_configuration).target_value, null)
+    expression      = one([for m in local.worker_backlog_metrics : m.expression if m.id == "e1"])
+    queue_dimension = one([for m in local.worker_backlog_metrics : one(one(one(m.metric_stat).metric).dimensions).value if m.id == "m1"])
+    task_dimensions = one([for m in local.worker_backlog_metrics : sort([for d in one(one(m.metric_stat).metric).dimensions : d.name]) if m.id == "m2"])
+  }
+}
+
+# Environment of each family as registered (keys only, values are names and IDs).
+output "family_environment_keys" {
+  value = { for f, l in local.family_environment : f => [for e in l : e.name] }
+}
+
+output "release_loader_task_definition_count" {
+  value = length([for k, _ in aws_ecs_task_definition.this : k if k == "release_loader"])
 }

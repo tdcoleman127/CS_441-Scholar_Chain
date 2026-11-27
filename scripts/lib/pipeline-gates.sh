@@ -7,9 +7,12 @@
 #
 #   pg_blocking_status        clean-tree gate (S1): which porcelain entries block a run
 #   pg_jar_revision           jar-SHA gate (S1): HEAD, or an ancestor whose diff to HEAD touches only
-#                             experiments/**, reports/**, docs/agent-runs/**
+#                             experiments/**, reports/**, docs/agent-runs/**, datasets/input-sets/**
 #   pg_profile_values         pipeline profile (D3): default | burst
 #   pg_parse_input_set        input-set manifest parser (item 5)
+#   pg_spark_runtime          Spark runtime on EMR (plan 8): scala213 (default) | emr
+#   pg_spark_submit_args      the spark-submit prefix of a Spark step for that runtime
+#   pg_definition_has_spark_bootstrap  the deployed definition carries the bootstrap path and tarball
 #
 # Every function fails closed: anything it does not recognize is a refusal.
 
@@ -62,7 +65,10 @@ pg_blocking_status() {
 
 # ---- S1: jar revision -------------------------------------------------------------------------------
 # Paths a commit after the jar's commit may touch without a rebuild: none of them is packaged.
-readonly PG_JAR_DIFF_ALLOWED_PREFIXES=("experiments/" "reports/" "docs/agent-runs/")
+# Plan 8: datasets/input-sets/ (input-set manifests, read by run-bounded-pipeline.sh from HEAD, never
+# packaged: build.sbt references no datasets/ path). Only that subdirectory; the rest of datasets/
+# (scripts, samples, schemas) still forces a rebuild, fail closed.
+readonly PG_JAR_DIFF_ALLOWED_PREFIXES=("experiments/" "reports/" "docs/agent-runs/" "datasets/input-sets/")
 
 # pg_jar_revision <jar s3 uri> <HEAD full sha>
 # Prints the full SHA of the commit the jar was built from. The URI must carry exactly one SHA path
@@ -343,6 +349,68 @@ pg_cooldown_step_json() {
   [[ "$1" =~ ^[1-9][0-9]*$ && "$2" =~ ^[1-9][0-9]*$ ]] || return 1
   (($1 <= PG_CAP_COOLDOWN_SECONDS && $1 < $2)) || return 1
   printf '{"Jar":"command-runner.jar","Args":["sleep","%s"]}\n' "$1"
+}
+
+# ---- Plan 8: Spark runtime on EMR ---------------------------------------------------------------------
+# EMR 7.14's Spark is Scala 2.12; the sparkAnalytics jar is Scala 3 (Scala 2.13 standard library).
+#   scala213 (default)  the Apache Spark Scala 2.13 distribution that the EMR bootstrap action installs
+#                       (infra/terraform/modules/workflow/files/bootstrap-spark-scala213.sh), run through
+#                       its wrapper on EMR's YARN, Hadoop, and EMRFS. Fixed executors, no dynamic
+#                       allocation (EMR's spark-defaults are not read by this distribution).
+#   emr                 EMR's own spark-submit (the pre-plan-8 path, unchanged; Scala 2.12, so the Scala 3
+#                       jar is not expected to run; kept as a switch for comparison only).
+readonly PG_SPARK213_SUBMIT="/opt/scholarchain/bin/spark-submit-scala213"
+readonly PG_SPARK213_NUM_EXECUTORS=4 # same bound as the emr path's spark.dynamicAllocation.maxExecutors=4
+readonly PG_SPARK213_EXECUTOR_CORES=2
+readonly PG_SPARK213_EXECUTOR_MEMORY="3g"
+readonly PG_SPARK213_DRIVER_MEMORY="2g"
+readonly PG_SPARK_DIST_URI_RE='^s3://[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/artifacts/spark-dist/[A-Za-z0-9._-]+\.tgz$'
+readonly PG_SPARK_BOOTSTRAP_STATE="CreateClusterSparkScala213"
+readonly PG_SPARK_BOOTSTRAP_KEY="artifacts/spark-dist/bootstrap-spark-scala213.sh"
+
+# pg_spark_runtime <value or empty>: prints scala213 (also for empty) or emr; returns 1 otherwise.
+pg_spark_runtime() {
+  case "${1:-scala213}" in
+    scala213 | emr) printf '%s\n' "${1:-scala213}" ;;
+    *) return 1 ;;
+  esac
+}
+
+# pg_spark_submit_args <runtime> <shuffle partitions>: prints the spark-submit prefix of a Spark step,
+# one argument per line (the caller appends --files, --class, the jar, and the job arguments). The emr
+# lines are exactly the pre-plan-8 arguments.
+pg_spark_submit_args() {
+  [[ "$2" =~ ^[1-9][0-9]*$ ]] || return 1
+  (($2 <= PG_CAP_SHUFFLE_PARTITIONS)) || return 1
+  case "$1" in
+    emr)
+      printf '%s\n' "spark-submit" "--deploy-mode" "cluster" \
+        "--conf" "spark.sql.shuffle.partitions=$2" "--conf" "spark.dynamicAllocation.maxExecutors=4"
+      ;;
+    scala213)
+      printf '%s\n' "$PG_SPARK213_SUBMIT" "--deploy-mode" "cluster" \
+        "--conf" "spark.sql.shuffle.partitions=$2" "--conf" "spark.dynamicAllocation.enabled=false" \
+        "--num-executors" "$PG_SPARK213_NUM_EXECUTORS" "--executor-cores" "$PG_SPARK213_EXECUTOR_CORES" \
+        "--executor-memory" "$PG_SPARK213_EXECUTOR_MEMORY" "--driver-memory" "$PG_SPARK213_DRIVER_MEMORY"
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+# pg_definition_has_spark_bootstrap <definition json file> <dist uri>: 0 only when the deployed state
+# machine definition has the CreateClusterSparkScala213 state and passes exactly this tarball URI.
+pg_definition_has_spark_bootstrap() {
+  [[ -f "$1" && "$2" =~ $PG_SPARK_DIST_URI_RE ]] || return 1
+  grep -qF "\"$PG_SPARK_BOOTSTRAP_STATE\"" "$1" || return 1
+  grep -qF "\"$2\"" "$1"
+}
+
+# pg_spark_bootstrap_uri <dist uri>: the bootstrap script URI in the same bucket (fixed key, written by
+# Terraform).
+pg_spark_bootstrap_uri() {
+  [[ "$1" =~ $PG_SPARK_DIST_URI_RE ]] || return 1
+  local rest="${1#s3://}"
+  printf 's3://%s/%s\n' "${rest%%/*}" "$PG_SPARK_BOOTSTRAP_KEY"
 }
 
 # ---- Repair F1: never overwrite a run record ----------------------------------------------------------

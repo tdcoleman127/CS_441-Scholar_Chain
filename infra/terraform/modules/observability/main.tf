@@ -54,6 +54,16 @@ variable "jobs_dlq_name" {
   type = string
 }
 
+variable "embedding_dlq_name" {
+  description = "Embedding work-item DLQ (Phase 15 plan 8)."
+  type        = string
+}
+
+variable "embedding_queue_name" {
+  description = "Embedding work-item queue (Phase 15 plan 8; experiment C dashboard widget)."
+  type        = string
+}
+
 variable "dynamodb_table_names" {
   type = list(string)
 }
@@ -107,6 +117,20 @@ resource "aws_cloudwatch_metric_alarm" "jobs_dlq_depth" {
   namespace           = "AWS/SQS"
   metric_name         = "ApproximateNumberOfMessagesVisible"
   dimensions          = { QueueName = var.jobs_dlq_name }
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+}
+
+resource "aws_cloudwatch_metric_alarm" "embedding_dlq_depth" {
+  alarm_name          = "${var.name_prefix}-embedding-dlq-not-empty"
+  alarm_description   = "An embedding work item failed 3 deliveries and moved to the embedding DLQ."
+  namespace           = "AWS/SQS"
+  metric_name         = "ApproximateNumberOfMessagesVisible"
+  dimensions          = { QueueName = var.embedding_dlq_name }
   statistic           = "Maximum"
   period              = 300
   evaluation_periods  = 1
@@ -336,6 +360,24 @@ locals {
           stat    = "Average"
           period  = 300
           metrics = [["AWS/Neptune", "ServerlessDatabaseCapacity", "DBClusterIdentifier", var.neptune_cluster_identifier]]
+        }
+      },
+      # Phase 15 plan 8, experiment C evidence: queue depth, DLQ, desired and running worker tasks
+      # (the task counts exist only while enable_container_insights is on).
+      {
+        type = "metric", x = 0, y = 27, width = 24, height = 6
+        properties = {
+          title  = "Embedding queue and worker tasks (experiment C)"
+          region = var.region
+          stat   = "Maximum"
+          period = 60
+          metrics = [
+            ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", var.embedding_queue_name],
+            ["AWS/SQS", "ApproximateNumberOfMessagesNotVisible", "QueueName", var.embedding_queue_name],
+            ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", var.embedding_dlq_name],
+            ["ECS/ContainerInsights", "DesiredTaskCount", "ClusterName", var.ecs_cluster_name, "ServiceName", var.ecs_service_names["worker"]],
+            ["ECS/ContainerInsights", "RunningTaskCount", "ClusterName", var.ecs_cluster_name, "ServiceName", var.ecs_service_names["worker"]],
+          ]
         }
       },
       {

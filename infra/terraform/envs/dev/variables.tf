@@ -91,7 +91,7 @@ variable "alb_ingress_cidrs" {
 }
 
 variable "interface_endpoints" {
-  description = "Interface endpoint toggles (USD 0.01/h per AZ each). Turn on only the ones a running component needs."
+  description = "Interface endpoint toggles (USD 0.01/h per AZ each). Turn on only the ones a running component needs. sqs is optional (default false) so existing tfvars stay valid."
   type = object({
     ecr_api         = bool
     ecr_dkr         = bool
@@ -99,6 +99,7 @@ variable "interface_endpoints" {
     secretsmanager  = bool
     bedrock_runtime = bool
     s3vectors       = bool
+    sqs             = optional(bool, false)
   })
   default = {
     ecr_api         = false
@@ -107,6 +108,7 @@ variable "interface_endpoints" {
     secretsmanager  = false
     bedrock_runtime = false
     s3vectors       = false
+    sqs             = false
   }
 }
 
@@ -273,6 +275,35 @@ variable "enable_nat_gateway" {
   default     = false
 }
 
+# ---- Spark Scala 2.13 on EMR (Phase 15 plan 8) --------------------------------------------------
+
+variable "spark_scala213_dist_key" {
+  description = "Artifacts-bucket key of the Apache Spark Scala 2.13 tarball the human uploads (the EMR instance role reads artifacts/*)."
+  type        = string
+  default     = "artifacts/spark-dist/spark-3.5.8-bin-hadoop3-scala2.13.tgz"
+
+  validation {
+    condition     = can(regex("^artifacts/spark-dist/[A-Za-z0-9._-]+\\.tgz$", var.spark_scala213_dist_key))
+    error_message = "spark_scala213_dist_key must be artifacts/spark-dist/<name>.tgz (the EMR instance role reads artifacts/*)."
+  }
+}
+
+variable "spark_scala213_dist_sha512" {
+  description = <<-EOT
+    SHA-512 (128 lowercase hex) of the tarball at spark_scala213_dist_key, copied from Apache's
+    published .sha512 file after the human verified the download against it. Empty (default): the
+    Spark Scala 2.13 bootstrap is disabled (no CreateClusterSparkScala213 path, no bootstrap object),
+    and the state machine refuses sparkScala213Bootstrap inputs before creating a cluster.
+  EOT
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.spark_scala213_dist_sha512 == "" || can(regex("^[0-9a-f]{128}$", var.spark_scala213_dist_sha512))
+    error_message = "spark_scala213_dist_sha512 must be empty (disabled) or 128 lowercase hex characters (no spaces, no file name)."
+  }
+}
+
 variable "emr_idle_timeout_seconds" {
   description = "Auto-termination idle timeout (backstop if the state machine cannot terminate)."
   type        = number
@@ -427,6 +458,89 @@ variable "health_check_path" {
     condition     = contains(["/readyz", "/healthz"], var.health_check_path)
     error_message = "Use /readyz or /healthz."
   }
+}
+
+# ---- aws runtime mode infrastructure (Phase 15 plan 8; extras X1, X3) ---------------------------
+
+variable "enable_container_insights" {
+  description = <<-EOT
+    ECS Container Insights (standard, value "enabled") on the cluster. Publishes ECS/ContainerInsights
+    metrics, including RunningTaskCount and DesiredTaskCount per service, which worker autoscaling
+    divides by and experiments C and D record. Billed as CloudWatch custom metrics plus performance
+    log ingestion (estimated USD 0.01-0.02/h for one cluster with two services; prorated hourly).
+    Default false.
+  EOT
+  type        = bool
+  default     = false
+}
+
+variable "enable_worker_autoscaling" {
+  description = <<-EOT
+    Application Auto Scaling on the worker service (experiment C, extra X3): min 1, max
+    worker_autoscaling_max_capacity, target tracking on embedding-queue backlog per running task
+    (SQS ApproximateNumberOfMessagesVisible / ECS/ContainerInsights RunningTaskCount). Needs
+    enable_runtime, enable_container_insights, and worker_desired_count = 1 (the minimum, so an idle
+    plan shows no desired-count drift). Default false.
+  EOT
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.enable_worker_autoscaling || (var.enable_runtime && var.enable_container_insights)
+    error_message = "enable_worker_autoscaling needs enable_runtime and enable_container_insights (RunningTaskCount is a Container Insights metric)."
+  }
+
+  validation {
+    condition     = !var.enable_worker_autoscaling || var.worker_desired_count == 1
+    error_message = "enable_worker_autoscaling needs worker_desired_count = 1 (the autoscaling minimum)."
+  }
+
+  validation {
+    condition     = !var.enable_worker_autoscaling || var.interface_endpoints.sqs
+    error_message = "enable_worker_autoscaling needs interface_endpoints.sqs: the worker in the private app subnets reaches the embedding queue only through it (the NAT route serves the data subnets only)."
+  }
+}
+
+variable "worker_autoscaling_max_capacity" {
+  description = "Worker autoscaling ceiling (dev cap 3). Raising it needs human approval."
+  type        = number
+  default     = 3
+
+  validation {
+    condition     = var.worker_autoscaling_max_capacity >= 1 && var.worker_autoscaling_max_capacity <= 3
+    error_message = "worker_autoscaling_max_capacity must be 1..3 in dev."
+  }
+}
+
+variable "worker_backlog_per_task_target" {
+  description = "Target embedding-queue backlog per running worker task (messages). AWS: acceptable latency divided by the time per message."
+  type        = number
+  default     = 10
+
+  validation {
+    condition     = var.worker_backlog_per_task_target >= 1 && var.worker_backlog_per_task_target <= 1000
+    error_message = "Use 1..1000 messages per task."
+  }
+}
+
+variable "worker_command" {
+  description = <<-EOT
+    Container command of the worker service (Phase 15 plan 8: the embedding-queue consumer). Empty
+    (default): the image default command, unchanged; no worker entrypoint exists in the services
+    image yet (service-engineer).
+  EOT
+  type        = list(string)
+  default     = []
+}
+
+variable "release_loader_command" {
+  description = <<-EOT
+    Container command of the one-off release-loader task (Phase 15 plan 8; the human starts it with
+    ecs run-task). Empty (default): no release-loader task definition is registered, because no
+    loader entrypoint exists in the services image yet (service-engineer and storage-engineer).
+  EOT
+  type        = list(string)
+  default     = []
 }
 
 variable "embedding_ingestion_command" {

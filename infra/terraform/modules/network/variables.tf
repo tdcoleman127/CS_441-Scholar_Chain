@@ -44,7 +44,8 @@ variable "interface_endpoints" {
     Interface VPC endpoints, one toggle each, all default false. Each costs USD 0.01 per hour per
     Availability Zone (us-east-1 PrivateLink price) plus USD 0.01 per GB processed. With
     interface_endpoint_az_count = 1 an enabled endpoint costs about USD 0.01/h (USD 7.30/month).
-    Keys: ecr_api, ecr_dkr, logs, secretsmanager, bedrock_runtime, s3vectors.
+    Keys: ecr_api, ecr_dkr, logs, secretsmanager, bedrock_runtime, s3vectors, sqs (optional,
+    default false).
   EOT
   type = object({
     ecr_api         = bool
@@ -53,6 +54,7 @@ variable "interface_endpoints" {
     secretsmanager  = bool
     bedrock_runtime = bool
     s3vectors       = bool
+    sqs             = optional(bool, false)
   })
 }
 

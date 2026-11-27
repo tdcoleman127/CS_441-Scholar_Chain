@@ -24,6 +24,10 @@ locals {
     secretsmanager  = "com.amazonaws.${var.region}.secretsmanager"
     bedrock_runtime = "com.amazonaws.${var.region}.bedrock-runtime"
     s3vectors       = "com.amazonaws.${var.region}.s3vectors"
+    # Phase 15 plan 8: the embedding queue (aws mode). App subnets have no default route even when
+    # enable_nat_gateway is on (the NAT route is for the data subnets only), so ECS tasks reach SQS
+    # only through this endpoint.
+    sqs = "com.amazonaws.${var.region}.sqs"
   }
   enabled_interface_endpoints = {
     for k, name in local.interface_service_names : k => name if var.interface_endpoints[k]
@@ -162,10 +166,21 @@ resource "aws_nat_gateway" "data_egress" {
   depends_on = [aws_internet_gateway.this]
 }
 
+# Phase 15 plan-8 fix (plan 6 partial apply): with the default destroy order, Terraform deleted the
+# data route table before it updated the S3 and DynamoDB gateway endpoints, which still listed it,
+# and the endpoint updates failed with InvalidRouteTableId.NotFound (AWS lets a route table that a
+# gateway endpoint uses be deleted). create_before_destroy moves the destroy of these resources after
+# the in-place updates of everything that depends on them (endpoint route_table_ids, subnet
+# associations), so NAT off detaches first and deletes last. Terraform applies create_before_destroy
+# to their dependencies too (NAT gateway, EIP). Checked by scripts/check.sh gate 3c.
 resource "aws_route_table" "data" {
   count  = var.enable_nat_gateway ? 1 : 0
   vpc_id = aws_vpc.this.id
   tags   = { Name = "${var.name_prefix}-data-rt" }
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_route" "data_nat_egress" {
@@ -173,6 +188,10 @@ resource "aws_route" "data_nat_egress" {
   route_table_id         = aws_route_table.data[0].id
   destination_cidr_block = "0.0.0.0/0"
   nat_gateway_id         = aws_nat_gateway.data_egress[0].id
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 # Gateway endpoints: no hourly charge. They attach to every private route table, so S3 and DynamoDB

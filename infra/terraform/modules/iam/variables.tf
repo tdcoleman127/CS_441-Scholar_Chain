@@ -31,19 +31,20 @@ variable "bucket_arns" {
 variable "names" {
   description = "Deterministic names of resources that part B creates. IAM policies are built from these, so part B must use the same values (envs/dev/locals.tf)."
   type = object({
-    dynamodb_table_prefix = string
-    dynamodb_tables       = list(string)
-    vector_bucket_name    = string
-    vector_index_names    = list(string)
-    ecr_repository_name   = string
-    ecs_cluster_name      = string
-    ecs_service_names     = map(string)
-    ecs_task_families     = map(string)
-    log_groups            = map(string)
-    sqs_jobs_queue_name   = string
-    sqs_jobs_dlq_name     = string
-    state_machine_name    = string
-    run_manifest_prefix   = string
+    dynamodb_table_prefix    = string
+    dynamodb_tables          = list(string)
+    vector_bucket_name       = string
+    vector_index_names       = list(string)
+    ecr_repository_name      = string
+    ecs_cluster_name         = string
+    ecs_service_names        = map(string)
+    ecs_task_families        = map(string)
+    log_groups               = map(string)
+    sqs_jobs_queue_name      = string
+    sqs_jobs_dlq_name        = string
+    sqs_embedding_queue_name = string
+    state_machine_name       = string
+    run_manifest_prefix      = string
   })
 }
 

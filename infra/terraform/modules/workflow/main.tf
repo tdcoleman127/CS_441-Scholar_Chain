@@ -26,7 +26,10 @@
 #     "steps": [ { "Name": "<step name>",
 #                  "HadoopJarStep": { "Jar": "s3://.../<git sha>/....jar" | "command-runner.jar",
 #                                     "MainClass": "<class>" (optional), "Args": [ ... ] } } ],
-#     "runEmbeddingIngestion": false            (optional)
+#     "runEmbeddingIngestion": false,           (optional)
+#     "sparkScala213Bootstrap": false           (optional; true = CreateClusterSparkScala213, the
+#                                                same cluster plus the Spark Scala 2.13 bootstrap
+#                                                action; refused when the bootstrap is not configured)
 #   }
 #
 # No state-machine-level TimeoutSeconds on purpose: an execution timeout skips the Catch, so the
@@ -72,6 +75,51 @@ resource "aws_sqs_queue_redrive_allow_policy" "jobs_dlq" {
     redrivePermission = "byQueue"
     sourceQueueArns   = [aws_sqs_queue.jobs.arn]
   })
+}
+
+# Phase 15 plan 8 (aws mode, experiment C): embedding work items. Producer: the release-loader
+# one-off task (sqs:SendMessage). Consumer: the worker service (Receive/Delete/ChangeVisibility),
+# autoscaled on backlog per task (modules/runtime). A message that fails 3 deliveries moves to the DLQ
+# (human decision maxReceiveCount 3). SSE-KMS with the project CMK, like the jobs queue.
+resource "aws_sqs_queue" "embedding_dlq" {
+  name                              = var.sqs_embedding_dlq_name
+  message_retention_seconds         = 1209600
+  kms_master_key_id                 = var.kms_key_arn
+  kms_data_key_reuse_period_seconds = 3600
+}
+
+resource "aws_sqs_queue" "embedding" {
+  name                              = var.sqs_embedding_queue_name
+  visibility_timeout_seconds        = var.embedding_visibility_timeout_seconds
+  message_retention_seconds         = 345600
+  receive_wait_time_seconds         = 20
+  kms_master_key_id                 = var.kms_key_arn
+  kms_data_key_reuse_period_seconds = 3600
+
+  redrive_policy = jsonencode({
+    deadLetterTargetArn = aws_sqs_queue.embedding_dlq.arn
+    maxReceiveCount     = var.embedding_max_receive_count
+  })
+}
+
+resource "aws_sqs_queue_redrive_allow_policy" "embedding_dlq" {
+  queue_url = aws_sqs_queue.embedding_dlq.id
+  redrive_allow_policy = jsonencode({
+    redrivePermission = "byQueue"
+    sourceQueueArns   = [aws_sqs_queue.embedding.arn]
+  })
+}
+
+# ---- Spark Scala 2.13 bootstrap script (Phase 15 plan 8) -----------------------------------------
+# Terraform owns the bootstrap script content; the human uploads only the Apache tarball. Created
+# only when spark_scala213.dist_sha512 is set.
+resource "aws_s3_object" "spark_bootstrap" {
+  count        = local.spark_scala213_enabled ? 1 : 0
+  bucket       = var.spark_scala213.artifacts_bucket
+  key          = local.spark_bootstrap_key
+  source       = "${path.module}/files/bootstrap-spark-scala213.sh"
+  source_hash  = filemd5("${path.module}/files/bootstrap-spark-scala213.sh")
+  content_type = "text/x-shellscript"
 }
 
 # ---- Step Functions log group --------------------------------------------------------------------
@@ -152,6 +200,56 @@ locals {
     Tags = local.emr_tags
   }, local.managed_scaling)
 
+  # Phase 15 plan 8: Spark Scala 2.13 distribution. EMR Management Guide, "Create bootstrap actions to
+  # install additional software": bootstrap actions run on every node after launch and before EMR
+  # installs the applications, as the hadoop user (sudo for root), and also on nodes added later; a
+  # nonzero exit fails the node. Only the Spark stages ask for this path (sparkScala213Bootstrap);
+  # the Hadoop stage keeps the plain CreateCluster (no download, no change).
+  spark_scala213_enabled = var.spark_scala213.dist_sha512 != ""
+  spark_bootstrap_key    = "artifacts/spark-dist/bootstrap-spark-scala213.sh"
+  spark_dist_uri         = "s3://${var.spark_scala213.artifacts_bucket}/${var.spark_scala213.dist_key}"
+  spark_bootstrap_uri    = "s3://${var.spark_scala213.artifacts_bucket}/${local.spark_bootstrap_key}"
+  spark_bootstrap_actions = [{
+    Name = "scholarchain-spark-scala213"
+    ScriptBootstrapAction = {
+      Path = local.spark_bootstrap_uri
+      Args = [local.spark_dist_uri, var.spark_scala213.dist_sha512, var.spark_scala213.region]
+    }
+  }]
+  create_cluster_parameters_spark213 = merge(local.create_cluster_parameters, {
+    BootstrapActions = local.spark_bootstrap_actions
+  })
+
+  # ValidateInput rule for sparkScala213Bootstrap = true: the bootstrap path when enabled, otherwise a
+  # refusal before any cluster exists (fail closed, no cost).
+  spark_bootstrap_choice = {
+    And = [
+      { Variable = "$.sparkScala213Bootstrap", IsPresent = true },
+      { Variable = "$.sparkScala213Bootstrap", BooleanEquals = true },
+    ]
+    Next = local.spark_scala213_enabled ? "CreateClusterSparkScala213" : "SparkBootstrapNotConfigured"
+  }
+
+  # JSON round trip: the two conditional branches are objects with different attributes.
+  spark_bootstrap_states = jsondecode(local.spark_scala213_enabled ? jsonencode({
+    CreateClusterSparkScala213 = {
+      Type           = "Task"
+      Resource       = "arn:aws:states:::elasticmapreduce:createCluster.sync"
+      TimeoutSeconds = var.emr_create_timeout_seconds
+      Parameters     = local.create_cluster_parameters_spark213
+      ResultSelector = { "ClusterId.$" = "$.ClusterId" }
+      ResultPath     = "$.cluster"
+      Catch          = [{ ErrorEquals = ["States.ALL"], ResultPath = "$.error", Next = "FindStartingCluster" }]
+      Next           = "RunSteps"
+    }
+    }) : jsonencode({
+    SparkBootstrapNotConfigured = {
+      Type  = "Fail"
+      Error = "InvalidPipelineInput"
+      Cause = "sparkScala213Bootstrap is true but the Spark Scala 2.13 bootstrap is not configured (spark_scala213_dist_sha512 is empty); no cluster was created."
+    }
+  }))
+
   terminate = {
     Type           = "Task"
     Resource       = "arn:aws:states:::elasticmapreduce:terminateCluster.sync"
@@ -223,6 +321,7 @@ locals {
         Choices = [
           { Variable = "$.steps[0]", IsPresent = false, Next = "InvalidInput" },
           { Variable = "$.steps[${var.emr_max_steps}]", IsPresent = true, Next = "InvalidInput" },
+          local.spark_bootstrap_choice,
         ]
         Default = "CreateCluster"
       }
@@ -370,7 +469,7 @@ locals {
       PipelineSucceeded = {
         Type = "Succeed"
       }
-    }, local.ingestion_states)
+    }, local.ingestion_states, local.spark_bootstrap_states)
   }
 }
 
@@ -410,6 +509,27 @@ output "jobs_dlq_name" {
 
 output "jobs_queue_name" {
   value = aws_sqs_queue.jobs.name
+}
+
+output "embedding_queue" {
+  description = "Embedding work-item queue (aws mode). redrive is read back from the queue resource (tests)."
+  value = {
+    url      = aws_sqs_queue.embedding.url
+    arn      = aws_sqs_queue.embedding.arn
+    name     = aws_sqs_queue.embedding.name
+    dlq_name = aws_sqs_queue.embedding_dlq.name
+    redrive  = jsondecode(aws_sqs_queue.embedding.redrive_policy)
+  }
+}
+
+# Spark Scala 2.13 bootstrap (null when disabled). scripts/run-bounded-pipeline.sh reads dist_uri as
+# SCHOLARCHAIN_SPARK_DIST_URI and checks that the deployed definition carries the same URI.
+output "spark_scala213" {
+  value = local.spark_scala213_enabled ? {
+    dist_uri          = local.spark_dist_uri
+    bootstrap_uri     = local.spark_bootstrap_uri
+    bootstrap_objects = length(aws_s3_object.spark_bootstrap)
+  } : null
 }
 
 output "pipeline_log_group_arn" {

@@ -33,6 +33,7 @@ interface_endpoints = {
   secretsmanager  = false
   bedrock_runtime = false
   s3vectors       = false
+  sqs             = false # optional key; the worker and release loader need it for the embedding queue
 }
 interface_endpoint_az_count = 1
 
@@ -113,6 +114,22 @@ runtime_algorithm_env = {
   # SCHOLARCHAIN_BRIDGE_MIN_EDGE_WEIGHT  = "1.0"
 }
 embedding_ingestion_command = [] # empty until an ingestion entrypoint exists in code
+
+# Phase 15 plan 8 (aws runtime mode infrastructure; runtime_mode itself switches in Plan 9).
+# Container Insights publishes RunningTaskCount (worker autoscaling divisor; estimated USD 0.01-0.02/h).
+enable_container_insights = false
+# Worker autoscaling (experiment C): min 1, max <= 3, target tracking on embedding backlog per task.
+# Needs enable_runtime, enable_container_insights, interface_endpoints.sqs, worker_desired_count = 1.
+enable_worker_autoscaling       = false
+worker_autoscaling_max_capacity = 3
+worker_backlog_per_task_target  = 10
+worker_command                  = [] # empty until a worker entrypoint exists (service-engineer)
+release_loader_command          = [] # empty until a loader entrypoint exists (service/storage-engineer)
+
+# Spark Scala 2.13 on EMR (plan 8). Upload the Apache tarball to the artifacts bucket under this key,
+# verify it against Apache's .sha512, and paste the 128-hex digest here. Empty: bootstrap disabled.
+spark_scala213_dist_key    = "artifacts/spark-dist/spark-3.5.8-bin-hadoop3-scala2.13.tgz"
+spark_scala213_dist_sha512 = ""
 
 # Observability.
 flow_log_traffic_type         = "REJECT"

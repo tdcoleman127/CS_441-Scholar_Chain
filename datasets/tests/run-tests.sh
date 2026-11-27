@@ -525,11 +525,46 @@ expect "dblp-filter refuses years out of order" 2 "is after --year-max" -- \
 expect "dblp-filter options are refused in key-list modes" 2 "apply to dblp-filter only" -- \
   bash "$scripts/sample-extract.sh" jsonl --input "$work/crossref.jsonl.gz" --dois "$work/doi2.txt" --prefixes "$df/prefixes.txt" --out "$df/bad.jsonl"
 [[ ! -e "$df/bad.xml" && ! -e "$df/bad.jsonl" ]] && ok "dblp-filter usage refusals wrote nothing" || bad "dblp-filter usage refusals wrote nothing"
-# Layout: a record start after a close tag on the same line, a stray line between records, and a
-# dump cut inside a record would each hide or lose records, so each refuses the whole extract.
-sed 's#^</inproceedings>$#</inproceedings><inproceedings key="conf/stoc/Hidden19">#' "$df/dump.xml" >"$df/trailing.xml"
-expect "dblp-filter refuses a record start that shares a line with a close tag" 4 "layout_trailing_after_close=[1-9]" -- \
-  dfx --input "$df/trailing.xml" --out "$df/lay1.xml"
+# Layout of the real dump (dblp-2026-10-03): a record close and the next record start share a
+# line ("</incollection><incollection ...>"). The first real extract lost every record that began
+# after a close on the same line, and counted its field lines (<author>...) as stray lines.
+rx='\(article\|inproceedings\|proceedings\|www\)'
+sed -z "s#</$rx>\n<$rx #</\1><\2 #g" "$df/dump.xml" >"$df/shared.xml"
+[[ "$(grep -o '</[a-z]*><[a-z]* ' "$df/shared.xml" | wc -l | tr -d ' ')" == "6" && "$(grep -c '^<inproceedings \|^<article ' "$df/shared.xml")" == "1" ]] &&
+  ok "shared-line fixture has every record start but the first after a close tag on the same line" ||
+  bad "shared-line fixture has every record start but the first after a close tag on the same line"
+expect "dblp-filter reads records whose start shares a line with the previous close" 0 "layout_record_starts=7 layout_record_closes=7 layout_shared_line_boundaries=6 layout_type_mismatches=0 layout_stray_lines=0 " -- \
+  dfx --input "$df/shared.xml" --out "$df/shared-out.xml"
+cmp -s "$df/out.xml" "$df/shared-out.xml" && ok "dblp-filter gives the same extract for the shared-line and one-per-line layouts" ||
+  bad "dblp-filter gives the same extract for the shared-line and one-per-line layouts"
+expect "dblp-filter shared-line extract keeps all 3 matching records" 0 "action=stats records=3 mentions=6 " -- \
+  dfx --input "$df/shared.xml" --out "$df/shared-out.xml"
+gzip -c "$df/shared.xml" >"$df/shared.xml.gz"
+expect "dblp-filter reads the shared-line layout from gzip" 0 "action=(written|skip)" -- \
+  dfx --input "$df/shared.xml.gz" --out "$df/shared-out.xml"
+# Indented record starts: the real dump has " <phdthesis ...>" (leading blank). Leading spaces and
+# tabs are insignificant between elements, so the extract must equal the non-indented one. Two
+# kept records (a tab and three spaces) and one dropped record (two spaces) are indented.
+sed -e 's#^<www #  <www #' \
+  -e 's#^<article mdate="2020-01-01" key="journals/jacm/#\t<article mdate="2020-01-01" key="journals/jacm/#' \
+  -e 's#^<inproceedings mdate="2020-01-01" key="conf/focs/#   <inproceedings mdate="2020-01-01" key="conf/focs/#' \
+  "$df/dump.xml" >"$df/indented.xml"
+[[ "$(grep -c '^[[:blank:]][[:blank:]]*<\(www\|article\|inproceedings\) ' "$df/indented.xml")" == "3" &&
+  "$(grep -c "$(printf '^\t<article ')" "$df/indented.xml")" == "1" ]] &&
+  ok "indented fixture has 3 indented record starts, one with a tab" ||
+  bad "indented fixture has 3 indented record starts, one with a tab"
+expect "dblp-filter reads indented record starts (spaces and a tab)" 0 "layout_record_starts=7 layout_record_closes=7 layout_shared_line_boundaries=0 layout_type_mismatches=0 layout_stray_lines=0 layout_unclosed_at_end=0 " -- \
+  dfx --input "$df/indented.xml" --out "$df/indented-out.xml"
+cmp -s "$df/out.xml" "$df/indented-out.xml" && ok "dblp-filter gives the same extract for indented and non-indented record starts" ||
+  bad "dblp-filter gives the same extract for indented and non-indented record starts"
+# Integrity: a record left open when the next starts, a close tag of the wrong type, a stray line
+# between records, and a dump cut inside a record each refuse the whole extract.
+sed '0,/^<\/article>$/{//d}' "$df/dump.xml" >"$df/noclose.xml"
+expect "dblp-filter refuses a record that starts before the open one closed" 4 "layout_type_mismatches=[1-9]" -- \
+  dfx --input "$df/noclose.xml" --out "$df/lay1.xml"
+sed '0,/^<\/article>$/s##</inproceedings>#' "$df/dump.xml" >"$df/wrongclose.xml"
+expect "dblp-filter refuses a close tag of another record type" 4 "layout_type_mismatches=[1-9]" -- \
+  dfx --input "$df/wrongclose.xml" --out "$df/lay5.xml"
 sed 's#^<www #<!-- note -->\n<www #' "$df/dump.xml" >"$df/stray.xml"
 expect "dblp-filter refuses an unexpected line between records" 4 "layout_stray_lines=1 " -- \
   dfx --input "$df/stray.xml" --out "$df/lay2.xml"
@@ -560,8 +595,10 @@ expect "dblp-filter output is still capped inside datasets/samples" 3 "limited t
 # ---------------------------------------------------------------- validator: input sets
 expect "validator checks the committed input set against the pipeline rules" 0 "CHECK PASS input set dblp-real-10k: datasets/input-sets/dblp-real-10k.tsv passes the pipeline input-set rules" -- \
   "$py" -E -B "$scripts/validate_datasets.py"
-expect "validator warns that a PENDING input-set object cannot run" 0 "WARN input set dblp-real-10k: .* PENDING; the pipeline gate refuses" -- \
+expect "validator accepts the committed input set as ready" 0 "CHECK PASS input set dblp-real-10k: status 'ready' is 'ready' exactly when no object is PENDING \\(0 pending\\)" -- \
   "$py" -E -B "$scripts/validate_datasets.py"
+# The dblp object's committed size and digest; the PENDING cases below are derived from them.
+dblp_line_re='\t4857690\tba67e57687e11ded4f603e0b7470b9a543d49ff3835d0ba5d89ccd4211842111$'
 # is_case <name> <sed expression on the TSV> <expected CHECK FAIL pattern>
 is_case() {
   fresh_copy "$mut"
@@ -574,21 +611,23 @@ is_case "key outside samples/" 's#\tsamples/arxiv/#\traw/arxiv/#' 'key must be u
 is_case "no snapshot line" '/^snapshot/d' 'needs one snapshot line'
 is_case "sample object digest differs from the committed sample" 's#\t3005\tb55b9e#\t3005\tc55b9e#' 'openalex-works-sample.jsonl size and sha256 equal the committed sample'
 is_case "sample object size differs from the committed sample" 's#\t674\t#\t675\t#' 'opencitations-index-sample.csv size and sha256 equal'
-is_case "only the size is PENDING" 's#\tPENDING\tPENDING#\tPENDING\t'"$(printf '%064d' 0)"'#' 'invalid byte count'
+is_case "only the size is PENDING" "s#\\t4857690\\t#\\tPENDING\\t#" 'invalid byte count'
 fresh_copy "$mut"
 printf 'dblp-xml\tsamples/dblp/other/x.xml\t5\t%064d\n' 0 >>"$mut/datasets/input-sets/dblp-real-10k.tsv"
 expect "validator rejects input set: two dblp-xml directories" 1 "CHECK FAIL .*every dblp-xml object must be in one directory" -- \
   "$py" -E "$scripts/validate_datasets.py" --root "$mut"
 fresh_copy "$mut"
-sed -i 's/^    status: pending-extract$/    status: ready/' "$mut/datasets/dataset-manifest.yaml"
+sed -i "s/$dblp_line_re/\\tPENDING\\tPENDING/" "$mut/datasets/input-sets/dblp-real-10k.tsv"
+grep -q $'\tPENDING\tPENDING$' "$mut/datasets/input-sets/dblp-real-10k.tsv" && ok "test setup: the dblp object was made PENDING" ||
+  bad "test setup: the dblp object was made PENDING"
 expect "validator rejects input set: status ready while an object is PENDING" 1 "CHECK FAIL input set dblp-real-10k: status 'ready'" -- \
   "$py" -E "$scripts/validate_datasets.py" --root "$mut"
-fresh_copy "$mut"
-sed -i 's/\tPENDING\tPENDING$/\t6000000\t'"$(printf '%064d' 0)"'/' "$mut/datasets/input-sets/dblp-real-10k.tsv"
-expect "validator rejects input set: no PENDING object left while status is pending-extract" 1 "CHECK FAIL input set dblp-real-10k: status 'pending-extract'" -- \
+sed -i 's/^    status: ready$/    status: pending-extract/' "$mut/datasets/dataset-manifest.yaml"
+expect "validator accepts a pending-extract set and warns that its PENDING object cannot run" 0 "WARN input set dblp-real-10k: .* PENDING; the pipeline gate refuses" -- \
   "$py" -E "$scripts/validate_datasets.py" --root "$mut"
-sed -i 's/^    status: pending-extract$/    status: ready/' "$mut/datasets/dataset-manifest.yaml"
-expect "validator accepts input set: filled and ready" 0 "CHECK PASS input set dblp-real-10k: status 'ready'" -- \
+fresh_copy "$mut"
+sed -i 's/^    status: ready$/    status: pending-extract/' "$mut/datasets/dataset-manifest.yaml"
+expect "validator rejects input set: no PENDING object left while status is pending-extract" 1 "CHECK FAIL input set dblp-real-10k: status 'pending-extract'" -- \
   "$py" -E "$scripts/validate_datasets.py" --root "$mut"
 fresh_copy "$mut"
 cp "$mut/datasets/input-sets/dblp-real-10k.tsv" "$mut/datasets/input-sets/orphan-set.tsv"

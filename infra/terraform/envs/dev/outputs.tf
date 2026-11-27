@@ -39,6 +39,9 @@ output "pipeline" {
     nat_gateway_enabled = var.enable_nat_gateway
     env_tag_key         = "scholarchain:environment"
     env_tag_value       = local.environment
+    # Spark Scala 2.13 bootstrap (null when spark_scala213_dist_sha512 is empty). dist_uri is
+    # SCHOLARCHAIN_SPARK_DIST_URI for the Spark stages of run-bounded-pipeline.sh.
+    spark_scala213 = module.workflow.spark_scala213
   }
 }
 
@@ -61,9 +64,25 @@ output "runtime" {
 
 output "messaging" {
   value = {
-    jobs_queue_url = module.workflow.jobs_queue_url
-    jobs_queue_arn = module.workflow.jobs_queue_arn
-    jobs_dlq_name  = module.workflow.jobs_dlq_name
+    jobs_queue_url      = module.workflow.jobs_queue_url
+    jobs_queue_arn      = module.workflow.jobs_queue_arn
+    jobs_dlq_name       = module.workflow.jobs_dlq_name
+    embedding_queue_url = module.workflow.embedding_queue.url
+    embedding_queue_arn = module.workflow.embedding_queue.arn
+    embedding_dlq_name  = module.workflow.embedding_queue.dlq_name
+  }
+}
+
+# Phase 15 plan 8: what the human needs for `aws ecs run-task` of the release loader (PART 4).
+output "release_loader" {
+  value = {
+    cluster            = module.runtime.ecs_cluster_name
+    task_definition    = try(module.runtime.task_definition_arns["release_loader"], null)
+    subnets            = module.network.app_subnet_ids
+    security_group     = module.network.security_group_ids["worker"]
+    role_arn           = module.iam.role_arns["release_loader"]
+    worker_autoscaling = module.runtime.worker_autoscaling
+    container_insights = module.runtime.container_insights
   }
 }
 

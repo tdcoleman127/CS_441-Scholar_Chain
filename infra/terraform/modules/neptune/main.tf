@@ -11,9 +11,10 @@
 #
 # Access: IAM database authentication on; port 8182 only from the API and worker security groups
 # (modules/network). Data-plane read grants (neptune-db:ReadDataViaQuery only; see the policy) on
-# this cluster's resource ID go to the api_task, worker_task, and runtime_reader roles. No role gets
-# loader-invocation or write permissions here (open question for storage-engineer: which principal
-# starts the bulk loader). The neptune_loader role is associated so the loader can read graph/.
+# this cluster's resource ID go to the api_task, worker_task, and runtime_reader roles. Phase 15 plan 8:
+# the release_loader role (one-off ECS task, run with the worker security group) gets loader-job
+# invocation; no role gets query write permissions. The neptune_loader role is associated so the
+# loader can read graph/.
 
 terraform {
   required_version = ">= 1.10.0, < 2.0.0"
@@ -74,6 +75,12 @@ variable "loader_role_arn" {
 variable "reader_role_names" {
   description = "Roles that receive neptune-db read grants on this cluster (api_task, worker_task, runtime_reader)."
   type        = map(string)
+}
+
+variable "loader_invoker_role_names" {
+  description = "Roles that may start, poll, list, and cancel bulk-loader jobs on this cluster and read data to verify a load (Phase 15 plan 8: release_loader)."
+  type        = map(string)
+  default     = {}
 }
 
 variable "deletion_protection" {
@@ -197,6 +204,38 @@ resource "aws_iam_role_policy" "read" {
   name     = "neptune-read"
   role     = each.value
   policy   = data.aws_iam_policy_document.read.json
+}
+
+# Phase 15 plan 8: bulk-loader invocation on this exact cluster (resource ID). Neptune User Guide,
+# "Neptune IAM data-access actions" (iam-dp-actions.html), Bulk-loader data-access actions:
+# StartLoaderJob, GetLoaderJobStatus, ListLoaderJobs, CancelLoaderJob. ReadDataViaQuery lets the loader
+# count the loaded nodes and edges to verify the load. No WriteDataViaQuery or DeleteDataViaQuery:
+# graph data enters only through the bulk loader, which reads graph/neptune-bulk-load/ with the
+# cluster's own neptune_loader role.
+data "aws_iam_policy_document" "loader" {
+  statement {
+    sid = "NeptuneBulkLoaderJobs"
+    actions = [
+      "neptune-db:StartLoaderJob",
+      "neptune-db:GetLoaderJobStatus",
+      "neptune-db:ListLoaderJobs",
+      "neptune-db:CancelLoaderJob",
+      "neptune-db:ReadDataViaQuery",
+    ]
+    resources = ["arn:${var.partition}:neptune-db:${var.region}:${var.account_id}:${aws_neptune_cluster.this.cluster_resource_id}/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "loader" {
+  for_each = var.loader_invoker_role_names
+  name     = "neptune-bulk-load"
+  role     = each.value
+  policy   = data.aws_iam_policy_document.loader.json
+}
+
+output "loader_invoker_roles" {
+  description = "Roles holding the bulk-loader grant (keys of the attached policies)."
+  value       = sort(keys(aws_iam_role_policy.loader))
 }
 
 output "cluster_arn" {

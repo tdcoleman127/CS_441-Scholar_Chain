@@ -16,7 +16,8 @@
 #     - active EMR clusters named scholarchain-<env>-pipeline-* AND tagged scholarchain:environment=<env>
 #       (transient clusters created by the state machine)
 #     - ECS task-definition revisions registered by scripts/deploy.sh (every ACTIVE revision of the
-#       three families is deregistered; Terraform's own revisions then read as INACTIVE, which
+#       four families api, worker, embedding-ingestion, release-loader is deregistered; Terraform's
+#       own revisions then read as INACTIVE, which
 #       terraform destroy treats as already gone)
 #   In Terraform state (NOT deleted here; removed by `terraform destroy`, which the human runs):
 #     - DynamoDB tables scholarchain-<env>-*, the S3 Vectors bucket and its indexes, ECR images and
@@ -146,7 +147,7 @@ inventory() {
       --query 'services[0].[status,desiredCount,runningCount]' --output text 2>/dev/null | tr '\t' ' ' || echo absent)"
     marker "INVENTORY $when ecs-service $P-$svc status/desired/running=$n"
   done
-  for fam in api worker embedding-ingestion; do
+  for fam in api worker embedding-ingestion release-loader; do
     n="$(aws_call ecs list-task-definitions --family-prefix "$P-$fam" --status ACTIVE \
       --query 'length(taskDefinitionArns)' --output text 2>/dev/null || echo 0)"
     marker "INVENTORY $when ecs-task-definition-family $P-$fam active_revisions=$n"
@@ -209,7 +210,7 @@ for c in $(aws_call emr list-clusters --active --query "Clusters[?starts_with(Na
   fi
 done
 
-for fam in api worker embedding-ingestion; do
+for fam in api worker embedding-ingestion release-loader; do
   for td in $(aws_call ecs list-task-definitions --family-prefix "$P-$fam" --status ACTIVE \
     --query 'taskDefinitionArns[]' --output text 2>/dev/null | words); do
     if aws_call ecs deregister-task-definition --task-definition "$td" >/dev/null; then

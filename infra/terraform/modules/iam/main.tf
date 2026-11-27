@@ -49,6 +49,10 @@ locals {
   }
 
   sqs_jobs_arn      = "${local.arn}:sqs:${var.region}:${var.account_id}:${local.n.sqs_jobs_queue_name}"
+  sqs_embedding_arn = "${local.arn}:sqs:${var.region}:${var.account_id}:${local.n.sqs_embedding_queue_name}"
+
+  # Phase 15 plan 8 release loader: DynamoDB tables it writes from a Spark Part B release.
+  loader_tables     = [for t in ["run-ledger", "artifact-registry", "entity-link-cache"] : local.table_arns[t]]
   state_machine_arn = "${local.arn}:states:${var.region}:${var.account_id}:stateMachine:${local.n.state_machine_name}"
 
   generation_model_arn = "${local.arn}:bedrock:${var.region}::foundation-model/${var.generation_model_id}"
@@ -335,7 +339,7 @@ data "aws_iam_policy_document" "ecs_execution" {
   statement {
     sid       = "WriteTaskLogs"
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
-    resources = [local.log_stream_arns["api"], local.log_stream_arns["worker"], local.log_stream_arns["embedding_ingestion"]]
+    resources = [local.log_stream_arns["api"], local.log_stream_arns["worker"], local.log_stream_arns["embedding_ingestion"], local.log_stream_arns["release_loader"]]
   }
   statement {
     sid       = "InjectApiKeyDigests"
@@ -451,6 +455,29 @@ data "aws_iam_policy_document" "worker_task" {
     sid       = "ConsumeJobs"
     actions   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility", "sqs:GetQueueAttributes"]
     resources = [local.sqs_jobs_arn]
+  }
+  # Phase 15 plan 8 (experiment C): the worker consumes embedding work items, embeds them with the
+  # embedding model (runtime_common InvokeApprovedModels), writes vectors and their semantic context,
+  # and records the ingestion in the run ledger and artifact registry (storage EmbeddingIngestion).
+  statement {
+    sid       = "ConsumeEmbeddingWork"
+    actions   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility", "sqs:GetQueueAttributes"]
+    resources = [local.sqs_embedding_arn]
+  }
+  statement {
+    sid       = "WriteVectors"
+    actions   = ["s3vectors:PutVectors"]
+    resources = local.vector_index_arns
+  }
+  statement {
+    sid       = "WriteSemanticContext"
+    actions   = ["s3:PutObject"]
+    resources = ["${local.curated}/semantic-context/*"]
+  }
+  statement {
+    sid       = "RecordIngestion"
+    actions   = ["dynamodb:PutItem"]
+    resources = local.ingestion_tables
   }
 }
 
@@ -577,6 +604,70 @@ resource "aws_iam_role_policy" "embedding_ingestion" {
   name   = "embedding-ingestion"
   role   = aws_iam_role.embedding_ingestion.id
   policy = data.aws_iam_policy_document.embedding_ingestion.json
+}
+
+# ------------------------------------------------------------------------------------------------
+# 7b. Release loader (Phase 15 plan 8): one-off ECS task the human starts with ecs run-task. It reads
+#     one Spark Part B release from the bounded-smoke/spark/ prefix, writes the runtime release
+#     exports under graph/ (including the Neptune bulk-load CSV set graph/neptune-bulk-load/), its run
+#     manifest, and DynamoDB items, and enqueues embedding work items. Neptune loader-job grants on the
+#     exact cluster resource ID are attached by modules/neptune (loader_invoker_role_names). No
+#     Bedrock, no S3 Vectors, no secret, no IAM.
+# ------------------------------------------------------------------------------------------------
+
+resource "aws_iam_role" "release_loader" {
+  name               = "${var.name_prefix}-release-loader"
+  assume_role_policy = data.aws_iam_policy_document.trust_ecs_tasks.json
+}
+
+data "aws_iam_policy_document" "release_loader" {
+  statement {
+    sid       = "ListReleaseInputsAndOutputs"
+    actions   = ["s3:ListBucket"]
+    resources = [local.curated]
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = ["bounded-smoke/spark/*", "graph/*", "${local.n.run_manifest_prefix}/*"]
+    }
+  }
+  statement {
+    sid       = "ReadSparkRelease"
+    actions   = ["s3:GetObject"]
+    resources = ["${local.curated}/bounded-smoke/spark/*"]
+  }
+  statement {
+    # GetObject: replays compare content (putIfAbsent, AlreadyPresent).
+    sid       = "WriteReleaseExportsAndManifest"
+    actions   = ["s3:GetObject", "s3:PutObject"]
+    resources = ["${local.curated}/graph/*", "${local.curated}/${local.n.run_manifest_prefix}/*"]
+  }
+  statement {
+    sid       = "LoadTables"
+    actions   = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Query"]
+    resources = local.loader_tables
+  }
+  statement {
+    sid       = "EnqueueEmbeddingWork"
+    actions   = ["sqs:SendMessage", "sqs:GetQueueAttributes"]
+    resources = [local.sqs_embedding_arn]
+  }
+  statement {
+    sid       = "DataKeyViaServices"
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
+    resources = [var.kms_key_arn]
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = [local.via.s3, local.via.dynamodb, local.via.sqs]
+    }
+  }
+}
+
+resource "aws_iam_role_policy" "release_loader" {
+  name   = "release-loader"
+  role   = aws_iam_role.release_loader.id
+  policy = data.aws_iam_policy_document.release_loader.json
 }
 
 # ------------------------------------------------------------------------------------------------

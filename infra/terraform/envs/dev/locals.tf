@@ -56,10 +56,13 @@ locals {
     api    = "${local.name_prefix}-api"
     worker = "${local.name_prefix}-worker"
   }
+  # release_loader (Phase 15 plan 8): one-off Fargate task the human starts with ecs run-task to load
+  # a Spark Part B release into S3 graph/, DynamoDB, Neptune, and the embedding queue.
   ecs_task_families = {
     api                 = "${local.name_prefix}-api"
     worker              = "${local.name_prefix}-worker"
     embedding_ingestion = "${local.name_prefix}-embedding-ingestion"
+    release_loader      = "${local.name_prefix}-release-loader"
   }
 
   log_group_prefix = "/${local.project}/${local.environment}"
@@ -67,12 +70,17 @@ locals {
     api                 = "${local.log_group_prefix}/ecs/api"
     worker              = "${local.log_group_prefix}/ecs/worker"
     embedding_ingestion = "${local.log_group_prefix}/ecs/embedding-ingestion"
+    release_loader      = "${local.log_group_prefix}/ecs/release-loader"
     pipeline            = "${local.log_group_prefix}/states/pipeline"
   }
 
   sqs_jobs_queue_name = "${local.name_prefix}-jobs"
   sqs_jobs_dlq_name   = "${local.name_prefix}-jobs-dlq"
   state_machine_name  = "${local.name_prefix}-pipeline"
+
+  # Embedding work items (Phase 15 plan 8): release-loader produces, the worker service consumes.
+  sqs_embedding_queue_name = "${local.name_prefix}-embedding"
+  sqs_embedding_dlq_name   = "${local.name_prefix}-embedding-dlq"
 
   neptune_cluster_identifier = "${local.name_prefix}-graph"
 

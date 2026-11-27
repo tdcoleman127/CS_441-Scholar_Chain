@@ -8,6 +8,7 @@ output "role_arns" {
     worker_task         = aws_iam_role.worker_task.arn
     runtime_reader      = aws_iam_role.runtime_reader.arn
     embedding_ingestion = aws_iam_role.embedding_ingestion.arn
+    release_loader      = aws_iam_role.release_loader.arn
     neptune_loader      = aws_iam_role.neptune_loader.arn
     step_functions      = aws_iam_role.step_functions.arn
     deployment          = try(aws_iam_role.deployment[0].arn, null)
@@ -27,6 +28,26 @@ output "role_names" {
     worker_task         = aws_iam_role.worker_task.name
     runtime_reader      = aws_iam_role.runtime_reader.name
     embedding_ingestion = aws_iam_role.embedding_ingestion.name
+    release_loader      = aws_iam_role.release_loader.name
+  }
+}
+
+# Phase 15 plan 8: the new and changed statements as they reach the policy documents (read back from
+# the data sources' statement blocks). Used by envs/dev/tests/aws_mode_infra.tftest.hcl.
+output "aws_mode_statements" {
+  value = {
+    worker = {
+      for s in data.aws_iam_policy_document.worker_task.statement : s.sid => {
+        actions   = sort(tolist(s.actions))
+        resources = sort(tolist(s.resources))
+      } if contains(["ConsumeEmbeddingWork", "WriteVectors", "WriteSemanticContext", "RecordIngestion"], coalesce(s.sid, "-"))
+    }
+    release_loader = {
+      for s in data.aws_iam_policy_document.release_loader.statement : s.sid => {
+        actions   = sort(tolist(s.actions))
+        resources = sort(tolist(s.resources))
+      }
+    }
   }
 }
 
