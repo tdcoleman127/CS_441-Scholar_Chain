@@ -33,3 +33,12 @@ Attempt 4 fail possible reason
 infra-engineer added an allow-all outbound rule to the EMR primary and core security groups, and to nothing else. It confirmed this against the AWS guide "Working with Amazon EMR-managed security groups". That page gives all outbound traffic as the default for nodes in a private subnet, and says EMR adds missing inbound rules but never outbound ones. That explains the attempt 4 failure.
 
 - Phase 15 plan 5 approved: dev-602d2b1a8a01-20261126T191333Z.tfplan, sha256 c6760545009d5645d9c469c9b53a146d17ad5f880c3f2bf78969cf3fde8510a2; 2 add / 0 change / 0 destroy; adds all-traffic IPv4 egress (0.0.0.0/0) to the EMR primary and core security groups only (EMR's documented private-subnet default; egress only, no public IPs). Security change approved, acknowledged as an exception to "security groups chained by service role". Option A: final EMR attempt (attempt 5). Applied by the human outside Claude with scholarchain-admin.
+
+- Phase 15 plan 6 approved (NAT off after Experiment B): dev-1585b1e2a8b3-20261127T041942Z.tfplan, sha256 1ac1ddc7f1fcd9777da860234d58a0bd4aa8bca77ed9f764e7f03201655b8a47; 0 add / 4 change / 4 destroy; destroys signed off: aws_eip.nat[0], aws_nat_gateway.data_egress[0], aws_route.data_nat_egress[0], aws_route_table.data[0] (no data held); data subnets return to the private route table. Applied by the human outside Claude with scholarchain-admin.
+
+  - Plan 6 apply partially failed: NAT gateway, EIP, NAT route, and data route table destroyed and both data-subnet associations moved, but the S3 and DynamoDB endpoint updates returned InvalidRouteTableId.NotFound for rtb-042c34e5155c44185 (already deleted). Orchestrator read-only check: NAT deleted, NAT EIP released, both endpoints on the private route table only (the intended end state). Verification plan 7 to follow.
+
+  infra-engineer corrected its plan 6 claim. The destroy order wasn't safe: AWS lets a route table used by gateway endpoints be deleted. It proposes a small create_before_destroy fix for the next NAT toggle. I've deferred that, since NAT stays off.
+
+
+- Phase 15 plan 7 (verification, no apply needed): dev-1585b1e2a8b3-20261127T042632Z.tfplan, sha256 4b46480552db1f36573d28a02714f991dd7923e76b782ff571ea71927beee0b9; "No changes. Your infrastructure matches the configuration." NAT off confirmed. create_before_destroy fix for the NAT toggle deferred.

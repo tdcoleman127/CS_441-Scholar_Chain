@@ -109,3 +109,34 @@ STATEFUL-ACTION none; DESTRUCTIVE none. -lock=false (read-only). No output chang
    on scholarchain-dev-emr-primary.
 Nothing else: no state machine, VPC, SG, NAT, route, endpoint, IAM, or runtime change. Cost: none.
 ```
+
+## Plan 6: NAT off after Experiment B (enable_nat_gateway = false in the human's dev.tfvars)
+
+```text
+git_sha 1585b1e2a8b3b37ee191e99a53c352cb658a511d, tree clean under infra/terraform; steps 0-5 OK; first attempt
+Plan file: infra/terraform/envs/dev/plans/dev-1585b1e2a8b3-20261127T041942Z.tfplan
+PLAN-SHA256: 1ac1ddc7f1fcd9777da860234d58a0bd4aa8bca77ed9f764e7f03201655b8a47
+Plan: 0 to add, 4 to change, 4 to destroy. ACTION-COUNTS create=0 update=4 destroy=4 replace=0 unparsed=0;
+plan.sh exit 4 (destructive plan, human sign-off required, by design); STATEFUL-ACTION none; SECURITY-ACTION none;
+IAM-ACTION (policy-bearing) update on the s3 and dynamodb endpoints (route_table_ids only; policy unchanged).
+DESTRUCTIVE: aws_eip.nat[0], aws_nat_gateway.data_egress[0], aws_route.data_nat_egress[0], aws_route_table.data[0].
+In place: route_table_association.data[0] and [1] move data table -> private table; s3 and dynamodb gateway
+endpoints drop the data table from route_table_ids. Output pipeline.nat_gateway_enabled true -> false.
+Destroy order safe (dependents update before the data table is destroyed; AWS refuses otherwise). No EMR, SG,
+state machine, IAM, ECS, ALB, or subnet change. Saves about USD 0.05/h. EMR must not run again without NAT.
+```
+
+Plan 6 apply (human): PARTIAL FAILURE. Terraform destroyed aws_route_table.data[0] before updating the gateway endpoints; ModifyVpcEndpoint on vpce-03e844ef3d8463f2b (s3) and vpce-002e38bdcf1ba5e7e (dynamodb) returned InvalidRouteTableId.NotFound for rtb-042c34e5155c44185. AWS permits deleting a route table used by gateway endpoints (it drops the endpoint routes), so infra-engineer's "destroy order safe" claim was wrong. Orchestrator read-only check after the apply: NAT nat-064f7c6b60f3b4a9d deleted; NAT EIP released (remaining EIPs are 2 ServiceManaged=alb); 3 route tables, none with a NAT route; both endpoints available on [rtb-0dc6d877a3fc82175] only (the intended end state).
+
+## Plan 7: verification after the partial plan-6 apply
+
+```text
+git_sha 1585b1e2a8b3b37ee191e99a53c352cb658a511d, tree clean under infra/terraform; steps 0-5 OK
+Plan file: infra/terraform/envs/dev/plans/dev-1585b1e2a8b3-20261127T042632Z.tfplan
+PLAN-SHA256: 4b46480552db1f36573d28a02714f991dd7923e76b782ff571ea71927beee0b9
+"No changes. Your infrastructure matches the configuration." PLAN-EXIT 0; ACTION-COUNTS all 0; IAM, SECURITY,
+STATEFUL, DESTRUCTIVE none; RESULT status=OK. No drift section (refreshed endpoint route_table_ids equal config).
+Stored state may still hold the old endpoint route-table list until a refresh-only apply (optional, human).
+Proposal (not applied): lifecycle create_before_destroy on aws_route_table.data and aws_route.data_nat_egress so
+dependents update before the destroy on the next NAT toggle (option A); alternatives: two-step toggle, or document.
+```
