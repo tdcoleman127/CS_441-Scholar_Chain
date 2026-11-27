@@ -42,3 +42,19 @@ infra-engineer added an allow-all outbound rule to the EMR primary and core secu
 
 
 - Phase 15 plan 7 (verification, no apply needed): dev-1585b1e2a8b3-20261127T042632Z.tfplan, sha256 4b46480552db1f36573d28a02714f991dd7923e76b782ff571ea71927beee0b9; "No changes. Your infrastructure matches the configuration." NAT off confirmed. create_before_destroy fix for the NAT toggle deferred.
+
+
+---
+Finally completed Experiement D
+The rate limiter works exactly as designed. Successful queries hold at 2 per second at every load level, and everything above that gets a clean 429. There were no server errors and no dropped connections.
+Every successful response was a real ANSWERED query. The Alice Adams fix worked.
+Latency under contention: the median rises only modestly, from 91 to 126 ms, while the slowest 1% climbs to 509 ms at 10 clients.
+What it doesn't show: service capacity or Graph-RAG retrieval cost. It's one API task in fixture mode behind a 2 req/s per-key limit, and the write-up will say so.
+
+
+*Ran Spark locally
+
+NOW, focus on closing up Phase 15 AS MUCH as possible before completing Phase 16 in one day, then finishing 17 and quickly going over earlier phases and optimizing for better scalibility and use of resources
+Done well so far with watching budget and starting with local experiments and test data before running pipelines --> VERY inline with my current strategy
+AI code has worked well for handling errors quickly, improving skills with prompt engineering and watching time limit of phase runs to not use as many tokens and allocate time and overall project progress
+

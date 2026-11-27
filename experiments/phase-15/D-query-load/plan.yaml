@@ -3,10 +3,20 @@
 experiment: D
 kind: query-load
 status: >-
-  PENDING HUMAN RUN. Load generator written (load-tests/query-load.sh) and repaired after review-10
-  (Alice Adams question, per-row answer_status, actual-window summary for interrupted runs); bash -n and
-  --self-test (101 checks) pass. Not yet committed; run-experiment.sh refuses an untracked entrypoint, so the human
-  commits it first. Cost bound approved in docs/agent-runs/phase-15/human-gate.md (D 0.50).
+  COMPLETED 2026-11-27, run by the human outside Claude through scripts/run-experiment.sh at git_sha
+  8ae0b7866258ab99d8723593deced506c3a9426d. Three runs, each COMPLETED with command_exit 0 and metrics
+  EXPORTED: p15-d-query-load-c1-20261127T070315Z-8ae0b7866258 (07:03:15Z to 07:05:47Z),
+  p15-d-query-load-c5-20261127T070744Z-8ae0b7866258 (07:07:44Z to 07:10:19Z),
+  p15-d-query-load-c10-20261127T071124Z-8ae0b7866258 (07:11:24Z to 07:14:04Z), under
+  experiments/results/p15-d-query-load-cN/. SHA256SUMS verified and summaries re-derived byte for byte by
+  experiment-engineer. Observed:
+    - 2xx throughput 2.000 / 2.000 / 2.008 req/s, the rate limit, at every level;
+    - 429 share 0.6615 / 0.9258 / 0.9583;
+    - 0 5xx and 0 transport errors; every 2xx ANSWERED (240 / 240 / 241);
+    - 2xx p50 90.7 / 95.3 / 125.7 ms and p99 113.5 / 202.6 / 509.4 ms.
+  ECS task count is not evidenced: no RunningTaskCount series, and no describe-services output was
+  pasted. Cost not measured; expected cents (bound 0.50, approved in
+  docs/agent-runs/phase-15/human-gate.md). Full tables and interpretation: ../results-summary.md section D.
 cost_bound_usd: 0.50   # ESTIMATED: ALB LCU and ECS already running; fixture mode makes no model calls; CloudWatch reads are cents; per-run shares 0.17 / 0.17 / 0.16
 levels: [1, 5, 10]   # concurrent clients; reduced from the specification's 1/10/50/100 for budget and the rate limit
 duration_per_level_seconds: 120   # plus 30 s warm-up excluded from the statistics

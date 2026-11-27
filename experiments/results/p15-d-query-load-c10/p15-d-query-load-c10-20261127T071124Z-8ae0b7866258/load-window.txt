@@ -1,0 +1,15 @@
+schema=scholarchain-query-load-window/v1
+environment=dev
+load_status=COMPLETED
+clients=10
+warmup_seconds=30
+duration_seconds=120
+request_max_time_seconds=20
+load_start_utc=2026-11-27T07:11:24.859Z
+measure_start_utc=2026-11-27T07:11:54.859Z
+planned_measure_end_utc=2026-11-27T07:13:54.859Z
+measure_end_utc=2026-11-27T07:13:54.859Z
+measure_window_ms=120000
+load_end_utc=2026-11-27T07:13:55.641Z
+failed_workers=0
+question=Who are the coauthors of Alice Adams?

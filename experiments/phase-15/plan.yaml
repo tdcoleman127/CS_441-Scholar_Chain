@@ -112,7 +112,7 @@ experiments:   # statuses after the runs; evidence paths in results-summary.md
   B: {plan: B-burst/plan.yaml, status: "COMPLETED (attempt 1); one scale-out and one scale-in shown", cost_bound_usd: 3.00, estimated_cost_usd: 0.52}
   B0: {plan: B-burst/plan.yaml, status: "not run (human decision)", cost_bound_usd: 0.60}
   C: {plan: C-not-run.yaml, status: not run}
-  D: {plan: D-query-load/plan.yaml, status: "pending human run; load generator written (load-tests/query-load.sh)", cost_bound_usd: 0.50}
+  D: {plan: D-query-load/plan.yaml, status: "COMPLETED 2026-11-27, 3 levels, run by the human at 8ae0b786; 2xx throughput plateaus at the 2 req/s rate limit; 0 5xx; all 2xx ANSWERED", cost_bound_usd: 0.50}
   E: {plan: E-not-run.yaml, status: not run}
   E9_real_dblp_extract_second_run: {status: "not run (cut by the human for time)"}
   F: {plan: F-failure/plan.yaml, status: "F1 FAILED safely for an unintended cause (Scala 2.12 runtime); F2 recovery not run on EMR", cost_bound_usd: 1.50, estimated_cost_usd: 0.09}

@@ -19,12 +19,12 @@ Owner: experiment-engineer. Written 2026-11-26 from the committed run reports an
 | B | COMPLETED (attempt 1); scale-out and scale-in shown | run:v1:a538d9cc...5987 | 2026-11-26 21:09:13Z to 21:49:47Z | docs/agent-runs/phase-15/run-B-burst-deploy-engineer.md; reports/deployments/phase-15/B-hadoop-burst-attempt1.record and -evidence/ (timeseries-instance-groups.txt, cw-*.json) | about 0.52 |
 | B0 | NOT RUN (human decision) | none | none | none | 0 |
 | C | NOT RUN (no embedding consumer) | none | none | experiments/phase-15/C-not-run.yaml | 0 |
-| D | PENDING HUMAN RUN | none yet | none yet | load-tests/query-load.sh; commands below | bound 0.50 |
+| D | COMPLETED, 3 levels (run by the human outside Claude) | p15-d-query-load-c1-20261127T070315Z-8ae0b7866258, -c5-20261127T070744Z-..., -c10-20261127T071124Z-... | 2026-11-27 07:03:15Z to 07:14:04Z (run.json) | experiments/results/p15-d-query-load-c{1,5,10}/<run-id>/ (sealed; SHA256SUMS verified) | not measured; expected cents (bound 0.50) |
 | E | NOT RUN (fixture runtime) | none | none | experiments/phase-15/E-not-run.yaml | 0 |
 | E9 real-DBLP extract and second run | NOT RUN (cut by the human for time) | none | none | none | 0 |
 | NAT window | on 2026-11-26T01:58:55Z (NAT CreateTime); off 2026-11-27 between 04:19:42Z and 04:26:32Z | n/a | about 26.4 h | docs/agent-runs/phase-15/plan-infra-engineer.md, plans 6 and 7 | about 1.30 |
 
-Phase total (estimated): about USD 2.33 to 2.36 against the USD 8.00 phase bound. The range exists because B's 0.52 includes about 0.03 of NAT that is also inside the NAT window's 1.30. Every experiment stayed inside its own bound. B stays inside its 3.00 bound even if the whole NAT window is charged to it.
+Phase total (estimated, excluding D): about USD 2.33 to 2.36 against the USD 8.00 phase bound. D's cost was not measured. Its marginal cost is ALB request processing for 12,170 requests over about 11 minutes on an already-running ALB and API task, expected to be cents. The range exists because B's 0.52 includes about 0.03 of NAT that is also inside the NAT window's 1.30. Every experiment stayed inside its own bound. B stays inside its 3.00 bound even if the whole NAT window is charged to it.
 
 ## A hadoop (attempt 5, COMPLETED)
 
@@ -84,9 +84,65 @@ The CloudWatch files record timestamps at -06:00. They are converted to UTC here
 
 The gate (at least one scale-out and one scale-in with metric evidence) is SHOWN, in a single run. Core never exceeded the cap of 3. The scale-in finished before the cooldown step began (21:32:17Z).
 
-## D: pending human run (load generator ready)
+## D: query load (COMPLETED, 3 levels)
 
-The human runs D in Git Bash outside Claude, because agents cannot reference the smoke API key variable. First commit load-tests/query-load.sh, load-tests/fixtures/query-load-selftest/, and these experiments/ edits, so that run-experiment.sh accepts the entrypoint and sees a clean tree.
+The human ran D in Git Bash outside Claude through scripts/run-experiment.sh at git_sha 8ae0b7866258ab99d8723593deced506c3a9426d. Agents cannot reference the smoke API key variable. All three runs: status COMPLETED, command_exit 0, metrics EXPORTED, load_status COMPLETED, failed_workers 0, rows_malformed 0. Values below are copied from the sealed files, which experiment-engineer read and did not edit.
+
+Checks made by experiment-engineer on 2026-11-27:
+- `sha256sum -c SHA256SUMS` in each run directory: 8 of 8 files OK per level.
+- `bash load-tests/query-load.sh --summarize <run-dir> | cmp - <run-dir>/summary.txt`: REPRODUCED for all three levels.
+
+| Level | Run ID (experiments/results/p15-d-query-load-cN/) | run.json start to end | Measured window (warm-up 30 s excluded) |
+|---|---|---|---|
+| c1 | p15-d-query-load-c1-20261127T070315Z-8ae0b7866258 | 07:03:15Z to 07:05:47Z | 07:03:46.349Z to 07:05:46.349Z (120000 ms) |
+| c5 | p15-d-query-load-c5-20261127T070744Z-8ae0b7866258 | 07:07:44Z to 07:10:19Z | 07:08:14.812Z to 07:10:14.812Z (120000 ms) |
+| c10 | p15-d-query-load-c10-20261127T071124Z-8ae0b7866258 | 07:11:24Z to 07:14:04Z | 07:11:54.859Z to 07:13:54.859Z (120000 ms) |
+
+Client results (summary.txt; measured window only; latencies in ms; nearest rank):
+
+| Level | count | throughput_rps | throughput_2xx_rps | 2xx | 429 (share) | 5xx | transport | answered (of 2xx) | 2xx p50 | 2xx p95 | 2xx p99 | 2xx max |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| c1 | 709 | 5.908 | 2.000 | 240 | 469 (0.6615) | 0 | 0 | 240 | 90.713 | 101.626 | 113.471 | 128.441 |
+| c5 | 3235 | 26.958 | 2.000 | 240 | 2995 (0.9258) | 0 | 0 | 240 | 95.264 | 142.895 | 202.648 | 259.508 |
+| c10 | 5781 | 48.175 | 2.008 | 241 | 5540 (0.9583) | 0 | 0 | 241 | 125.712 | 148.295 | 509.357 | 1092.379 |
+
+Every non-2xx response was 429 RATE_LIMITED (error_codes). Other 4xx: 0. abstained_2xx and other_answer_2xx: 0 at every level. All-request p50/p95/p99 by level: c1 87.587/98.664/110.268, c5 92.030/138.060/200.358, c10 122.019/140.674/148.295.
+
+CloudWatch (metrics/cloudwatch-get-metric-data.json; 1-minute UTC buckets). The export files use -06:00 timestamps, converted here. ALB percentiles cover ALL requests, mostly 429s, so they cannot isolate 2xx server time.
+
+| Level, UTC minutes | ALB RequestCount | ALB Target 4XX | TargetResponseTime p50 / p95 / p99 (ms) | ECS CPU % | ECS memory % |
+|---|---|---|---|---|---|
+| idle 06:58-07:02 | 0 | none | none | 0.21 to 0.22 | 21.875 |
+| c1 07:03, 07:04, 07:05 | 257, 354, 273 | 158, 234, 182 | 1.18/8.53/17.29; 1.17/5.64/9.79; 1.07/4.78/15.48 | 4.85, 5.01, 2.39 | 22.17 to 22.72 |
+| gap 07:06 | 0 | none | none | 0.26 | 22.75 |
+| c5 07:07, 07:08, 07:09, 07:10 | 426, 1654, 1586, 388 | 384, 1534, 1466, 360 | 0.85/3.87/4.71; 0.89/3.75/5.48; 1.02/3.83/6.12; 1.08/6.78/23.31 | 1.59, 5.58, 5.08, 3.22 | 22.77 to 22.93 |
+| c10 07:11, 07:12 | 1733, 2919 | 1652, 2799 | 0.95/2.81/4.18; 0.78/2.96/4.52 | 3.78, 6.44 | 22.95 |
+| c10 07:13 | not exported | not exported | not exported | not exported | not exported |
+
+- HTTPCode_Target_5XX_Count: no datapoints in any export (ALB publishes it only when non-zero). This is consistent with the client's 0 5xx.
+- RunningTaskCount (Container Insights): no series in any export. Container Insights appears not to be enabled.
+- Each export ends with its run, so its last one or two minutes were not yet published. The c1 and c5 tails are present in the next level's export, which overlaps. The c10 tail (07:13, about the last 55 s of its measured window) is in no export.
+
+Cross-source timestamp check (read-only count of requests.csv rows per UTC minute):
+- Per minute, client rows match ALB RequestCount closely: 07:04 354 vs 354, 07:08 1656 vs 1654, 07:09 1585 vs 1586, 07:12 2920 vs 2919.
+- Over the c5 minutes 07:07-07:10: client 4053 + 1 preflight /healthz = 4054, ALB 4054.
+- Over the c1 minutes: client 882 + 1 = 883, ALB 884.
+- Differences at single minute edges (07:07 ALB +13, 07:10 ALB -11, 07:11 ALB +20) are consistent with the client clock being about 0.4 to 0.5 s ahead of the CloudWatch minute boundaries. This offset is inferred from the counts, not measured.
+- Implied 2xx per full minute (ALB RequestCount minus Target 4XX): 120 at 07:04, 07:08, 07:09, 07:12. That is 2 per second, the configured rate limit.
+
+Interpretation (observed, single run per level):
+- 2xx throughput plateaus at the 2 req/s per-principal rate limit at every level: 2.000, 2.000, 2.008. Total throughput rises with clients (5.908, 26.958, 48.175 req/s), and the surplus is refused: the 429 share rises from 66% to 93% to 96%.
+- No 5xx and no transport errors at any level. Every 2xx was ANSWERED (240, 240, 241), so the fixture answer path ran, not the unknown-researcher abstention.
+- Client-side 2xx latency: p50 rises modestly (91, 95, 126 ms), while p99 grows (113, 203, 509 ms) and max reaches 1092 ms at c10 as concurrency rises.
+  - Server-side ALB TargetResponseTime over all requests stays at p50 about 1 ms and p99 at most 23 ms (c5, 07:10).
+  - The client latency is therefore dominated by the network path and the client host, which forks curl from 10 bash workers on Windows.
+  - These metrics cannot tell whether the 2xx tail growth comes from the client host, the network, or the server. The ALB percentiles mix in 429s, and 2xx are only about 4% of c10 requests.
+- ECS CPU stayed at or below 6.44% and memory at or below 22.95% on the API service.
+- This is one API task in fixture mode (LocalFixture, in-process). It measures the rate limiter and the fixture answer path. It does not measure service capacity, ECS elasticity, or Graph-RAG retrieval or LLM latency.
+- ECS task count is not shown. The metrics have no RunningTaskCount series, and the human did not paste the before and after describe-services lines. Dev's configured maximum is one api task, but it is not verified for this window.
+- Gap: the two describe-services commands in the block below were either not run or their output was not pasted, so there is no ECS task-count evidence for D.
+
+### How D was run (commands given to the human)
 
 What D sends: POST /v1/query, synchronous, retrieval graphLimit 5, maxPathDepth 2, vectorLimit 5 (the smoke-test.sh check 4 shape), with the question "Who are the coauthors of Alice Adams?".
 - Alice Adams is a LocalFixture researcher (LocalFixture.scala:51). The services test QueryApiSuite.scala:8-30 shows this question returns 200 ANSWERED, with non-empty claims that are each VERIFIED, cite evidence, and name Bob Brown, and overallStatus VERIFIED. That test body has no retrieval block; no test covers the exact bounded body.

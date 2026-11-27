@@ -1,0 +1,126 @@
+{
+    "MetricDataResults": [
+        {
+            "Id": "ecsmem",
+            "Label": "ECS MemoryUtilization AWS/ECS scholarchain-dev scholarchain-dev-api MemoryUtilization",
+            "Timestamps": [
+                "2026-11-27T00:58:00-06:00",
+                "2026-11-27T00:59:00-06:00",
+                "2026-11-27T01:00:00-06:00",
+                "2026-11-27T01:01:00-06:00",
+                "2026-11-27T01:02:00-06:00",
+                "2026-11-27T01:03:00-06:00",
+                "2026-11-27T01:04:00-06:00"
+            ],
+            "Values": [
+                21.875,
+                21.875,
+                21.875,
+                21.875,
+                21.875,
+                22.16796875,
+                22.574869791666668
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "albtarget4xx",
+            "Label": "HTTPCode_Target_4XX_Count AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e HTTPCode_Target_4XX_Count",
+            "Timestamps": [
+                "2026-11-27T01:03:00-06:00",
+                "2026-11-27T01:04:00-06:00"
+            ],
+            "Values": [
+                158.0,
+                234.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "ecscpu",
+            "Label": "ECS CPUUtilization AWS/ECS scholarchain-dev scholarchain-dev-api CPUUtilization",
+            "Timestamps": [
+                "2026-11-27T00:58:00-06:00",
+                "2026-11-27T00:59:00-06:00",
+                "2026-11-27T01:00:00-06:00",
+                "2026-11-27T01:01:00-06:00",
+                "2026-11-27T01:02:00-06:00",
+                "2026-11-27T01:03:00-06:00",
+                "2026-11-27T01:04:00-06:00"
+            ],
+            "Values": [
+                0.21104177832603455,
+                0.21643742422262827,
+                0.21538761258125305,
+                0.21582593520482382,
+                0.20974547664324442,
+                4.852563222249349,
+                5.0136566162109375
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "albp50",
+            "Label": "TargetResponseTime p50 AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e TargetResponseTime p50",
+            "Timestamps": [
+                "2026-11-27T01:03:00-06:00",
+                "2026-11-27T01:04:00-06:00"
+            ],
+            "Values": [
+                0.0011760687437421633,
+                0.0011702629949207274
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "albp95",
+            "Label": "TargetResponseTime p95 AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e TargetResponseTime p95",
+            "Timestamps": [
+                "2026-11-27T01:03:00-06:00",
+                "2026-11-27T01:04:00-06:00"
+            ],
+            "Values": [
+                0.008533788102313375,
+                0.005635290093979285
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "albrequests",
+            "Label": "RequestCount AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e RequestCount",
+            "Timestamps": [
+                "2026-11-27T00:58:00-06:00",
+                "2026-11-27T00:59:00-06:00",
+                "2026-11-27T01:00:00-06:00",
+                "2026-11-27T01:01:00-06:00",
+                "2026-11-27T01:02:00-06:00",
+                "2026-11-27T01:03:00-06:00",
+                "2026-11-27T01:04:00-06:00"
+            ],
+            "Values": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                257.0,
+                354.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "albp99",
+            "Label": "TargetResponseTime p99 AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e TargetResponseTime p99",
+            "Timestamps": [
+                "2026-11-27T01:03:00-06:00",
+                "2026-11-27T01:04:00-06:00"
+            ],
+            "Values": [
+                0.01729471432913375,
+                0.009790369038438258
+            ],
+            "StatusCode": "Complete"
+        }
+    ],
+    "Messages": []
+}
