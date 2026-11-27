@@ -59,3 +59,5 @@ Done well so far with watching budget and starting with local experiments and te
 AI code has worked well for handling errors quickly, improving skills with prompt engineering and watching time limit of phase runs to not use as many tokens and allocate time and overall project progress
 
 - Phase 15 extension approved (2026-11-27): full coverage of experiments A-F. Approves: Spark-on-EMR via a Scala 2.13 Spark bootstrap; real DBLP 10k input set; NAT on for the EMR window; aws runtime mode with Neptune, S3 Vectors, Bedrock embeddings and LLM, SQS with DLQ, and embedding-worker autoscaling (extras X1, X3). Additional cost bound USD 12 (estimated 6-10). Checkpoint 2026-11-28 evening: stop the aws-mode chain if no results.
+
+- Phase 15 plan 8 approved: dev-a49e6768c524-20261127T212649Z.tfplan, sha256 9285279a567a6bdd76ab889b66f67b62201f577d20b7a8ed3b2a88f2e7656da1; 13 add / 9 change / 1 destroy (worker task-definition replacement, not stateful); NAT on, Container Insights on, Spark Scala 2.13 bootstrap, embedding queue/DLQ and release-loader IAM (security change approved; aws mode not built in Phase 15). Applied by the human outside Claude with scholarchain-admin.

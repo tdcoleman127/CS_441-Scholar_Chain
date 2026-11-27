@@ -140,3 +140,29 @@ Stored state may still hold the old endpoint route-table list until a refresh-on
 Proposal (not applied): lifecycle create_before_destroy on aws_route_table.data and aws_route.data_nat_egress so
 dependents update before the destroy on the next NAT toggle (option A); alternatives: two-step toggle, or document.
 ```
+
+## Plan 8: extension bundle, EMR-only toggles (NAT on, Container Insights on, Spark Scala 2.13 bootstrap)
+
+```text
+git_sha a49e6768c524, tree clean under infra/terraform; steps 0-4 OK; plan.sh exit 4 (replacement present,
+human sign-off required); first attempt; read-only, unlocked.
+Plan file: infra/terraform/envs/dev/plans/dev-a49e6768c524-20261127T212649Z.tfplan
+PLAN-SHA256: 9285279a567a6bdd76ab889b66f67b62201f577d20b7a8ed3b2a88f2e7656da1
+Plan: 13 to add, 9 to change, 1 to destroy. ACTION-COUNTS create=12 update=9 destroy=0 replace=1 unparsed=0.
+SECURITY-ACTION none. STATEFUL-ACTION creates only (release-loader log group, embedding queue, embedding DLQ).
+DESTRUCTIVE: replace aws_ecs_task_definition.this["worker"] (adds SCHOLARCHAIN_EMBEDDING_QUEUE_URL; not stateful;
+worker desired 0).
+Creates (12): release-loader role and policy; NAT EIP, NAT gateway, data route table, data NAT route; embedding
+DLQ alarm; release-loader log group; S3 object artifacts/spark-dist/bootstrap-spark-scala213.sh; embedding queue,
+DLQ, redrive allow policy.
+Updates (9): ecs_execution policy (+1 log stream); worker_task policy (+4 statements: consume embedding queue,
+PutVectors on 5 indexes, semantic-context PutObject, PutItem on run-ledger and artifact-registry); 2 data subnet
+associations; S3 and DynamoDB endpoints (add data table; private stays); dashboard (experiment C widget); ECS
+cluster containerInsights enabled; state machine (+CreateClusterSparkScala213 with BootstrapActions, +ValidateInput
+choice; plain CreateCluster unchanged).
+Outputs: messaging gains embedding queue/DLQ; pipeline.nat_gateway_enabled true; pipeline.spark_scala213
+(bootstrap_uri, dist_uri); new release_loader; role_arns.release_loader.
+Exact match with review-13's toggle-off list plus NAT on, Container Insights on, Spark bootstrap. No Neptune,
+interface-endpoint, autoscaling, security-group or stateful change.
+Cost: NAT ~0.045/h + EIP ~0.005/h + Container Insights ~0.01-0.02/h (estimates); EMR billed per run.
+```
