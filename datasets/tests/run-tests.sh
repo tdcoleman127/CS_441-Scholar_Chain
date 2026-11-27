@@ -422,5 +422,194 @@ else
   bad "symlink tests could not create a symlink on this host"
 fi
 
+# ---------------------------------------------------------------- sample-extract.sh dblp-filter
+# Phase 15 Track 2: a venue-prefix, type, and year rule over a whole dump, never truncated, with a
+# layout check and a blocking-candidate estimate (input set dblp-real-10k).
+df="$work/dblpfilter"
+mkdir -p "$df"
+cp "$repo/datasets/samples/dblp/dblp.dtd" "$df/dblp.dtd"
+cat >"$df/dump.xml" <<'EOF'
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE dblp SYSTEM "dblp.dtd">
+<dblp>
+<inproceedings mdate="2020-01-01" key="conf/stoc/AdaB19">
+<author>Ada Sample</author>
+<author orcid="0000-0002-1825-0097">Bo Test</author>
+<title>Fast <i>Things</i> in Graphs.</title>
+<year>2019</year>
+<booktitle>STOC</booktitle>
+<ee>https://doi.org/10.5555/x.1</ee>
+</inproceedings>
+<inproceedings mdate="2020-01-01" key="conf/stoc/AdaC14">
+<author>Ada Sample</author>
+<title>Too early.</title>
+<year>2014</year>
+</inproceedings>
+<article mdate="2020-01-01" key="journals/jacm/AdaD20">
+<author>Ada Sample</author>
+<author>J&uuml;rgen M&uuml;ller</author>
+<title>Fast Things in Graphs Again.</title>
+<year>2020</year>
+</article>
+<proceedings mdate="2020-01-01" key="conf/stoc/2019">
+<editor>Ed Itor</editor>
+<title>Proceedings STOC 2019</title>
+<year>2019</year>
+</proceedings>
+<inproceedings mdate="2020-01-01" key="conf/focs/AdaE21" publtype="informal">
+<author>Ada Sample 0001</author>
+<author>Jurgen Muller</author>
+<title>Fast things in graphs revisited.</title>
+<year>2021</year>
+</inproceedings>
+<www mdate="2020-01-01" key="homepages/1/1">
+<author>Ada Sample</author>
+<title>Home Page</title>
+</www>
+<article mdate="2020-01-01" key="journals/corr/abs-2101-00001" publtype="informal">
+<author>Ada Sample</author>
+<title>CoRR copy.</title>
+<year>2021</year>
+</article>
+</dblp>
+EOF
+printf '# venues\nconf/stoc/\nconf/focs/\r\njournals/jacm/\n' >"$df/prefixes.txt"
+dfx() { bash "$scripts/sample-extract.sh" dblp-filter --prefixes "$df/prefixes.txt" --year-min 2015 --year-max 2025 "$@"; }
+expect "dblp-filter keeps exactly the records matching prefix, type, and year" 0 "action=stats records=3 mentions=6 " -- \
+  dfx --input "$df/dump.xml" --out "$df/out.xml"
+expect "dblp-filter output is well-formed against dblp.dtd with 3 records" 0 "wf=True records=3" -- \
+  "$py" -E -B "$work/count.py" "$scripts" "$df/out.xml"
+kept="$(grep -o 'key="[^"]*"' "$df/out.xml" | tr '\n' ' ')"
+[[ "$kept" == 'key="conf/stoc/AdaB19" key="journals/jacm/AdaD20" key="conf/focs/AdaE21" ' ]] &&
+  ok "dblp-filter kept the in-window venue records in dump order and dropped the 2014, proceedings, www, and CoRR records" ||
+  bad "dblp-filter kept the in-window venue records in dump order and dropped the 2014, proceedings, www, and CoRR records" "$kept"
+expect "dblp-filter estimates mention candidates (entities folded, homonym suffix ignored)" 0 "largest_mention_block=sample\\|a:3 .*est_mention_candidates=4" -- \
+  dfx --input "$df/dump.xml" --out "$df/out.xml"
+expect "dblp-filter estimates work candidates from the first 4 title tokens, markup stripped" 0 "largest_work_block=fast_things_in_graphs:3 est_work_candidates=3 est_candidates=7" -- \
+  dfx --input "$df/dump.xml" --out "$df/out.xml"
+expect "dblp-filter reports counts by type, year, and prefix" 0 "by_prefix prefix.conf/focs/=1 prefix.conf/stoc/=1 prefix.journals/jacm/=1" -- \
+  dfx --input "$df/dump.xml" --out "$df/out.xml"
+expect "dblp-filter is idempotent" 0 "action=skip" -- \
+  dfx --input "$df/dump.xml" --out "$df/out.xml"
+gzip -c "$df/dump.xml" >"$df/dump.xml.gz"
+expect "dblp-filter reads gzip input" 0 "action=written" -- \
+  dfx --input "$df/dump.xml.gz" --out "$df/outgz.xml"
+cmp -s "$df/out.xml" "$df/outgz.xml" && ok "dblp-filter gives the same bytes from gzip and plain input" ||
+  bad "dblp-filter gives the same bytes from gzip and plain input"
+expect "dblp-filter --types restricts the record types" 0 "action=stats records=2 " -- \
+  dfx --input "$df/dump.xml" --out "$df/types.xml" --types inproceedings
+expect "dblp-filter --types counts only the kept type" 0 "by_type type.inproceedings=2$" -- \
+  dfx --input "$df/dump.xml" --out "$df/types.xml" --types inproceedings
+printf 'conf/stoc/\nconf/nosuchvenue/\n' >"$df/prefixes-miss.txt"
+expect "dblp-filter warns on a prefix with no record" 0 "action=warn reason=prefix-without-records count=1" -- \
+  bash "$scripts/sample-extract.sh" dblp-filter --prefixes "$df/prefixes-miss.txt" --year-min 2015 --year-max 2025 --input "$df/dump.xml" --out "$df/warn.xml"
+expect "dblp-filter never truncates: more matches than --max-records writes nothing" 3 "3 records match, more than --max-records 2" -- \
+  dfx --input "$df/dump.xml" --out "$df/trunc.xml" --max-records 2
+[[ ! -e "$df/trunc.xml" ]] && ok "dblp-filter wrote nothing over --max-records" || bad "dblp-filter wrote nothing over --max-records"
+expect "dblp-filter refuses an extract above --max-est-candidates" 3 "estimated blocking candidates 7 exceed --max-est-candidates 6" -- \
+  dfx --input "$df/dump.xml" --out "$df/cand.xml" --max-est-candidates 6
+[[ ! -e "$df/cand.xml" ]] && ok "dblp-filter wrote nothing above --max-est-candidates" || bad "dblp-filter wrote nothing above --max-est-candidates"
+expect "dblp-filter accepts an extract at --max-est-candidates" 0 "action=written" -- \
+  dfx --input "$df/dump.xml" --out "$df/cand.xml" --max-est-candidates 7
+expect "dblp-filter refuses an empty selection" 3 "no record matched" -- \
+  bash "$scripts/sample-extract.sh" dblp-filter --prefixes "$df/prefixes.txt" --year-min 1990 --year-max 1991 --input "$df/dump.xml" --out "$df/none.xml"
+expect "dblp-filter refuses --max-records above its cap" 3 "exceeds cap 20000" -- \
+  dfx --input "$df/dump.xml" --out "$df/cap.xml" --max-records 20001
+printf 'conf/stoc\n' >"$df/prefixes-bad.txt"
+expect "dblp-filter refuses a prefix that is not a venue stream" 2 "not a venue-stream prefix" -- \
+  bash "$scripts/sample-extract.sh" dblp-filter --prefixes "$df/prefixes-bad.txt" --year-min 2015 --year-max 2025 --input "$df/dump.xml" --out "$df/bad.xml"
+expect "dblp-filter refuses a type that is not a publication type" 2 "not a dblp publication type: www" -- \
+  dfx --input "$df/dump.xml" --out "$df/bad.xml" --types article,www
+expect "dblp-filter refuses years out of order" 2 "is after --year-max" -- \
+  bash "$scripts/sample-extract.sh" dblp-filter --prefixes "$df/prefixes.txt" --year-min 2025 --year-max 2015 --input "$df/dump.xml" --out "$df/bad.xml"
+expect "dblp-filter options are refused in key-list modes" 2 "apply to dblp-filter only" -- \
+  bash "$scripts/sample-extract.sh" jsonl --input "$work/crossref.jsonl.gz" --dois "$work/doi2.txt" --prefixes "$df/prefixes.txt" --out "$df/bad.jsonl"
+[[ ! -e "$df/bad.xml" && ! -e "$df/bad.jsonl" ]] && ok "dblp-filter usage refusals wrote nothing" || bad "dblp-filter usage refusals wrote nothing"
+# Layout: a record start after a close tag on the same line, a stray line between records, and a
+# dump cut inside a record would each hide or lose records, so each refuses the whole extract.
+sed 's#^</inproceedings>$#</inproceedings><inproceedings key="conf/stoc/Hidden19">#' "$df/dump.xml" >"$df/trailing.xml"
+expect "dblp-filter refuses a record start that shares a line with a close tag" 4 "layout_trailing_after_close=[1-9]" -- \
+  dfx --input "$df/trailing.xml" --out "$df/lay1.xml"
+sed 's#^<www #<!-- note -->\n<www #' "$df/dump.xml" >"$df/stray.xml"
+expect "dblp-filter refuses an unexpected line between records" 4 "layout_stray_lines=1 " -- \
+  dfx --input "$df/stray.xml" --out "$df/lay2.xml"
+head -n 20 "$df/dump.xml" >"$df/cut.xml"
+expect "dblp-filter refuses a dump that ends inside a record" 4 "layout_unclosed_at_end=1" -- \
+  dfx --input "$df/cut.xml" --out "$df/lay3.xml"
+head -c 300 "$df/dump.xml.gz" >"$df/cut.xml.gz"
+expect "dblp-filter refuses a truncated gzip stream" 4 "reading or filtering the input failed" -- \
+  dfx --input "$df/cut.xml.gz" --out "$df/lay4.xml"
+[[ -z "$(ls "$df"/lay*.xml 2>/dev/null)" ]] && ok "dblp-filter wrote nothing for a refused layout" || bad "dblp-filter wrote nothing for a refused layout"
+printf '<?xml version="1.0" encoding="ISO-8859-1"?>\n<dblp>\n<article key="conf/stoc/Hi19">\n<author>Ren\351 Sample</author>\n<title>T.</title>\n<year>2019</year>\n</article>\n</dblp>\n' >"$df/latin1.xml"
+expect "dblp-filter warns on non-ASCII bytes" 0 "action=warn reason=non-ascii-bytes lines=1" -- \
+  dfx --input "$df/latin1.xml" --out "$df/latin1-out.xml"
+# Chunking: 1001 mentions of one name form one block cut into chunks of 500, 500, and 1.
+{
+  printf '<?xml version="1.0" encoding="ISO-8859-1"?>\n<!DOCTYPE dblp SYSTEM "dblp.dtd">\n<dblp>\n'
+  for i in $(seq 1 1001); do
+    printf '<inproceedings mdate="2020-01-01" key="conf/stoc/P%s">\n<author>Ada Sample</author>\n<title>Paper number %s.</title>\n<year>2020</year>\n</inproceedings>\n' "$i" "$i"
+  done
+  printf '</dblp>\n'
+} >"$df/big.xml"
+expect "dblp-filter counts candidates within chunks of 500" 0 "mention_blocks_over_500=1 .*est_mention_candidates=249500" -- \
+  dfx --input "$df/big.xml" --out "$df/bigout.xml"
+expect "dblp-filter output is still capped inside datasets/samples" 3 "limited to 65536" -- \
+  dfx --input "$df/big.xml" --out "$work/fake/datasets/samples/dblp/big.xml"
+[[ ! -e "$work/fake/datasets/samples/dblp/big.xml" ]] && ok "dblp-filter wrote no oversized sample" || bad "dblp-filter wrote no oversized sample"
+
+# ---------------------------------------------------------------- validator: input sets
+expect "validator checks the committed input set against the pipeline rules" 0 "CHECK PASS input set dblp-real-10k: datasets/input-sets/dblp-real-10k.tsv passes the pipeline input-set rules" -- \
+  "$py" -E -B "$scripts/validate_datasets.py"
+expect "validator warns that a PENDING input-set object cannot run" 0 "WARN input set dblp-real-10k: .* PENDING; the pipeline gate refuses" -- \
+  "$py" -E -B "$scripts/validate_datasets.py"
+# is_case <name> <sed expression on the TSV> <expected CHECK FAIL pattern>
+is_case() {
+  fresh_copy "$mut"
+  sed -i "$2" "$mut/datasets/input-sets/dblp-real-10k.tsv"
+  expect "validator rejects input set: $1" 1 "CHECK FAIL .*$3" -- \
+    "$py" -E "$scripts/validate_datasets.py" --root "$mut"
+}
+is_case "dot-dot key segment" 's#samples/openalex/manifest_version=1/#samples/openalex/./manifest_version=1/#' 'empty, "." or ".." segment'
+is_case "key outside samples/" 's#\tsamples/arxiv/#\traw/arxiv/#' 'key must be under samples/'
+is_case "no snapshot line" '/^snapshot/d' 'needs one snapshot line'
+is_case "sample object digest differs from the committed sample" 's#\t3005\tb55b9e#\t3005\tc55b9e#' 'openalex-works-sample.jsonl size and sha256 equal the committed sample'
+is_case "sample object size differs from the committed sample" 's#\t674\t#\t675\t#' 'opencitations-index-sample.csv size and sha256 equal'
+is_case "only the size is PENDING" 's#\tPENDING\tPENDING#\tPENDING\t'"$(printf '%064d' 0)"'#' 'invalid byte count'
+fresh_copy "$mut"
+printf 'dblp-xml\tsamples/dblp/other/x.xml\t5\t%064d\n' 0 >>"$mut/datasets/input-sets/dblp-real-10k.tsv"
+expect "validator rejects input set: two dblp-xml directories" 1 "CHECK FAIL .*every dblp-xml object must be in one directory" -- \
+  "$py" -E "$scripts/validate_datasets.py" --root "$mut"
+fresh_copy "$mut"
+sed -i 's/^    status: pending-extract$/    status: ready/' "$mut/datasets/dataset-manifest.yaml"
+expect "validator rejects input set: status ready while an object is PENDING" 1 "CHECK FAIL input set dblp-real-10k: status 'ready'" -- \
+  "$py" -E "$scripts/validate_datasets.py" --root "$mut"
+fresh_copy "$mut"
+sed -i 's/\tPENDING\tPENDING$/\t6000000\t'"$(printf '%064d' 0)"'/' "$mut/datasets/input-sets/dblp-real-10k.tsv"
+expect "validator rejects input set: no PENDING object left while status is pending-extract" 1 "CHECK FAIL input set dblp-real-10k: status 'pending-extract'" -- \
+  "$py" -E "$scripts/validate_datasets.py" --root "$mut"
+sed -i 's/^    status: pending-extract$/    status: ready/' "$mut/datasets/dataset-manifest.yaml"
+expect "validator accepts input set: filled and ready" 0 "CHECK PASS input set dblp-real-10k: status 'ready'" -- \
+  "$py" -E "$scripts/validate_datasets.py" --root "$mut"
+fresh_copy "$mut"
+cp "$mut/datasets/input-sets/dblp-real-10k.tsv" "$mut/datasets/input-sets/orphan-set.tsv"
+expect "validator rejects an input-set file without a manifest entry" 1 "CHECK FAIL input set file datasets/input-sets/orphan-set.tsv has a manifest input_sets entry" -- \
+  "$py" -E "$scripts/validate_datasets.py" --root "$mut"
+fresh_copy "$mut"
+sed -i 's/^    snapshot: "dblp-2026-10-03-tcs-v1"$/    snapshot: "dblp-other"/' "$mut/datasets/dataset-manifest.yaml"
+expect "validator rejects an input-set snapshot that differs from the file" 1 "CHECK FAIL input set dblp-real-10k: manifest snapshot 'dblp-other'" -- \
+  "$py" -E "$scripts/validate_datasets.py" --root "$mut"
+fresh_copy "$mut"
+printf 'conf/stoc\n' >>"$mut/datasets/input-sets/dblp-real-10k.prefixes.txt"
+expect "validator rejects a malformed selection prefix" 1 "CHECK FAIL input set dblp-real-10k: dblp_selection.prefixes_file" -- \
+  "$py" -E "$scripts/validate_datasets.py" --root "$mut"
+fresh_copy "$mut"
+sed -i 's/^      source_md5: "cbd329100ea1bbb2873fa2f6d414ea00"$/      source_md5: "00000000000000000000000000000000"/' "$mut/datasets/dataset-manifest.yaml"
+expect "validator rejects a selection source that is not the pinned dblp release" 1 "CHECK FAIL input set dblp-real-10k: dblp_selection.source_file" -- \
+  "$py" -E "$scripts/validate_datasets.py" --root "$mut"
+fresh_copy "$mut"
+sed -i 's/^      max_records: 12000$/      max_records: 20001/' "$mut/datasets/dataset-manifest.yaml"
+expect "validator rejects a selection max_records above the extractor cap" 1 "CHECK FAIL input set dblp-real-10k: dblp_selection.max_records 20001" -- \
+  "$py" -E "$scripts/validate_datasets.py" --root "$mut"
+
 echo "TESTS passed=$passed failed=$failed"
 [[ "$failed" -eq 0 ]]

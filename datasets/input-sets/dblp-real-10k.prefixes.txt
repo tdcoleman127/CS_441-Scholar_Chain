@@ -1,0 +1,15 @@
+# dblp venue-stream prefixes for input set dblp-real-10k. Owner: dataset-engineer.
+# Read by: bash datasets/scripts/sample-extract.sh dblp-filter --prefixes <this file> ...
+# One prefix per line (conf/<x>/ or journals/<x>/). A record is kept when its key starts with a
+# listed prefix, its type is article or inproceedings, and its year is 2015..2025.
+# Theory of computing core conferences: one dense coauthor community, about 3 authors per paper.
+# Prefix spellings follow dblp's key scheme (ITCS is conf/innovations/). They are not yet checked
+# against the dump: sample-extract.sh prints by_prefix counts and warns on a prefix with no record.
+conf/stoc/
+conf/focs/
+conf/soda/
+conf/icalp/
+conf/innovations/
+conf/esa/
+conf/stacs/
+conf/approx/

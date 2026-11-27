@@ -145,6 +145,9 @@ datasets:
         - url: "https://drops.dagstuhl.de/entities/artifact/10.4230/dblp.xml.2026-10-03"
           retrieved: "2026-10-18"
           fact: "File dblp-2026-10-03.xml.gz, 1.03 GB, MD5 cbd329100ea1bbb2873fa2f6d414ea00, CC0 1.0, release date 2026-10-03, with download and .md5 URLs."
+        - url: "https://drops.dagstuhl.de/entities/artifact/10.4230/dblp.xml.2026-10-03"
+          retrieved: "2026-11-27"
+          fact: "Re-verified for input set dblp-real-10k: same file name, 1.03 GB, MD5 cbd329100ea1bbb2873fa2f6d414ea00, CC0 1.0 (legalcode URL), release date 2026-10-03, and the same download and .md5 URLs."
         - url: "https://drops.dagstuhl.de/entities/collection/10.4230/dblp.xml"
           retrieved: "2026-10-18"
           fact: "Monthly snapshot releases. Latest is October 2026, DOI 10.4230/dblp.xml.2026-10-03. Collection license CC0 v1.0."
@@ -207,7 +210,10 @@ datasets:
       graph window. Plus every www homepages/ person record that names an author of a kept
       record. The prefixes and window are configuration, not constants. Extract with
       sample-extract.sh dblp-xml after a full, checksum-verified download. The full corpus is
-      ingested only after a human approves the run.
+      ingested only after a human approves the run. First realization: input set dblp-real-10k
+      (input_sets below), extracted with sample-extract.sh dblp-filter (venue prefixes, types
+      article and inproceedings, years 2015..2025). It omits www person records, because the
+      Hadoop parser rejects them as unsupported-record-type.
     schema: "datasets/schemas/dblp.md"
     linkage_keys:
       - key: dblp_key
@@ -885,7 +891,85 @@ excluded_candidates:
     evidence_urls:
       - "https://paperswithcode.com/about"
 
+# Committed input sets for scripts/run-bounded-pipeline.sh (SCHOLARCHAIN_PIPELINE_INPUT_SET=<id>).
+# Each id has datasets/input-sets/<id>.tsv in the format of scripts/lib/pipeline-gates.sh
+# (pg_parse_input_set). validate_datasets.py applies the same rules. It checks that sample-backed
+# objects equal the committed sample bytes, and it reports PENDING objects. status ready means
+# every object has a real size and sha256.
+input_sets:
+  - id: dblp-real-10k
+    status: pending-extract
+    manifest: "datasets/input-sets/dblp-real-10k.tsv"
+    snapshot: "dblp-2026-10-03-tcs-v1"
+    added: "2026-11-27"
+    purpose: >-
+      Phase 15 Track 2: show the bounded EMR pipeline processing real data. A real dblp excerpt
+      of about 10,000 publications replaces the 7 synthetic dblp records of sample-v1.
+    approval_note: >-
+      The Phase 15 Track 2 work order (2026-11-27) relays the human decision "go" on a 10k
+      real-data run, deadline 11/29. The human records it in docs/agent-runs/phase-15/human-gate.md
+      (that file is human-only). It was not recorded there on 2026-11-27, when
+      dataset-engineer checked.
+    license: >-
+      dblp excerpt: CC0-1.0 (dblp release dblp-2026-10-03, DOI 10.4230/dblp.xml.2026-10-03,
+      license verified on https://drops.dagstuhl.de/entities/artifact/10.4230/dblp.xml.2026-10-03
+      on 2026-11-27). Redistribution permitted. ScholarChain cites dblp and the release DOI. The
+      dtd and the source objects are the committed samples (CC0-1.0, see sample_policy).
+    objects:
+      dblp-xml: >-
+        samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml
+        (plain XML, not gzip, so Hadoop can split it; size and sha256 PENDING until the extract runs).
+        It is not committed. It lives outside the repository and in the sample mirror only,
+        because it is larger than the 65536-byte repository sample limit.
+      dblp-dtd: "samples/dblp/manifest_version=1/dblp.dtd (already in the mirror for sample-v1; equals datasets/samples/dblp/dblp.dtd)"
+      sources: >-
+        The four committed synthetic samples already in the mirror (openalex, crossref,
+        opencitations, arxiv). They have no real counterpart in this set. Their DOIs use the
+        Crossref test prefix 10.5555, so they join no real dblp record. Enrichment joins are not
+        demonstrated by this set.
+    dblp_selection:
+      source_file: "dblp-2026-10-03.xml.gz"
+      source_md5: "cbd329100ea1bbb2873fa2f6d414ea00"
+      prefixes_file: "datasets/input-sets/dblp-real-10k.prefixes.txt"
+      types: [article, inproceedings]
+      year_min: 2015
+      year_max: 2025
+      max_records: 12000
+      max_est_candidates: 400000
+      rule: >-
+        Every article and inproceedings record whose key starts with a prefix listed in
+        dblp-real-10k.prefixes.txt (STOC, FOCS, SODA, ICALP, ITCS, ESA, STACS, APPROX/RANDOM) and
+        whose year is 2015..2025, the bounded-dev Spark graph window. Nothing is sampled or
+        truncated: if more than max_records match, the extractor writes nothing. www person
+        records are not included, because the Hadoop parser rejects them as
+        unsupported-record-type.
+      rationale: >-
+        One coherent research community gives a connected coauthor graph. Theory papers have
+        few authors (estimated, not measured), which keeps author-mention blocks, and so the
+        Job 5 candidates that ResolveMain holds in memory, moderate. max_est_candidates makes the
+        extractor refuse an extract whose estimated candidates exceed 400000. That ceiling is a
+        dataset-engineer assumption for entity-resolution-engineer to confirm.
+      command: >-
+        bash datasets/scripts/sample-extract.sh dblp-filter
+        --input "$SCHOLARCHAIN_DATA_DIR/dblp/dblp-2026-10-03.xml.gz"
+        --prefixes datasets/input-sets/dblp-real-10k.prefixes.txt --year-min 2015 --year-max 2025
+        --max-records 12000 --max-est-candidates 400000
+        --out "$SCHOLARCHAIN_DATA_DIR/input-sets/dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml"
+    expected_counts: >-
+      Unknown until the extract runs. Record counts by type, year, and venue, author mentions,
+      and the blocking-candidate estimate come from the extractor's action=stats lines. They are
+      to be recorded here, and the size and sha256 filled in the TSV, before status becomes ready.
+      Hadoop check: Job 1 accepted works should equal the extract's records, with no rejections
+      expected. Open question Q-dblp-real-10k-extract.
+    privacy_notes:
+      - "Real author names and ORCID iDs as dblp carries them (CC0 public bibliographic data; HD-03-01 applies: no ORCID registry enrichment)."
+      - "No www person records, so no affiliation notes or homepage URLs are included."
+
 open_questions:
+  - id: Q-dblp-real-10k-extract
+    status: open
+    owner: dataset-engineer
+    question: "Input set dblp-real-10k: the extract's record counts, size, sha256, and blocking-candidate estimate are unknown until the human downloads dblp-2026-10-03.xml.gz and runs the recorded sample-extract.sh dblp-filter command. Do the venue prefixes match dblp's key scheme (the extractor warns on a prefix with no record), and does the dump keep one record start per line (it refuses otherwise)?"
   - id: Q-openalex-snapshot-pin
     status: open
     owner: dataset-engineer

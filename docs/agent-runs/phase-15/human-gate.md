@@ -58,3 +58,4 @@ NOW, focus on closing up Phase 15 AS MUCH as possible before completing Phase 16
 Done well so far with watching budget and starting with local experiments and test data before running pipelines --> VERY inline with my current strategy
 AI code has worked well for handling errors quickly, improving skills with prompt engineering and watching time limit of phase runs to not use as many tokens and allocate time and overall project progress
 
+- Phase 15 extension approved (2026-11-27): full coverage of experiments A-F. Approves: Spark-on-EMR via a Scala 2.13 Spark bootstrap; real DBLP 10k input set; NAT on for the EMR window; aws runtime mode with Neptune, S3 Vectors, Bedrock embeddings and LLM, SQS with DLQ, and embedding-worker autoscaling (extras X1, X3). Additional cost bound USD 12 (estimated 6-10). Checkpoint 2026-11-28 evening: stop the aws-mode chain if no results.

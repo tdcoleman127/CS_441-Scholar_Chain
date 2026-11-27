@@ -12,7 +12,12 @@ institution-level-only decision, confirmation_download blocks (including the hum
 max_bytes bound that every full-tier sources.tsv artifact needs, and a chosen_file that matches
 its sources.tsv row),
 the Crossref REST-only access path, and linkage-key namespaces against the core IdNamespace
-wire names (warning when modules/core does not yet define a namespace the manifest uses). Exit code 0 on pass, 1 on any failure, 2 on a usage
+wire names (warning when modules/core does not yet define a namespace the manifest uses).
+Input sets (datasets/input-sets/<name>.tsv, read by scripts/run-bounded-pipeline.sh): the same
+format rules as pg_parse_input_set in scripts/lib/pipeline-gates.sh, one manifest input_sets entry
+per file, sample-backed objects equal to the committed sample bytes, and the dblp selection rule.
+A "PENDING<TAB>PENDING" size and digest pair is reported as a warning (the pipeline gate refuses
+it, so a pending set cannot run). Exit code 0 on pass, 1 on any failure, 2 on a usage
 or environment error. Needs Python 3.8+ and PyYAML; nothing else, and no network access.
 """
 
@@ -65,6 +70,19 @@ CONFIRMATION_STATUSES = {"approved-in-principle-not-run", "run"}
 # the agent that fixed it, and the observed evidence (command, observation, date).
 OWNER_FIX = "owner-fix"
 SOURCES_TSV = os.path.join("datasets", "scripts", "sources.tsv")
+# Input-set manifests: rules copied from scripts/lib/pipeline-gates.sh (pg_parse_input_set, owned by
+# infra-engineer). Keep in sync by review; run-tests.sh exercises each rule.
+INPUT_SET_DIR = os.path.join("datasets", "input-sets")
+INPUT_SET_MAX_BYTES = 536870912
+INPUT_SET_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,47}$")
+INPUT_SET_KEY_RE = re.compile(r"^samples/[A-Za-z0-9._=/-]+/[A-Za-z0-9._=-]+$")
+INPUT_SET_SNAPSHOT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+INPUT_SET_BYTES_RE = re.compile(r"^[1-9][0-9]{0,11}$")
+INPUT_SET_STATUSES = {"pending-extract", "ready"}
+SAMPLE_KEY_RE = re.compile(r"^samples/([a-z0-9-]+)/manifest_version=1/([A-Za-z0-9._-]+)$")
+DBLP_PREFIX_RE = re.compile(r"^(conf|journals)/[A-Za-z0-9_-]+/$")
+DBLP_PUB_TYPES = {"article", "inproceedings", "proceedings", "book", "incollection", "phdthesis", "mastersthesis"}
+PENDING_FIELD = "PENDING"
 
 
 class Report:
@@ -361,6 +379,7 @@ def validate(root: str) -> Report:
 
     validate_decisions(m, datasets, excl, rep)
     validate_full_bounds(root, m, datasets, rep)
+    validate_input_sets(root, m, rep)
     check_core_namespaces(root, used_namespaces, rep)
 
     unknowns: list[str] = []
@@ -426,6 +445,149 @@ def validate_full_bounds(root: str, m: dict, datasets: list, rep: Report) -> Non
                       and is_https(cf.get("evidence_url")),
                       f"{did}: confirmation_download.chosen_file {cf.get('name')!r} matches a full-tier sources.tsv row "
                       f"(name, listed_bytes, md5, url), fits max_bytes, and cites an https evidence_url")
+
+
+def parse_input_set(path: str) -> tuple[str | None, dict]:
+    """Mirror of pg_parse_input_set. Returns (first problem or None, parsed fields).
+
+    Fields: snapshot, dtd, dblp (keys), sources (keys), entries (key -> (bytes, sha256)), pending
+    (keys whose size and digest are both PENDING), total (bytes of non-pending objects).
+    """
+    out: dict = {"snapshot": None, "dtd": None, "dblp": [], "sources": [], "entries": {}, "pending": [], "total": 0}
+    dblp_dir = None
+    with open(path, encoding="utf-8", newline="") as f:
+        lines = f.read().split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    for n, line in enumerate(lines, 1):
+        if line.endswith("\r"):
+            line = line[:-1]
+        if not line or line.startswith("#"):
+            continue
+        # bash: IFS=$'\t' read -r -a; a tab is IFS whitespace, so runs collapse and ends are trimmed.
+        fields = [x for x in line.split("\t") if x != ""]
+        kind = fields[0] if fields else ""
+        if kind == "snapshot":
+            if len(fields) != 2 or out["snapshot"] is not None:
+                return f'line {n}: need exactly one "snapshot<TAB><id>" line', out
+            if not INPUT_SET_SNAPSHOT_RE.match(fields[1]) or ".." in fields[1]:
+                return f"line {n}: invalid snapshot ID", out
+            out["snapshot"] = fields[1]
+            continue
+        if len(fields) != 4:
+            return f"line {n}: expected 4 tab-separated fields", out
+        key, size, sha = fields[1], fields[2], fields[3]
+        if not INPUT_SET_KEY_RE.match(key) or ".." in key:
+            return f"line {n}: key must be under samples/ with safe characters: {key}", out
+        if any(seg in ("", ".", "..") for seg in key.split("/")):
+            return f'line {n}: key has an empty, "." or ".." segment: {key}', out
+        pending = size == PENDING_FIELD and sha == PENDING_FIELD
+        if not pending:
+            if not INPUT_SET_BYTES_RE.match(size):
+                return f"line {n}: invalid byte count", out
+            if not HEX_RE["sha256"].match(sha):
+                return f"line {n}: invalid sha256", out
+        if kind == "dblp-xml":
+            d = key.rsplit("/", 1)[0]
+            if dblp_dir is not None and dblp_dir != d:
+                return f"line {n}: every dblp-xml object must be in one directory", out
+            dblp_dir = d
+            out["dblp"].append(key)
+        elif kind == "dblp-dtd":
+            if out["dtd"] is not None:
+                return f"line {n}: more than one dblp-dtd line", out
+            out["dtd"] = key
+        elif kind == "source":
+            out["sources"].append(key)
+        else:
+            return f"line {n}: unknown kind {kind}", out
+        if key in out["entries"]:
+            return f"line {n}: duplicate key {key}", out
+        out["entries"][key] = (size, sha)
+        if pending:
+            out["pending"].append(key)
+        else:
+            out["total"] += int(size)
+    if out["snapshot"] is None or out["dtd"] is None:
+        return "manifest needs one snapshot line and one dblp-dtd line", out
+    if not 1 <= len(out["dblp"]) <= 8:
+        return "manifest needs 1..8 dblp-xml lines", out
+    if not 1 <= len(out["sources"]) <= 8:
+        return "manifest needs 1..8 source lines", out
+    if out["total"] > INPUT_SET_MAX_BYTES:
+        return f"input set totals {out['total']} bytes, over the cap {INPUT_SET_MAX_BYTES}", out
+    return None, out
+
+
+def validate_input_sets(root: str, m: dict, rep: Report) -> None:
+    """datasets/input-sets/<name>.tsv files and the manifest input_sets entries that describe them."""
+    entries = m.get("input_sets") or []
+    if not rep.check(isinstance(entries, list) and all(isinstance(e, dict) for e in entries),
+                     "input_sets is a list of mappings"):
+        return
+    by_id = {e.get("id"): e for e in entries}
+    rep.check(len(by_id) == len(entries), "input set ids are unique")
+    idir = os.path.join(root, INPUT_SET_DIR)
+    files = sorted(fn[:-4] for fn in os.listdir(idir) if fn.endswith(".tsv")) if os.path.isdir(idir) else []
+    for name in files:
+        rep.check(name in by_id, f"input set file datasets/input-sets/{name}.tsv has a manifest input_sets entry")
+    rows = read_sources(root) or []
+    dblp_full = {r[7]: r for r in rows if len(r) == 8 and r[0] == "dblp" and r[2] == "full"}
+    for iid, e in by_id.items():
+        rel = f"datasets/input-sets/{iid}.tsv"
+        rep.check(isinstance(iid, str) and bool(INPUT_SET_NAME_RE.match(iid)) and iid != "sample-v1",
+                  f"input set {iid}: id is a valid SCHOLARCHAIN_PIPELINE_INPUT_SET name (not the built-in sample-v1)")
+        rep.check(e.get("manifest") == rel, f"input set {iid}: manifest is {rel}")
+        path = os.path.join(root, rel)
+        if not rep.check(os.path.isfile(path), f"input set {iid}: {rel} exists"):
+            continue
+        err, p = parse_input_set(path)
+        if not rep.check(err is None, f"input set {iid}: {rel} passes the pipeline input-set rules"
+                                      f"{(' (' + err + ')') if err else ''}"):
+            continue
+        rep.check(e.get("snapshot") == p["snapshot"],
+                  f"input set {iid}: manifest snapshot {e.get('snapshot')!r} equals the file's snapshot {p['snapshot']!r}")
+        status = e.get("status")
+        rep.check(status in INPUT_SET_STATUSES and (status == "ready") == (not p["pending"]),
+                  f"input set {iid}: status {status!r} is 'ready' exactly when no object is PENDING ({len(p['pending'])} pending)")
+        for key in p["pending"]:
+            rep.warn(f"input set {iid}: {key} size and sha256 are PENDING; the pipeline gate refuses the set until they are filled")
+        for key, (size, sha) in p["entries"].items():
+            sm = SAMPLE_KEY_RE.match(key)
+            local = os.path.join(root, "datasets", "samples", sm.group(1), sm.group(2)) if sm else None
+            if local and os.path.isfile(local):
+                with open(local, "rb") as f:
+                    data = f.read()
+                rep.check(size == str(len(data)) and sha == hashlib.sha256(data).hexdigest(),
+                          f"input set {iid}: {key} size and sha256 equal the committed sample datasets/samples/{sm.group(1)}/{sm.group(2)}")
+        validate_dblp_selection(root, iid, e.get("dblp_selection"), dblp_full, rep)
+
+
+def validate_dblp_selection(root: str, iid: str, sel: object, dblp_full: dict, rep: Report) -> None:
+    if not rep.check(isinstance(sel, dict), f"input set {iid}: dblp_selection is recorded"):
+        return
+    assert isinstance(sel, dict)
+    pf = sel.get("prefixes_file")
+    pfull = os.path.join(root, str(pf)) if isinstance(pf, str) else ""
+    ok = isinstance(pf, str) and pf.startswith("datasets/input-sets/") and os.path.isfile(pfull)
+    prefixes: list[str] = []
+    if ok:
+        with open(pfull, encoding="utf-8") as f:
+            prefixes = [ln.strip() for ln in f if ln.strip() and not ln.startswith("#")]
+        ok = bool(prefixes) and all(DBLP_PREFIX_RE.match(x) for x in prefixes) and len(set(prefixes)) == len(prefixes)
+    rep.check(ok, f"input set {iid}: dblp_selection.prefixes_file {pf!r} lists distinct conf/<x>/ or journals/<x>/ prefixes")
+    ymin, ymax = sel.get("year_min"), sel.get("year_max")
+    rep.check(isinstance(ymin, int) and isinstance(ymax, int) and 1900 <= ymin <= ymax <= 2100,
+              f"input set {iid}: dblp_selection years {ymin!r}..{ymax!r} are integers in order")
+    types = sel.get("types")
+    rep.check(isinstance(types, list) and bool(types) and set(types) <= DBLP_PUB_TYPES,
+              f"input set {iid}: dblp_selection.types are dblp publication types")
+    mr = sel.get("max_records")
+    rep.check(isinstance(mr, int) and 1 <= mr <= 20000, f"input set {iid}: dblp_selection.max_records {mr!r} is within the sample-extract cap 20000")
+    src = sel.get("source_file")
+    row = dblp_full.get(src)
+    rep.check(row is not None and sel.get("source_md5") == row[5] and row[4] == "md5",
+              f"input set {iid}: dblp_selection.source_file {src!r} and source_md5 match a full-tier dblp sources.tsv row")
 
 
 def check_core_namespaces(root: str, used: set[str], rep: Report) -> None:
