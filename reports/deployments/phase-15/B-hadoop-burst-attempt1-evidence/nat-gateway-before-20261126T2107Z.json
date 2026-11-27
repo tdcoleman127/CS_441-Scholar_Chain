@@ -1,0 +1,51 @@
+{
+    "NatGateways": [
+        {
+            "CreateTime": "2026-11-26T01:58:55+00:00",
+            "NatGatewayAddresses": [
+                {
+                    "AllocationId": "eipalloc-07e58c8bc795216da",
+                    "NetworkInterfaceId": "eni-06cb1ccf2f08677a3",
+                    "PrivateIp": "10.42.2.63",
+                    "PublicIp": "34.195.40.35",
+                    "AssociationId": "eipassoc-0d8ce6890fa11261f",
+                    "IsPrimary": true,
+                    "Status": "succeeded"
+                }
+            ],
+            "NatGatewayId": "nat-064f7c6b60f3b4a9d",
+            "State": "available",
+            "SubnetId": "subnet-0228b6a6422409c71",
+            "VpcId": "vpc-0885632b4f2552bf4",
+            "Tags": [
+                {
+                    "Key": "scholarchain:managed-by",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "scholarchain:environment",
+                    "Value": "dev"
+                },
+                {
+                    "Key": "scholarchain:project",
+                    "Value": "scholarchain"
+                },
+                {
+                    "Key": "scholarchain:cost-center",
+                    "Value": "cs441-course"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-dev-nat-data-egress"
+                },
+                {
+                    "Key": "scholarchain:owner",
+                    "Value": "infra-engineer"
+                }
+            ],
+            "ConnectivityType": "public",
+            "AvailabilityMode": "zonal",
+            "AttachedAppliances": []
+        }
+    ]
+}

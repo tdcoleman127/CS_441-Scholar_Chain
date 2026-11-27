@@ -1,0 +1,47 @@
+{
+    "Label": "CoreNodesRunning",
+    "Datapoints": [
+        {
+            "Timestamp": "2026-11-26T15:25:00-06:00",
+            "Minimum": 3.0,
+            "Maximum": 3.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:30:00-06:00",
+            "Minimum": 2.0,
+            "Maximum": 3.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:35:00-06:00",
+            "Minimum": 2.0,
+            "Maximum": 2.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:40:00-06:00",
+            "Minimum": 2.0,
+            "Maximum": 2.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:45:00-06:00",
+            "Minimum": 2.0,
+            "Maximum": 2.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:15:00-06:00",
+            "Minimum": 2.0,
+            "Maximum": 2.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:20:00-06:00",
+            "Minimum": 2.0,
+            "Maximum": 3.0,
+            "Unit": "Count"
+        }
+    ]
+}

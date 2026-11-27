@@ -1,0 +1,170 @@
+{
+    "Cluster": {
+        "Id": "j-02986293U4DC4WG2PAH3",
+        "Name": "scholarchain-dev-pipeline-dev-hadoop-b383a5f8005a-a538d9cca8460fae",
+        "Status": {
+            "State": "WAITING",
+            "StateChangeReason": {
+                "Message": "Cluster ready after last step completed."
+            },
+            "Timeline": {
+                "CreationDateTime": "2026-11-26T15:09:32.523000-06:00",
+                "ReadyDateTime": "2026-11-26T15:14:19.819000-06:00"
+            }
+        },
+        "Ec2InstanceAttributes": {
+            "Ec2SubnetId": "subnet-01edde550704eefd1",
+            "RequestedEc2SubnetIds": [
+                "subnet-01edde550704eefd1"
+            ],
+            "Ec2AvailabilityZone": "us-east-1a",
+            "RequestedEc2AvailabilityZones": [],
+            "IamInstanceProfile": "scholarchain-dev-emr-instance",
+            "EmrManagedMasterSecurityGroup": "sg-0bc9193e2766efae3",
+            "EmrManagedSlaveSecurityGroup": "sg-0e06e29d543adc2ea",
+            "ServiceAccessSecurityGroup": "sg-0df0f099799cbb7a1"
+        },
+        "InstanceCollectionType": "INSTANCE_GROUP",
+        "LogUri": "s3n://scholarchain-dev-logs-<account>/logs/emr/",
+        "ReleaseLabel": "emr-7.14.0",
+        "AutoTerminate": false,
+        "TerminationProtected": false,
+        "UnhealthyNodeReplacement": true,
+        "VisibleToAllUsers": true,
+        "Applications": [
+            {
+                "Name": "Hadoop",
+                "Version": "3.4.2"
+            },
+            {
+                "Name": "Spark",
+                "Version": "3.5.8"
+            }
+        ],
+        "Tags": [
+            {
+                "Key": "scholarchain:managed-by",
+                "Value": "terraform"
+            },
+            {
+                "Key": "for-use-with-amazon-emr-managed-policies",
+                "Value": "true"
+            },
+            {
+                "Key": "scholarchain:environment",
+                "Value": "dev"
+            },
+            {
+                "Key": "scholarchain:project",
+                "Value": "scholarchain"
+            },
+            {
+                "Key": "scholarchain:cost-center",
+                "Value": "cs441-course"
+            },
+            {
+                "Key": "scholarchain:owner",
+                "Value": "infra-engineer"
+            }
+        ],
+        "ServiceRole": "scholarchain-dev-emr-service",
+        "NormalizedInstanceHours": 0,
+        "MasterPublicDnsName": "ip-10-42-71-237.ec2.internal",
+        "Configurations": [],
+        "ScaleDownBehavior": "TERMINATE_AT_TASK_COMPLETION",
+        "KerberosAttributes": {},
+        "ClusterArn": "arn:aws:elasticmapreduce:us-east-1:<account>:cluster/j-02986293U4DC4WG2PAH3",
+        "StepConcurrencyLevel": 1,
+        "PlacementGroups": [],
+        "OSReleaseLabel": "2023.12.20261117.0",
+        "SessionEnabled": false,
+        "BootstrapActions": [],
+        "InstanceGroups": [
+            {
+                "Id": "ig-0849897DA8NN0AFWWCI",
+                "Name": "primary",
+                "Market": "ON_DEMAND",
+                "InstanceGroupType": "MASTER",
+                "InstanceType": "m5.xlarge",
+                "RequestedInstanceCount": 1,
+                "RunningInstanceCount": 1,
+                "Status": {
+                    "State": "RUNNING",
+                    "StateChangeReason": {
+                        "Message": ""
+                    },
+                    "Timeline": {
+                        "CreationDateTime": "2026-11-26T15:09:32.553000-06:00",
+                        "ReadyDateTime": "2026-11-26T15:13:32.812000-06:00"
+                    }
+                },
+                "Configurations": [],
+                "ConfigurationsVersion": 0,
+                "LastSuccessfullyAppliedConfigurations": [],
+                "LastSuccessfullyAppliedConfigurationsVersion": 0,
+                "EbsBlockDevices": [
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        },
+                        "Device": "/dev/sdb"
+                    },
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        },
+                        "Device": "/dev/sdc"
+                    }
+                ],
+                "ShrinkPolicy": {}
+            },
+            {
+                "Id": "ig-09521041D1TAEEM4GRLW",
+                "Name": "core",
+                "Market": "ON_DEMAND",
+                "InstanceGroupType": "CORE",
+                "InstanceType": "m5.xlarge",
+                "RequestedInstanceCount": 2,
+                "RunningInstanceCount": 3,
+                "Status": {
+                    "State": "RESIZING",
+                    "StateChangeReason": {
+                        "Message": "Shrinking instance group"
+                    },
+                    "Timeline": {
+                        "CreationDateTime": "2026-11-26T15:09:32.553000-06:00",
+                        "ReadyDateTime": "2026-11-26T15:14:19.819000-06:00"
+                    }
+                },
+                "Configurations": [],
+                "ConfigurationsVersion": 0,
+                "LastSuccessfullyAppliedConfigurations": [],
+                "LastSuccessfullyAppliedConfigurationsVersion": 0,
+                "EbsBlockDevices": [
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        },
+                        "Device": "/dev/sdb"
+                    },
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        },
+                        "Device": "/dev/sdc"
+                    }
+                ],
+                "ShrinkPolicy": {
+                    "InstanceResizePolicy": {
+                        "InstancesToTerminate": [],
+                        "InstancesToProtect": []
+                    }
+                }
+            }
+        ]
+    }
+}

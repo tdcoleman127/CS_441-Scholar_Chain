@@ -1,0 +1,53 @@
+{
+    "Label": "ContainerPending",
+    "Datapoints": [
+        {
+            "Timestamp": "2026-11-26T15:25:00-06:00",
+            "Average": 30.868852459016395,
+            "Maximum": 142.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:30:00-06:00",
+            "Average": 0.0,
+            "Maximum": 0.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:35:00-06:00",
+            "Average": 0.0,
+            "Maximum": 0.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:40:00-06:00",
+            "Average": 0.0,
+            "Maximum": 0.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:10:00-06:00",
+            "Average": 0.0,
+            "Maximum": 0.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:45:00-06:00",
+            "Average": 0.0,
+            "Maximum": 0.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:15:00-06:00",
+            "Average": 7.983606557377049,
+            "Maximum": 23.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-26T15:20:00-06:00",
+            "Average": 17.18032786885246,
+            "Maximum": 56.0,
+            "Unit": "Count"
+        }
+    ]
+}

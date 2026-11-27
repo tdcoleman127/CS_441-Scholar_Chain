@@ -1,0 +1,53 @@
+{
+    "Label": "YARNMemoryAvailablePercentage",
+    "Datapoints": [
+        {
+            "Timestamp": "2026-11-26T15:45:00-06:00",
+            "Average": 100.0,
+            "Minimum": 100.0,
+            "Unit": "Percent"
+        },
+        {
+            "Timestamp": "2026-11-26T15:40:00-06:00",
+            "Average": 100.0,
+            "Minimum": 100.0,
+            "Unit": "Percent"
+        },
+        {
+            "Timestamp": "2026-11-26T15:15:00-06:00",
+            "Average": 16.598360655737704,
+            "Minimum": 0.0,
+            "Unit": "Percent"
+        },
+        {
+            "Timestamp": "2026-11-26T15:10:00-06:00",
+            "Average": 100.0,
+            "Minimum": 100.0,
+            "Unit": "Percent"
+        },
+        {
+            "Timestamp": "2026-11-26T15:25:00-06:00",
+            "Average": 42.896174863387984,
+            "Minimum": 0.0,
+            "Unit": "Percent"
+        },
+        {
+            "Timestamp": "2026-11-26T15:20:00-06:00",
+            "Average": 4.508196721311475,
+            "Minimum": 0.0,
+            "Unit": "Percent"
+        },
+        {
+            "Timestamp": "2026-11-26T15:35:00-06:00",
+            "Average": 100.0,
+            "Minimum": 100.0,
+            "Unit": "Percent"
+        },
+        {
+            "Timestamp": "2026-11-26T15:30:00-06:00",
+            "Average": 100.0,
+            "Minimum": 100.0,
+            "Unit": "Percent"
+        }
+    ]
+}
