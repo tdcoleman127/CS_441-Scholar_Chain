@@ -1,0 +1,4 @@
+label,utc_start,key,body_variant,http_status,idempotent_replayed,query_id,answer_status,error_code,body_sha256,latency_ms
+r1,2026-11-28T03:44:12.583Z,f3-p15-f-idempotency-20261128T031713Z-135dafb11f34,A,200,absent,qry-56b518dce15ed9fbcbc11969fa037db7,ANSWERED,none,76ff2b88af37aaf0412190d620a975d60a2a1e685dcfe24ba970688650aa08b5,1460.639
+r2,2026-11-28T03:44:15.359Z,f3-p15-f-idempotency-20261128T031713Z-135dafb11f34,A,200,true,qry-56b518dce15ed9fbcbc11969fa037db7,ANSWERED,none,76ff2b88af37aaf0412190d620a975d60a2a1e685dcfe24ba970688650aa08b5,107.401
+r3,2026-11-28T03:44:16.782Z,f3-p15-f-idempotency-20261128T031713Z-135dafb11f34,B,409,absent,none,n/a,IDEMPOTENCY_CONFLICT,fb49047c6fac650422fb21ed1255a93d4f6ec343a486ceeb0fb3131c3be5576b,106.403

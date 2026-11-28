@@ -1,0 +1,16 @@
+{
+  "schema": "scholarchain-experiment/v1",
+  "id": "p15-f-idempotency-after-restart",
+  "description": "Phase 15 F idempotency after the task replacement: the same three requests reusing the key of the newest sealed p15-f-idempotency run (read from its probe.csv), run after p15-f-recovery-task-stop, to see whether the in-memory key store survived; cost share 0.05",
+  "kind": "failure-recovery",
+  "environment": "dev",
+  "command": "load-tests/idempotency-probe.sh",
+  "args": ["--key-from=p15-f-idempotency"],
+  "max_duration_seconds": 120,
+  "max_concurrency": 1,
+  "max_cost_usd": 0.05,
+  "outputs": ["probe.csv", "summary.txt", "key-source.txt", "response-r1.json", "response-r2.json", "response-r3.json", "headers-r1.txt", "headers-r2.txt", "headers-r3.txt"],
+  "aws_access": "read-only",
+  "metric_queries": "experiments/phase-15/metrics/query-load.json",
+  "dataset_snapshot": "fixture-localfixture"
+}
