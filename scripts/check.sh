@@ -597,6 +597,9 @@ pg_tests() {
     "$(grep -cF 'pg_definition_has_spark_bootstrap "$WORK_DIR/definition.json" "$SPARK_DIST_URI"' "$rbp") $(grep -cF 's3_head "$SPARK_DIST_URI"' "$rbp")"
   pg_expect "wiring: execution input carries sparkScala213Bootstrap" 1 "$(grep -cF '"sparkScala213Bootstrap":%s}' "$rbp")"
   pg_expect "wiring: no hardcoded EMR spark-submit array left" 0 "$(grep -cE '^    "spark-submit" "--deploy-mode"' "$rbp")"
+  # A-real fix: k-core round bound raised from 20 to 200 (bounded) and passed to PartB.
+  pg_expect "kcore: bounded max rounds 200" 1 "$(grep -cx 'readonly SPARK_KCORE_MAX_ROUNDS=200' "$rbp")"
+  pg_expect "kcore: passed as --kcore-max-rounds" 1 "$(grep -cF '"--kcore-max-rounds" "$SPARK_KCORE_MAX_ROUNDS"' "$rbp")"
 
   m="PG-RESULT pass=$pass fail=$fail"
   marker "$m"
