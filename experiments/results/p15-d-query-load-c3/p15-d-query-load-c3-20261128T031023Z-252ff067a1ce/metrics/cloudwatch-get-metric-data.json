@@ -1,0 +1,151 @@
+{
+    "MetricDataResults": [
+        {
+            "Id": "ecsmem",
+            "Label": "ECS MemoryUtilization AWS/ECS scholarchain-dev scholarchain-dev-api MemoryUtilization",
+            "Timestamps": [
+                "2026-11-27T21:05:00-06:00",
+                "2026-11-27T21:06:00-06:00",
+                "2026-11-27T21:07:00-06:00",
+                "2026-11-27T21:08:00-06:00",
+                "2026-11-27T21:09:00-06:00",
+                "2026-11-27T21:10:00-06:00",
+                "2026-11-27T21:11:00-06:00"
+            ],
+            "Values": [
+                22.94921875,
+                22.94921875,
+                22.94921875,
+                22.94921875,
+                22.94921875,
+                22.94921875,
+                22.965494791666668
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "albtarget4xx",
+            "Label": "HTTPCode_Target_4XX_Count AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e HTTPCode_Target_4XX_Count",
+            "Timestamps": [
+                "2026-11-27T21:10:00-06:00",
+                "2026-11-27T21:11:00-06:00"
+            ],
+            "Values": [
+                407.0,
+                662.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "ecscpu",
+            "Label": "ECS CPUUtilization AWS/ECS scholarchain-dev scholarchain-dev-api CPUUtilization",
+            "Timestamps": [
+                "2026-11-27T21:05:00-06:00",
+                "2026-11-27T21:06:00-06:00",
+                "2026-11-27T21:07:00-06:00",
+                "2026-11-27T21:08:00-06:00",
+                "2026-11-27T21:09:00-06:00",
+                "2026-11-27T21:10:00-06:00",
+                "2026-11-27T21:11:00-06:00"
+            ],
+            "Values": [
+                0.21591655413309732,
+                0.21719545125961304,
+                0.2224542796611786,
+                0.22565713028113046,
+                0.219827006260554,
+                1.696761389573415,
+                3.4100473721822104
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "albp50",
+            "Label": "TargetResponseTime p50 AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e TargetResponseTime p50",
+            "Timestamps": [
+                "2026-11-27T21:10:00-06:00",
+                "2026-11-27T21:11:00-06:00"
+            ],
+            "Values": [
+                0.0007465222464205141,
+                0.0007528938614670881
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "albp95",
+            "Label": "TargetResponseTime p95 AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e TargetResponseTime p95",
+            "Timestamps": [
+                "2026-11-27T21:10:00-06:00",
+                "2026-11-27T21:11:00-06:00"
+            ],
+            "Values": [
+                0.003160931278934759,
+                0.003184096840616911
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "ecstasks",
+            "Label": "RunningTaskCount (Container Insights; empty if not enabled) ECS/ContainerInsights scholarchain-dev scholarchain-dev-api RunningTaskCount",
+            "Timestamps": [
+                "2026-11-27T21:05:00-06:00",
+                "2026-11-27T21:06:00-06:00",
+                "2026-11-27T21:07:00-06:00",
+                "2026-11-27T21:08:00-06:00",
+                "2026-11-27T21:09:00-06:00",
+                "2026-11-27T21:10:00-06:00",
+                "2026-11-27T21:11:00-06:00",
+                "2026-11-27T21:12:00-06:00"
+            ],
+            "Values": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "albrequests",
+            "Label": "RequestCount AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e RequestCount",
+            "Timestamps": [
+                "2026-11-27T21:05:00-06:00",
+                "2026-11-27T21:06:00-06:00",
+                "2026-11-27T21:07:00-06:00",
+                "2026-11-27T21:08:00-06:00",
+                "2026-11-27T21:09:00-06:00",
+                "2026-11-27T21:10:00-06:00",
+                "2026-11-27T21:11:00-06:00"
+            ],
+            "Values": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                489.0,
+                782.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "albp99",
+            "Label": "TargetResponseTime p99 AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e TargetResponseTime p99",
+            "Timestamps": [
+                "2026-11-27T21:10:00-06:00",
+                "2026-11-27T21:11:00-06:00"
+            ],
+            "Values": [
+                0.004015849755095403,
+                0.004149811466461781
+            ],
+            "StatusCode": "Complete"
+        }
+    ],
+    "Messages": []
+}

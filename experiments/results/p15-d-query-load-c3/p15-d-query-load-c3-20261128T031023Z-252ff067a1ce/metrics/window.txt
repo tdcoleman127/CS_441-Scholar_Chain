@@ -1,0 +1,4 @@
+window_start=2026-11-28T03:05:23Z
+window_end=2026-11-28T03:17:59Z
+queries=experiments/phase-15/metrics/query-load.json
+region=us-east-1
