@@ -1,6 +1,6 @@
 # Phase 15 experiment results summary
 
-Owner: experiment-engineer. Written 2026-11-26 from the committed run reports and deployment records; no value below was measured by experiment-engineer itself. All times UTC. All costs are ESTIMATES (not checked against billing). Account IDs are omitted.
+Owner: experiment-engineer. Written 2026-11-26 and updated 2026-11-27 (D results, derived plots, extension manifests, consolidated Limitations section at the end) from the committed run reports and deployment records; no value below was measured by experiment-engineer itself. All times UTC. All costs are ESTIMATES (not checked against billing). Account IDs are omitted.
 
 **Run IDs were filled AFTER the runs (orchestrator decision).** The design called for pre-registered run IDs. Instead run-bounded-pipeline.sh generated them (docs/agent-runs/phase-15/run-A-hadoop-attempt1-deploy-engineer.md, try 1). The `pipeline_run_id` and metrics window in each manifest were copied from the deploy-engineer record after the run. Window rule: record `started_utc` minus 10 min to record `ended_utc` plus 10 min.
 
@@ -25,6 +25,49 @@ Owner: experiment-engineer. Written 2026-11-26 from the committed run reports an
 | NAT window | on 2026-11-26T01:58:55Z (NAT CreateTime); off 2026-11-27 between 04:19:42Z and 04:26:32Z | n/a | about 26.4 h | docs/agent-runs/phase-15/plan-infra-engineer.md, plans 6 and 7 | about 1.30 |
 
 Phase total (estimated, excluding D): about USD 2.33 to 2.36 against the USD 8.00 phase bound. D's cost was not measured. Its marginal cost is ALB request processing for 12,170 requests over about 11 minutes on an already-running ALB and API task, expected to be cents. The range exists because B's 0.52 includes about 0.03 of NAT that is also inside the NAT window's 1.30. Every experiment stayed inside its own bound. B stays inside its 3.00 bound even if the whole NAT window is charged to it.
+
+## Derived plots and tables (reproducible)
+
+Regenerate everything with `bash experiments/phase-15/tools/make-plots.sh`. Check reproducibility with `bash experiments/phase-15/tools/make-plots.sh --check`, which regenerates into a temp directory and compares byte for byte. The tool is `experiments/phase-15/tools/derive_plots.py`, which uses only the Python 3 standard library and writes SVG by hand: no matplotlib, gnuplot, or other new dependency, and the output is deterministic. Which runs are plotted is set in `experiments/phase-15/plots/inputs.tsv`. Figure-specific caveats written from the evidence are in `experiments/phase-15/plots/caveats/`. The tool only reads raw files. From pipeline records it reads only non-identifying keys, so no account digits are copied.
+
+| Figure (experiments/phase-15/plots/) | Shows | Raw source |
+|---|---|---|
+| b-timeline-sample-attempt1.svg (+ .tsv, .caption.txt) | B: CORE requested and running over time, ContainerPending max/avg, YARNMemoryAvailablePercentage min/avg, EMR step boundaries, UTC | reports/deployments/phase-15/B-hadoop-burst-attempt1-evidence/ (timeseries-instance-groups.txt, emr-list-steps.json, cw-*.json) and the B record |
+| d-query-load.svg (+ .tsv, .caption.txt) | D: total and 2xx throughput, and 2xx p50/p95/p99, against clients | experiments/results/p15-d-query-load-c*/<run-id>/summary.txt and run.json; a new level such as c3 is picked up automatically |
+| steps-a5-vs-b-sample.svg (+ .tsv, .caption.txt) | A attempt 5 against B: EMR step durations, and per-job reduce and map-side task LOWER BOUNDS from the S3 output listing | the A attempt-5 and B attempt-1 evidence (emr-list-steps.json, s3-ls-hadoop-output.txt) and records |
+
+Launched map and reduce task counters (TOTAL_LAUNCHED_MAPS and TOTAL_LAUNCHED_REDUCES) were not captured in any evidence. The steps figure therefore shows only a lower bound: the highest part-r index + 1 per job. It shows 2 per job in A attempt 5 and up to 24 in B, which matches the configured 2 and 24 reducers. graph-export shows 8, matching the 8 export partitions in B.
+
+## Phase 15 extension (approved 2026-11-27): manifests written, NOT RUN YET
+
+No result below exists yet. Every value marked FILL-AFTER-RUN is refused by run-experiment.sh until it is filled from the deploy-engineer record.
+
+| Exp | Manifest | Status |
+|---|---|---|
+| A-real hadoop, spark-part-a, spark-part-b | A-baseline/manifest-{hadoop,spark-part-a,spark-part-b}-real.json (input set dblp-real-10k, snapshot dblp-2026-10-03-tcs-v1, 9520 records) | not run |
+| B-real burst | B-burst/manifest-hadoop-burst-real.json | not run |
+| D c3 (4th level) | D-query-load/manifest-c3.json | not run (human) |
+| F1 rerun (Scala 2.13 Spark bootstrap) | F-failure/manifest-f1-rerun-scala213.json | not run |
+| F3 idempotency, F3b after restart | F-failure/manifest-f-idempotency.json, manifest-f-idempotency-after-restart.json (load-tests/idempotency-probe.sh) | not run (human) |
+| F4 recovery (task stop) | F-failure/manifest-f-recovery-task-stop.json (load-tests/recovery-probe.sh) | not run (human) |
+| F5 retry and dead-letter | none | NOT RUN in Phase 15: no SQS adapter or worker exists to consume a poison message |
+| C embedding backlog | none (C-not-run.yaml) | NOT RUN in Phase 15: no embedding consumer, SQS adapter, worker subcommand, or Bedrock embedder |
+| E retrieval modes, live | none (E-not-run.yaml) | NOT RUN in Phase 15: no live Neptune graph store, Bedrock synthesis, or S3 Vectors retrieval in aws mode; E is compared offline in Phase 16 |
+
+C, live E, and F5 are not run because the human decided after the extension approval that aws mode will not be built in Phase 15. The evidence is infra-engineer's inventory of the missing application code (docs/agent-runs/phase-15/ext-plan8-infra-engineer.md, "PART 0 inventory"):
+- the release loader;
+- the Neptune loader client and a live Neptune graph store (UnavailableGraphStore today);
+- the SQS adapter;
+- the worker and load-release subcommands;
+- the Bedrock embedder and synthesis client;
+- S3 Vectors retrieval in aws mode;
+- a JSON-lines copy of the Part B export tables.
+
+Human command blocks for the human-run items:
+- D c3: experiments/phase-15/D-query-load/human-commands.md.
+- F3, F4 (stop-task), F3b, and the captures: experiments/phase-15/F-failure/human-commands.md.
+
+EMR stage variables (hadoop versus Spark stages, snapshot, Spark bootstrap) are in A-baseline/plan.yaml (A_real.configuration_per_stage), B-burst/plan.yaml, and F-failure/plan.yaml (F1_rerun_scala213.configuration).
 
 ## A hadoop (attempt 5, COMPLETED)
 
@@ -212,3 +255,24 @@ Honest-measurement caveats for D:
 - Fixture mode: LocalFixture answers in-process, so there is no Neptune, vector, or LLM latency. The 2xx latency is the fixture answer path, verified per row by answer_status. If abstained_2xx or other_answer_2xx is non-zero, those 2xx rows took a different path; this is reported, not filtered out.
 - Client latency includes the internet path from your machine. ALB TargetResponseTime in metrics/ is the server-side view.
 - run-experiment.sh exports metrics right after each run, with the window ending 5 minutes later. The last minute or two of ALB data may not be published yet at export time.
+
+## Limitations
+
+This is the single consolidated list for every Phase 15 result above. Items marked (extension) may change when the 2026-11-27 extension runs land. Until then, they describe the results as they stand.
+
+1. **Fixture mode.** The runtime answers from the in-process LocalFixture (human decision, option A). D therefore measures no Neptune, S3 Vectors, Bedrock embedding, or LLM latency, and no DynamoDB throttling. The rows of the specification's D metric list that need aws mode (Neptune latency, DynamoDB throttles, vector-query latency, LLM latency) are not measured. C (embedding backlog), live E (retrieval modes), and F5 are NOT RUN in Phase 15. After the extension approval, the human decided not to build aws mode in Phase 15, because the application code it needs does not exist (docs/agent-runs/phase-15/ext-plan8-infra-engineer.md, "PART 0 inventory"). E is compared offline in Phase 16.
+2. **One API task.** Dev runs one api task, and no ECS service scaling policy acted during D. D shows no ECS elasticity. The only demonstrated scale-out and scale-in is EMR managed scaling in B.
+3. **The rate limiter dominates D.** One API key and a per-principal token bucket of 2 req/s with burst 10 cap 2xx throughput at about 2 req/s at every level (2.000, 2.000, 2.008). Most requests above that rate are 429s: 66 %, 93 %, and 96 % at c1, c5, and c10. D measures the limiter and the fixture answer path, not service capacity. The levels are 1, 5, and 10, not the specification's 1/10/50/100. The 4th level (c3) has a manifest but has not run (extension).
+4. **Spark on EMR was blocked.** F1 showed that the Scala 3 / 2.13 jar fails on the EMR 7.14 Scala 2.12 Spark runtime (NoSuchMethodError at PartA.scala:1220), before the config load. A spark-part-a and part-b never ran on EMR, the intended F1 ConfigLoader rejection was not observed, and F2 recovery was not run (extension: a Scala 2.13 Spark bootstrap and the F1 rerun and A-real Spark manifests are prepared; results pending).
+5. **Synthetic data.** Every EMR run so far (A attempt 5, F1, B) used the sample-v1 corpus: 29,249 bytes, 6 records in dblp-sample.xml. B's scale-out came from the burst profile's 24 reducers, not from data volume. No throughput-per-record figure is meaningful at this size (extension: input set dblp-real-10k is ready, with 9520 real DBLP records, 28414 mentions, and an estimated 215272 candidates; the A-real and B-real runs are pending).
+6. **No B0 control.** The B0 null-control run (default profile, NAT on) was not run (human decision). A attempt 5 is an informal default-profile comparison with NAT on, but it ran at a different time and is not a control. B's scale event is therefore attributed to the burst profile by design and by the counters, not by a controlled comparison.
+7. **Container Insights is off.** At commit c0a35cf, the ECS cluster sets containerInsights to disabled, so there is no RunningTaskCount series. D has no ECS task-count evidence: the before and after describe-services lines were not pasted back. The c3 and F4 command blocks (experiments/phase-15/D-query-load/human-commands.md and F-failure/human-commands.md) capture task counts directly with timestamps.
+8. **Local Spark has no manifest.** The Part A and Part B results (run:v1:8dd5584e...b73c, run:v1:e780f2ff...ec07) came from local mode (Spark local[4], Windows 11). They were run by the human without an experiment manifest and without UTC start and end times. They are a different configuration from EMR and are reported separately, not as Experiment A.
+9. **Client latency comes from a Windows host.** D latency was measured by curl, forked from bash workers on the human's Windows machine, over the internet to us-east-1. It includes the network path and client-side contention. Server-side ALB TargetResponseTime mixes in the 429s, so the source of the 2xx tail growth (509 ms p99 at c10) cannot be isolated. Each level's 2xx p99 rests on its top 3 samples. The client clock offset (about 0.4 to 0.5 s) is inferred from per-minute counts, not measured.
+10. **Costs are estimates.** Every cost is an estimate from unit prices: m5.xlarge about USD 0.24 per node-hour with the EMR uplift, and NAT about USD 0.05 per hour. None is checked against billing or Cost Explorer. D's cost was not measured.
+11. **Launched task counts were not captured.** The pipeline prints application counters only. The step logs sit in the KMS-encrypted log bucket that the read-only profile cannot decrypt. Map and reduce task counts are shown only as lower bounds from the S3 output listing (steps-a5-vs-b-sample.svg). Hadoop shuffle bytes and Spark shuffle were not captured.
+12. **Coarse metric resolution.** The classic EMR CloudWatch metrics used for B are 5-minute buckets, and the instance-group samples are 71 to 214 s apart. Each scaling edge is therefore known to within one poll or bucket, not to the second.
+13. **One run per configuration.** No configuration was repeated, so no spread or confidence interval is reported. A's attempts 1-4 failed before any job ran and contribute no performance data.
+14. **Run IDs were filled after the runs.** By orchestrator decision, pipeline run IDs and metrics windows were copied from the records after each run instead of being pre-registered. No run-experiment.sh collection was made for A, F1, or B. Their raw evidence is deploy-engineer's read-only captures.
+15. **Gaps in the D metric exports.** The c10 export ends before its last measured minute (07:13), so about 55 s of c10 have no ALB or ECS datapoints.
+16. **F covers less than the specification.** The only F run so far is an input-validation failure, and its cause was the runtime mismatch, not the config. Idempotency (F3) and worker termination and recovery (F4) have not run yet; they have manifests and self-tested probes. Retry and dead-letter (F5) is NOT RUN in Phase 15, because no SQS adapter or worker exists to consume a poison message (same inventory as item 1). When F3 runs, it tests the in-memory, single-task key store; that store does not survive a task replacement by design (Records.scala:103-107).

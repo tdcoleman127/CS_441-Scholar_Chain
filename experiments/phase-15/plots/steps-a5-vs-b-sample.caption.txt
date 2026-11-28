@@ -1,0 +1,15 @@
+Figure steps-a5-vs-b-sample.svg: Hadoop stage step durations and per-job task evidence, A attempt 5 (default) vs B attempt 1 (burst).
+Runs:
+- A attempt 5 (default): pipeline run run:v1:88e830d78b4e0ed8f276a8e0af6554a0efe2a1f81a28c4f861367c74b6525309, status COMPLETED, profile default, input set sample-v1, snapshot sample-manifest-v1, config_reducers 2 oversize=50 export_partitions=2 max_block=500; window 2026-11-26T19:18:37Z to 2026-11-26T19:30:30Z; sources reports/deployments/phase-15/A-hadoop-attempt5-evidence/{emr-list-steps.json, s3-ls-hadoop-output.txt} and reports/deployments/phase-15/A-hadoop-attempt5.record.
+- B attempt 1 (burst): pipeline run run:v1:a538d9cca8460fae88b734f5f328c1db6ed5b94ec064fc7bf49a5f1686205987, status COMPLETED, profile burst, input set sample-v1, snapshot sample-manifest-v1, config_reducers 24 oversize=50 export_partitions=8 max_block=500; window 2026-11-26T21:09:13Z to 2026-11-26T21:49:47Z; sources reports/deployments/phase-15/B-hadoop-burst-attempt1-evidence/{emr-list-steps.json, s3-ls-hadoop-output.txt} and reports/deployments/phase-15/B-hadoop-burst-attempt1.record.
+Data table: steps-a5-vs-b-sample.tsv.
+Caveats:
+- Launched map and reduce task counts were NOT captured. The pipeline prints application counters only, and the step logs are in the KMS-encrypted EMR log bucket that the read-only profile cannot decrypt. The bottom panel is a LOWER BOUND from the S3 output listing: the highest part-r index + 1 per job (a part-r-k file exists only if reduce task k ran and wrote output), and for map-side reject files the highest part-m index + 1.
+- Jobs that write a default output for every reducer show the full reducer count; jobs with lazily written named outputs show fewer.
+- Step duration includes YARN queueing and any scaling during the step.
+- burst-cooldown, where present, is the burst profile's fixed sleep step (to observe scale-in), not work.
+- One run per configuration; no repeats, so no spread is shown.
+Figure-specific caveats (plots/caveats/steps-a5-vs-b-sample.txt):
+- Both runs use the same synthetic sample-v1 input (snapshot sample-manifest-v1); B's longer steps come from 24 reducers (burst profile) on 2-3 core nodes, not from more data. Application counters are identical on every job.
+- B's cluster scaled core 2 -> 3 -> 2 during source-jobs-2-3-45-7 (b-timeline-sample-attempt1.svg); A attempt 5 stayed at 2 core nodes.
+- A attempt 5 ran with NAT on (a deviation from the A plan) and is an informal comparison point, not the B0 control (B0 was not run).

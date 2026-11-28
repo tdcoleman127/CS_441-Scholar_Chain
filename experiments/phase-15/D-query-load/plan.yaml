@@ -25,6 +25,21 @@ manifests:
   c5: experiments/phase-15/D-query-load/manifest-c5.json
   c10: experiments/phase-15/D-query-load/manifest-c10.json
 
+fourth_level_c3:   # Phase 15 extension (human gate 2026-11-27, commit c0a35cf): the specification asks for at least four levels
+  status: NOT RUN YET (manifest written 2026-11-27; the human runs it outside Claude after it is committed)
+  manifest: experiments/phase-15/D-query-load/manifest-c3.json   # clients 3, warm-up 30 s, duration 120 s, max_duration 300, max_concurrency 3
+  cost_share_usd: 0.17   # ESTIMATED; charged to the extension bound (USD 12), because the D bound 0.50 is fully allocated to c1/c5/c10
+  configuration: identical to c1/c5/c10 (same load generator, body, question, rate limit, one API task, fixture mode); a run at a different git_sha is still the same configuration only if modules/services, load-tests/query-load.sh, and the dev runtime are unchanged, which the report states from run.json git_sha
+  ecs_task_count: >-
+    The human captures desired, running, and pending counts with UTC times before and after the run into
+    experiments/results/p15-d-ecs-taskcount-<UTC>.txt (outside the sealed run directory; untracked files there are
+    allowed by the clean-tree check) and pastes the file back. At commit c0a35cf, Container Insights is disabled
+    (infra/terraform/modules/runtime/main.tf, aws_ecs_cluster setting containerInsights = "disabled"), so there is no
+    RunningTaskCount series; infra-engineer's extension work adds an enable_container_insights toggle, and the series
+    exists only if a human-applied plan turns it on before the run.
+  commands: experiments/phase-15/D-query-load/human-commands.md   # persisted per review-14 finding 7
+  plots: experiments/phase-15/tools/make-plots.sh picks up experiments/results/p15-d-query-load-c3/<run-id>/ automatically
+
 load_generator:
   path: load-tests/query-load.sh
   interface: "bash load-tests/query-load.sh dev --clients=<n> --duration=<s> --warmup=<s>  (run-experiment.sh passes dev first, then the manifest args)"

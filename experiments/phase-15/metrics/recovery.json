@@ -1,0 +1,16 @@
+[
+  {"Id": "healthy", "Label": "HealthyHostCount (target group)", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer,TargetGroup} MetricName=\"HealthyHostCount\" scholarchain', 'Minimum', 60)"},
+  {"Id": "unhealthy", "Label": "UnHealthyHostCount (target group)", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer,TargetGroup} MetricName=\"UnHealthyHostCount\" scholarchain', 'Maximum', 60)"},
+  {"Id": "elb5xx", "Label": "HTTPCode_ELB_5XX_Count (load balancer generated)", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"HTTPCode_ELB_5XX_Count\" scholarchain', 'Sum', 60)"},
+  {"Id": "albrequests", "Label": "RequestCount", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"RequestCount\" scholarchain', 'Sum', 60)"},
+  {"Id": "albtarget5xx", "Label": "HTTPCode_Target_5XX_Count", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"HTTPCode_Target_5XX_Count\" scholarchain', 'Sum', 60)"},
+  {"Id": "ecscpu", "Label": "ECS CPUUtilization", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ECS,ClusterName,ServiceName} MetricName=\"CPUUtilization\" scholarchain', 'Average', 60)"},
+  {"Id": "ecsmem", "Label": "ECS MemoryUtilization", "ReturnData": true,
+   "Expression": "SEARCH('{AWS/ECS,ClusterName,ServiceName} MetricName=\"MemoryUtilization\" scholarchain', 'Average', 60)"}
+]

@@ -1,0 +1,17 @@
+{
+  "schema": "scholarchain-experiment/v1",
+  "id": "p15-a-real-spark-part-a",
+  "description": "Phase 15 A real data: spark-part-a on EMR (Scala 2.13 Spark bootstrap) over the A-real hadoop output (dblp-real-10k) and its ER decisions, bounded-dev.conf, 1 primary plus 2 core; also the F2 recovery; run ID and window FILLED AFTER the run; cost share 0.80",
+  "kind": "pipeline-baseline",
+  "environment": "dev",
+  "command": "none",
+  "max_duration_seconds": 600,
+  "max_concurrency": 1,
+  "max_cost_usd": 0.8,
+  "aws_access": "read-only",
+  "metric_queries": "experiments/phase-15/metrics/emr-pipeline.json",
+  "metrics_start_utc": "FILL-AFTER-RUN",
+  "metrics_end_utc": "FILL-AFTER-RUN",
+  "dataset_snapshot": "dblp-2026-10-03-tcs-v1",
+  "pipeline_run_id": "run:v1:FILL-AFTER-RUN"
+}

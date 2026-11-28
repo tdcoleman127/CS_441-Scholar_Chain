@@ -1,0 +1,16 @@
+Figure b-timeline-sample-attempt1.svg: Experiment B scaling timeline, B sample-v1 attempt 1.
+Run: pipeline run run:v1:a538d9cca8460fae88b734f5f328c1db6ed5b94ec064fc7bf49a5f1686205987 (record status COMPLETED), cluster j-02986293U4DC4WG2PAH3, profile burst, input set sample-v1, snapshot sample-manifest-v1.
+Record window: 2026-11-26T21:09:13Z to 2026-11-26T21:49:47Z.
+Sources (raw, read only): reports/deployments/phase-15/B-hadoop-burst-attempt1-evidence/{timeseries-instance-groups.txt, emr-list-steps.json, cw-ContainerPending.json, cw-YARNMemoryAvailablePercentage.json, cw-CoreNodesRunning.json}; reports/deployments/phase-15/B-hadoop-burst-attempt1.record.
+Data table: b-timeline-sample-attempt1.tsv (every plotted value, UTC).
+Caveats:
+- Instance-group samples are deploy-engineer's list-instance-groups polls (24 samples, intervals 71 to 214 s); a change is drawn at the first sample that shows it, so each edge is late by up to one poll interval.
+- CloudWatch values are 5-minute buckets (bucket start shown, drawn across the bucket). A bucket mixes before and after a change, so CoreNodesRunning min/max 2/3 in one bucket is consistent with either order.
+- CloudWatch timestamps are converted to UTC from the offset each file carries (the capturing host's zone).
+- Requested core count sequence observed in the samples: 2 (21:10:06Z) -> 3 (21:20:56Z) -> 2 (21:27:58Z).
+- One run. It shows whether managed scaling acted in this run, not a capacity curve.
+Figure-specific caveats (plots/caveats/b-timeline-sample-attempt1.txt):
+- Input is the synthetic sample-v1 set (29,249 bytes); the burst profile (24 reducers, 8 export partitions) creates the pending containers, not data volume.
+- Scale-out: ContainerPending max 23, 56, 142 in the 21:15, 21:20, 21:25 buckets with YARN memory available at minimum 0 %; requested 3 at 21:20:56Z, running 3 at 21:23:56Z.
+- Scale-in: ContainerPending 0 from the 21:30 bucket; requested 2 at 21:27:58Z (step 2 ended 21:27:42Z), running 2 at 21:31:19Z, before the cooldown step began (21:32:16.988Z).
+- The cooldown step (sleep 600) was added by the burst profile so a scale-in could be observed before TerminateCluster.

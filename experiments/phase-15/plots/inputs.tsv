@@ -1,0 +1,11 @@
+# Inputs of the Phase 15 derived plots (experiments/phase-15/tools/make-plots.sh). Owner: experiment-engineer.
+# Columns, TAB-separated: kind	figure	label	path1	path2   (paths relative to the repository root)
+#   b_timeline    figure = output name suffix; path1 = deploy evidence directory; path2 = pipeline .record
+#   step_compare  rows sharing a figure name form one figure; path1 = evidence directory; path2 = .record
+#   d_levels      path1 = results root; path2 = experiment-id prefix (every <prefix>*/<run-id>/summary.txt is plotted)
+# Tonight's real-data runs: add rows (for example b_timeline real-attempt1 and step_compare a-vs-b-real) pointing at
+# their deploy-engineer evidence directories and records. No code change is needed.
+b_timeline	sample-attempt1	B sample-v1 attempt 1	reports/deployments/phase-15/B-hadoop-burst-attempt1-evidence	reports/deployments/phase-15/B-hadoop-burst-attempt1.record
+step_compare	a5-vs-b-sample	A attempt 5 (default)	reports/deployments/phase-15/A-hadoop-attempt5-evidence	reports/deployments/phase-15/A-hadoop-attempt5.record
+step_compare	a5-vs-b-sample	B attempt 1 (burst)	reports/deployments/phase-15/B-hadoop-burst-attempt1-evidence	reports/deployments/phase-15/B-hadoop-burst-attempt1.record
+d_levels	query-load	D fixture mode	experiments/results	p15-d-query-load-c

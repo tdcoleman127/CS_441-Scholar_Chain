@@ -1,0 +1,14 @@
+schema=scholarchain-recovery-probe-window/v1
+environment=dev
+cluster=scholarchain-dev
+service=scholarchain-dev-api
+baseline_seconds=2
+wait_outage_seconds=300
+stable_polls=2
+max_poll_seconds=600
+ecs_interval_seconds=10
+poll_timeout_seconds=2
+poll_start_utc=2026-01-01T00:00:00.000Z
+armed_utc=2026-01-01T00:00:02.000Z
+poll_end_utc=2026-01-01T00:00:11.500Z
+end_reason=RECOVERED_STABLE

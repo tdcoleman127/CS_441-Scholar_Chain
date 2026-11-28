@@ -2,7 +2,11 @@
 experiment: C
 kind: embedding-backlog
 status: not run
-decided_in: Phase 15 option A (docs/agent-runs/phase-15/prompt.md): C reduced or recorded as not run, with the reason
+decided_in: "Phase 15 option A (docs/agent-runs/phase-15/prompt.md): C reduced or recorded as not run, with the reason"
+reconfirmed: >-
+  2026-11-27, after the extension approval: the human decided aws mode will NOT be built in Phase 15, so C stays
+  NOT RUN. Evidence of the missing application code: docs/agent-runs/phase-15/ext-plan8-infra-engineer.md,
+  "PART 0 inventory" (no SQS adapter, no worker subcommand, no Bedrock embedder, no release loader).
 reason: >-
   There is no embedding consumer or ingestion entrypoint to load. run-bounded-pipeline.sh always sends
   "runEmbeddingIngestion": false; the state machine's optional ingestion state has an empty command

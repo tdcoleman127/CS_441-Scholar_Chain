@@ -1,0 +1,16 @@
+{
+  "schema": "scholarchain-experiment/v1",
+  "id": "p15-f-recovery-task-stop",
+  "description": "Phase 15 F recovery: the human stops the one dev API task (aws ecs stop-task); this run polls /healthz once per second (cap 600 s; worst case 798 s in total) and samples ECS read-only; client downtime, replacement task, ECS times; cost share 0.05",
+  "kind": "failure-recovery",
+  "environment": "dev",
+  "command": "load-tests/recovery-probe.sh",
+  "args": ["--baseline=20", "--wait-outage=300", "--stable=30", "--max-poll=600", "--ecs-interval=10"],
+  "max_duration_seconds": 900,
+  "max_concurrency": 1,
+  "max_cost_usd": 0.05,
+  "outputs": ["health.csv", "ecs-samples.csv", "ecs-tasks.txt", "ecs-events-before.txt", "ecs-events-after.txt", "recovery-window.txt", "summary.txt"],
+  "aws_access": "read-only",
+  "metric_queries": "experiments/phase-15/metrics/recovery.json",
+  "dataset_snapshot": "fixture-localfixture"
+}

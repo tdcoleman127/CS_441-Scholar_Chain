@@ -2,7 +2,12 @@
 experiment: E
 kind: retrieval-modes
 status: not run
-decided_in: Phase 15 option A (docs/agent-runs/phase-15/prompt.md): E reduced or recorded as not run, with the reason
+decided_in: "Phase 15 option A (docs/agent-runs/phase-15/prompt.md): E reduced or recorded as not run, with the reason"
+reconfirmed: >-
+  2026-11-27, after the extension approval: the human decided aws mode will NOT be built in Phase 15, so live E
+  stays NOT RUN; E is compared offline in Phase 16. Evidence of the missing application code:
+  docs/agent-runs/phase-15/ext-plan8-infra-engineer.md, "PART 0 inventory" (no live Neptune graph store, no
+  Bedrock synthesis client, no S3 Vectors retrieval in aws mode).
 reason: >-
   The deployed runtime stays in fixture mode (runtime_mode = fixture; it serves the synthetic
   LocalFixture release). In this build there is no live graph or vector retrieval to compare: the AWS

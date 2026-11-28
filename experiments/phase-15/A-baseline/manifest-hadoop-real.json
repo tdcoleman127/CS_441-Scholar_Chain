@@ -1,0 +1,17 @@
+{
+  "schema": "scholarchain-experiment/v1",
+  "id": "p15-a-real-hadoop",
+  "description": "Phase 15 A real data: hadoop stage on input set dblp-real-10k (9520 real DBLP records, 28414 mentions) at 1 primary plus 2 core m5.xlarge, default profile; EMR and Step Functions metrics; run ID and window FILLED AFTER the run; cost share 0.80 of the extension bound",
+  "kind": "pipeline-baseline",
+  "environment": "dev",
+  "command": "none",
+  "max_duration_seconds": 600,
+  "max_concurrency": 1,
+  "max_cost_usd": 0.8,
+  "aws_access": "read-only",
+  "metric_queries": "experiments/phase-15/metrics/emr-pipeline.json",
+  "metrics_start_utc": "FILL-AFTER-RUN",
+  "metrics_end_utc": "FILL-AFTER-RUN",
+  "dataset_snapshot": "dblp-2026-10-03-tcs-v1",
+  "pipeline_run_id": "run:v1:FILL-AFTER-RUN"
+}

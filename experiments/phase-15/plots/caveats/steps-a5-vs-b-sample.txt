@@ -1,0 +1,4 @@
+# Written by experiment-engineer from the committed evidence (results-summary.md sections A and B). Appended to the caption.
+- Both runs use the same synthetic sample-v1 input (snapshot sample-manifest-v1); B's longer steps come from 24 reducers (burst profile) on 2-3 core nodes, not from more data. Application counters are identical on every job.
+- B's cluster scaled core 2 -> 3 -> 2 during source-jobs-2-3-45-7 (b-timeline-sample-attempt1.svg); A attempt 5 stayed at 2 core nodes.
+- A attempt 5 ran with NAT on (a deviation from the A plan) and is an informal comparison point, not the B0 control (B0 was not run).

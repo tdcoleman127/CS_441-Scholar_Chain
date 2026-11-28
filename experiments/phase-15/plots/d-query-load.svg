@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="980" height="520" fill="#fff"/>
+<text x="20" y="24" font-size="14" text-anchor="start" fill="#000" font-weight="bold">Experiment D query load: throughput and 2xx latency against concurrent clients (3 run(s), levels 1, 5, 10)</text>
+<text x="20" y="42" font-size="11" text-anchor="start" fill="#000">dev API, one task, fixture mode, one API key (2 req/s per-key limit, burst 10); client-side measurement, 120 s window after 30 s warm-up</text>
+<rect x="80" y="80" width="360" height="340" fill="none" stroke="#444"/>
+<line x1="80" y1="420" x2="440" y2="420" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="76" y1="420" x2="80" y2="420" stroke="#444" stroke-width="1"/>
+<text x="74" y="424" font-size="10" text-anchor="end" fill="#000">0</text>
+<line x1="80" y1="306.67" x2="440" y2="306.67" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="76" y1="306.67" x2="80" y2="306.67" stroke="#444" stroke-width="1"/>
+<text x="74" y="310.67" font-size="10" text-anchor="end" fill="#000">20</text>
+<line x1="80" y1="193.33" x2="440" y2="193.33" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="76" y1="193.33" x2="80" y2="193.33" stroke="#444" stroke-width="1"/>
+<text x="74" y="197.33" font-size="10" text-anchor="end" fill="#000">40</text>
+<line x1="80" y1="80" x2="440" y2="80" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="76" y1="80" x2="80" y2="80" stroke="#444" stroke-width="1"/>
+<text x="74" y="84" font-size="10" text-anchor="end" fill="#000">60</text>
+<text x="80" y="72" font-size="12" text-anchor="start" fill="#000" font-weight="bold">Throughput (requests/s, measured window)</text>
+<text x="34" y="250" font-size="10" text-anchor="middle" fill="#000" transform="rotate(-90 34 250)">requests per second</text>
+<line x1="111.3" y1="420" x2="111.3" y2="424" stroke="#444" stroke-width="1"/>
+<text x="111.3" y="436" font-size="10" text-anchor="middle" fill="#000">1</text>
+<line x1="236.52" y1="420" x2="236.52" y2="424" stroke="#444" stroke-width="1"/>
+<text x="236.52" y="436" font-size="10" text-anchor="middle" fill="#000">5</text>
+<line x1="393.04" y1="420" x2="393.04" y2="424" stroke="#444" stroke-width="1"/>
+<text x="393.04" y="436" font-size="10" text-anchor="middle" fill="#000">10</text>
+<text x="260" y="452" font-size="10" text-anchor="middle" fill="#000">concurrent clients</text>
+<line x1="80" y1="408.67" x2="440" y2="408.67" stroke="#999" stroke-width="1" stroke-dasharray="6,4"/>
+<text x="84" y="421.67" font-size="9" text-anchor="start" fill="#666">2 req/s per-key limit</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="1.5" points="111.3,386.52 236.52,267.24 393.04,147.01"/>
+<circle cx="111.3" cy="386.52" r="4" fill="#1f77b4" stroke="#1f77b4" stroke-width="1.5"/>
+<text x="117.3" y="380.52" font-size="9" text-anchor="start" fill="#1f77b4">5.908</text>
+<circle cx="236.52" cy="267.24" r="4" fill="#1f77b4" stroke="#1f77b4" stroke-width="1.5"/>
+<text x="242.52" y="261.24" font-size="9" text-anchor="start" fill="#1f77b4">26.958</text>
+<circle cx="393.04" cy="147.01" r="4" fill="#1f77b4" stroke="#1f77b4" stroke-width="1.5"/>
+<text x="399.04" y="141.01" font-size="9" text-anchor="start" fill="#1f77b4">48.175</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="1.5" points="111.3,408.67 236.52,408.67 393.04,408.62"/>
+<rect x="107.3" y="404.67" width="8" height="8" fill="#2ca02c" stroke="#2ca02c" stroke-width="1.5"/>
+<text x="117.3" y="402.67" font-size="9" text-anchor="start" fill="#2ca02c">2.000</text>
+<rect x="232.52" y="404.67" width="8" height="8" fill="#2ca02c" stroke="#2ca02c" stroke-width="1.5"/>
+<text x="242.52" y="402.67" font-size="9" text-anchor="start" fill="#2ca02c">2.000</text>
+<rect x="389.04" y="404.62" width="8" height="8" fill="#2ca02c" stroke="#2ca02c" stroke-width="1.5"/>
+<text x="399.04" y="402.62" font-size="9" text-anchor="start" fill="#2ca02c">2.008</text>
+<circle cx="97" cy="94" r="4" fill="#1f77b4" stroke="#1f77b4" stroke-width="1.5"/>
+<text x="110" y="98" font-size="10" text-anchor="start" fill="#000">all responses (mostly 429)</text>
+<rect x="93" y="105" width="8" height="8" fill="#2ca02c" stroke="#2ca02c" stroke-width="1.5"/>
+<text x="110" y="113" font-size="10" text-anchor="start" fill="#000">2xx (ANSWERED)</text>
+<rect x="560" y="80" width="360" height="340" fill="none" stroke="#444"/>
+<line x1="560" y1="420" x2="920" y2="420" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="556" y1="420" x2="560" y2="420" stroke="#444" stroke-width="1"/>
+<text x="554" y="424" font-size="10" text-anchor="end" fill="#000">0</text>
+<line x1="560" y1="306.67" x2="920" y2="306.67" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="556" y1="306.67" x2="560" y2="306.67" stroke="#444" stroke-width="1"/>
+<text x="554" y="310.67" font-size="10" text-anchor="end" fill="#000">200</text>
+<line x1="560" y1="193.33" x2="920" y2="193.33" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="556" y1="193.33" x2="560" y2="193.33" stroke="#444" stroke-width="1"/>
+<text x="554" y="197.33" font-size="10" text-anchor="end" fill="#000">400</text>
+<line x1="560" y1="80" x2="920" y2="80" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="556" y1="80" x2="560" y2="80" stroke="#444" stroke-width="1"/>
+<text x="554" y="84" font-size="10" text-anchor="end" fill="#000">600</text>
+<text x="560" y="72" font-size="12" text-anchor="start" fill="#000" font-weight="bold">2xx latency, client side (nearest rank)</text>
+<text x="514" y="250" font-size="10" text-anchor="middle" fill="#000" transform="rotate(-90 514 250)">milliseconds</text>
+<line x1="591.3" y1="420" x2="591.3" y2="424" stroke="#444" stroke-width="1"/>
+<text x="591.3" y="436" font-size="10" text-anchor="middle" fill="#000">1</text>
+<line x1="716.52" y1="420" x2="716.52" y2="424" stroke="#444" stroke-width="1"/>
+<text x="716.52" y="436" font-size="10" text-anchor="middle" fill="#000">5</text>
+<line x1="873.04" y1="420" x2="873.04" y2="424" stroke="#444" stroke-width="1"/>
+<text x="873.04" y="436" font-size="10" text-anchor="middle" fill="#000">10</text>
+<text x="740" y="452" font-size="10" text-anchor="middle" fill="#000">concurrent clients</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="1.5" points="591.3,368.6 716.52,366.02 873.04,348.76"/>
+<circle cx="591.3" cy="368.6" r="4" fill="#1f77b4" stroke="#1f77b4" stroke-width="1.5"/>
+<text x="597.3" y="380.6" font-size="9" text-anchor="start" fill="#1f77b4">90.7</text>
+<circle cx="716.52" cy="366.02" r="4" fill="#1f77b4" stroke="#1f77b4" stroke-width="1.5"/>
+<text x="722.52" y="378.02" font-size="9" text-anchor="start" fill="#1f77b4">95.3</text>
+<circle cx="873.04" cy="348.76" r="4" fill="#1f77b4" stroke="#1f77b4" stroke-width="1.5"/>
+<text x="879.04" y="360.76" font-size="9" text-anchor="start" fill="#1f77b4">125.7</text>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="1.5" points="591.3,362.41 716.52,339.03 873.04,335.97"/>
+<circle cx="591.3" cy="362.41" r="4" fill="#ff7f0e" stroke="#ff7f0e" stroke-width="1.5"/>
+<text x="584.3" y="366.41" font-size="9" text-anchor="end" fill="#ff7f0e">101.6</text>
+<circle cx="716.52" cy="339.03" r="4" fill="#ff7f0e" stroke="#ff7f0e" stroke-width="1.5"/>
+<text x="709.52" y="343.03" font-size="9" text-anchor="end" fill="#ff7f0e">142.9</text>
+<circle cx="873.04" cy="335.97" r="4" fill="#ff7f0e" stroke="#ff7f0e" stroke-width="1.5"/>
+<text x="866.04" y="339.97" font-size="9" text-anchor="end" fill="#ff7f0e">148.3</text>
+<polyline fill="none" stroke="#d62728" stroke-width="1.5" points="591.3,355.7 716.52,305.17 873.04,131.36"/>
+<circle cx="591.3" cy="355.7" r="4" fill="#d62728" stroke="#d62728" stroke-width="1.5"/>
+<text x="597.3" y="349.7" font-size="9" text-anchor="start" fill="#d62728">113.5</text>
+<circle cx="716.52" cy="305.17" r="4" fill="#d62728" stroke="#d62728" stroke-width="1.5"/>
+<text x="722.52" y="299.17" font-size="9" text-anchor="start" fill="#d62728">202.6</text>
+<circle cx="873.04" cy="131.36" r="4" fill="#d62728" stroke="#d62728" stroke-width="1.5"/>
+<text x="879.04" y="125.36" font-size="9" text-anchor="start" fill="#d62728">509.4</text>
+<circle cx="577" cy="94" r="4" fill="#1f77b4" stroke="#1f77b4" stroke-width="1.5"/>
+<text x="590" y="98" font-size="10" text-anchor="start" fill="#000">p50</text>
+<circle cx="577" cy="109" r="4" fill="#ff7f0e" stroke="#ff7f0e" stroke-width="1.5"/>
+<text x="590" y="113" font-size="10" text-anchor="start" fill="#000">p95</text>
+<circle cx="577" cy="124" r="4" fill="#d62728" stroke="#d62728" stroke-width="1.5"/>
+<text x="590" y="128" font-size="10" text-anchor="start" fill="#000">p99</text>
+<text x="20" y="484" font-size="9" text-anchor="start" fill="#000">Hollow markers: a run whose load_status or run status is not COMPLETED (kept, never dropped).</text>
+<text x="20" y="498" font-size="9" text-anchor="start" fill="#000">Sources: experiments/results/p15-d-query-load-c*/&lt;run-id&gt;/summary.txt and run.json (sealed raw runs; summary.txt re-derivable with load-tests/query-load.sh --summarize).</text>
+<text x="20" y="512" font-size="9" text-anchor="start" fill="#000">Derived by experiments/phase-15/tools/derive_plots.py.</text>
+</svg>

@@ -53,10 +53,36 @@ commands:
     aws emr list-instance-groups --cluster-id <id> --profile scholarchain-readonly --region us-east-1   # requested and running counts
     aws emr list-steps --cluster-id <id> --profile scholarchain-readonly --region us-east-1   # cooldown step timing
 
-second_run_real_extract:   # approved in human-gate.md; needs its own manifest when the input set exists
-  input: SCHOLARCHAIN_PIPELINE_INPUT_SET=<name>, committed datasets/input-sets/<name>.tsv (dataset-engineer; at most 512 MiB; not present yet)
-  snapshot: comes from the input-set manifest; SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID unset (or exactly equal; the script refuses a mismatch)
-  manifest: new file manifest-hadoop-burst-real.json with dataset_snapshot = the manifest's snapshot ID; record path B-hadoop-burst-real-attempt1.record
+second_run_real_extract:   # approved in human-gate.md and in the 2026-11-27 extension
+  status: NOT RUN YET (manifest written 2026-11-27)
+  input: >-
+    SCHOLARCHAIN_PIPELINE_INPUT_SET=dblp-real-10k (datasets/input-sets/dblp-real-10k.tsv, status ready; it must be
+    committed before the run, because HEAD c0a35cf still had PENDING size and sha256): 9520 real DBLP inproceedings
+    records (8 theory venues, 2015-2025; 4720 in 2015-2020), 28414 mentions, estimated blocking candidates 215272
+  snapshot: dblp-2026-10-03-tcs-v1 (from the input-set manifest); SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID unset (or exactly equal; the script refuses a mismatch)
+  manifest: experiments/phase-15/B-burst/manifest-hadoop-burst-real.json   # run ID and window FILLED AFTER the run
+  record_path: reports/deployments/phase-15/B-hadoop-burst-real-attempt1.record
+  cost_share_usd_estimated: 1.50   # extension bound; up to 1 primary + 3 core for up to 60 min plus NAT; the human confirms before the run
+  configuration: identical to B attempt 1 (burst profile, cooldown 600 s, managed scaling 2..3, NAT on) except the input set
+  variables: |   # hadoop-stage rules of scripts/run-bounded-pipeline.sh:360-440 and 495-512 (review-14 finding 1); after the common exports in commands.pipeline_burst
+    export SCHOLARCHAIN_PIPELINE_STAGE=hadoop
+    export SCHOLARCHAIN_PIPELINE_PROFILE=burst
+    export SCHOLARCHAIN_PIPELINE_INPUT_SET=dblp-real-10k          # allowed for the hadoop stage only (:372-377); manifest committed and equal to HEAD (:497-499)
+    unset SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID                         # taken from the input-set manifest: dblp-2026-10-03-tcs-v1 (:503-506)
+    unset SCHOLARCHAIN_SPARK_RUNTIME SCHOLARCHAIN_SPARK_DIST_URI    # refused for the hadoop stage (:385-387)
+    export SCHOLARCHAIN_HADOOP_JAR_URI=<jar URI whose key contains HEAD or an allowed ancestor SHA>
+    export SCHOLARCHAIN_PIPELINE_RECORD_FILE=reports/deployments/phase-15/B-hadoop-burst-real-attempt1.record
+    bash scripts/run-bounded-pipeline.sh dev
+    # expect: PROFILE profile=burst ... input_set=dblp-real-10k and INPUT-SET name=dblp-real-10k ... snapshot=dblp-2026-10-03-tcs-v1
+  what_changes_the_question: >-
+    sample-v1 B showed scaling caused by reducer count on 29 KB. With about 4.9 MB of real XML and about 215k
+    candidates, B-real shows whether real data volume plus the burst profile produces pending containers. Any
+    outcome is reported; a null scale result is not retuned in place.
+  plots: >-
+    Add a b_timeline row (figure real-attempt1) for the B-real evidence directory and record to
+    experiments/phase-15/plots/inputs.tsv, then run experiments/phase-15/tools/make-plots.sh. The timeline needs
+    deploy-engineer's timeseries-instance-groups.txt and cw-*.json captures, as in attempt 1; missing files are
+    named in the caption.
   rule: a separate experiment run, reported separately from the sample-v1 burst
 
 optional_null_control_B0:

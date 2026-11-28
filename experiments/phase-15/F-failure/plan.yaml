@@ -87,3 +87,109 @@ no_data_destruction: true
 limitations:
   - This is an input-validation failure, not a worker termination or a transient downstream fault; it does not exercise SQS dead-letter or idempotent message replay (no queue consumer in this build).
   - The uploaded invalid config stays in the artifacts bucket after the run; removing it is a human decision, not part of this experiment.
+
+# ---- Phase 15 extension (human gate 2026-11-27, commit c0a35cf: full coverage of experiments A-F) ----------------
+# The specification asks F to show retry, dead-letter, idempotency, and recovery. Status of each part:
+#   idempotency  F3 below (human-run, cheap; manifests and load generator written 2026-11-27)
+#   recovery     F4 below (human stops the API task; observer written 2026-11-27); F2 below for the pipeline
+#   retry, dead-letter  F5 NOT RUN in Phase 15: aws mode is not built (human decision); no SQS adapter or
+#                       worker exists to consume a poison message (docs/agent-runs/phase-15/ext-plan8-infra-engineer.md,
+#                       "PART 0 inventory"). NO result exists and none is claimed.
+# Every run below is reported separately; a refused, failed, or inconclusive run is kept and reported.
+extension:
+  cost_shares_usd_estimated:   # charged to the extension bound USD 12; the human confirms them before the runs
+    F1_rerun: 0.40   # one failing EMR execution, cluster up about 15-20 min (3 x m5.xlarge about USD 0.24) plus margin
+    F3_idempotency: 0.05   # three API requests; ALB already running
+    F3b_idempotency_after_restart: 0.05
+    F4_recovery: 0.05   # the replacement Fargate task replaces the stopped one; no extra capacity
+  F1_rerun_scala213:
+    status: NOT RUN YET
+    manifest: experiments/phase-15/F-failure/manifest-f1-rerun-scala213.json   # run ID and window FILLED AFTER the run; dataset_snapshot fixed to dblp-2026-10-03-tcs-v1
+    what: >-
+      The same F1 design (spark-part-a, the same invalid config object uploaded for F1) on EMR with the Scala 2.13
+      Spark bootstrap, so the jar meets a matching Scala runtime and the config load is reached.
+    inputs: >-
+      DECIDED: the A-real hadoop output and its ER decisions, so the following A-real spark-part-a execution is
+      also the F2 recovery (one execution serves both, as in the original design). Snapshot therefore
+      dblp-2026-10-03-tcs-v1. If the sample inputs (A attempt-5 output, ER run:v1:35c93a61...00ce) must be used
+      instead, that is a different configuration: a new manifest with dataset_snapshot sample-manifest-v1 and
+      SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID=sample-manifest-v1, committed before the run. Never refill this one.
+    configuration: |   # spark-part-a rules of scripts/run-bounded-pipeline.sh:360-440 (review-14 finding 1); run after the common environment of A-baseline/plan.yaml
+      export SCHOLARCHAIN_PIPELINE_STAGE=spark-part-a
+      unset SCHOLARCHAIN_PIPELINE_INPUT_SET                              # refused for Spark stages (:375-376)
+      export SCHOLARCHAIN_PIPELINE_SNAPSHOT_ID=dblp-2026-10-03-tcs-v1    # REQUIRED: the default sample-manifest-v1 (:431) would mislabel the record (:856)
+      export SCHOLARCHAIN_SPARK_RUNTIME=scala213                         # the default, stated explicitly
+      export SCHOLARCHAIN_SPARK_DIST_URI=s3://scholarchain-dev-artifacts-<account>/artifacts/spark-dist/spark-3.5.8-bin-hadoop3-scala2.13.tgz   # required for scala213 (:388-390)
+      export SCHOLARCHAIN_SPARK_JAR_URI=<jar URI whose key contains HEAD or an allowed ancestor SHA>
+      export SCHOLARCHAIN_SPARK_CONFIG_URI=s3://<artifacts bucket>/artifacts/experiments/phase-15/f1/invalid-config-missing-graph-keys.conf
+      export SCHOLARCHAIN_HADOOP_RUN_OUTPUT=<RESULT output= of the A-real hadoop run>
+      export SCHOLARCHAIN_ER_DECISIONS_URI=<decisions directory from the human ResolveMain run on the A-real candidates>
+      export SCHOLARCHAIN_PIPELINE_RECORD_FILE=reports/deployments/phase-15/F1-spark-part-a-invalid-config-attempt2.record
+      bash scripts/run-bounded-pipeline.sh dev    # expected exit 4
+    expected_from_code: >-
+      PartAMain loads the config before creating the SparkSession and exits 2 on a ConfigLoader error
+      (modules/spark PartA.scala, cited in F1_step_failure above). Expected: step FAILED with the ConfigLoader
+      message in the step stderr, cluster terminated, execution FAILED, run-bounded-pipeline.sh exit 4, alarm
+      scholarchain-dev-pipeline-failed in ALARM. Whether the cause is the ConfigLoader rejection is read from the
+      step stderr that deploy-engineer captures; it is reported as observed, whatever it is.
+    record_path: reports/deployments/phase-15/F1-spark-part-a-invalid-config-attempt2.record   # new path; attempt 1 stays as negative evidence
+  F2_recovery_on_emr:
+    status: NOT RUN YET
+    manifest: experiments/phase-15/A-baseline/manifest-spark-part-a-real.json   # the F1 rerun uses the A-real inputs, so this execution is the F2 recovery
+  F3_idempotency:
+    status: NOT RUN YET
+    manifests:
+      first: experiments/phase-15/F-failure/manifest-f-idempotency.json
+      after_restart: experiments/phase-15/F-failure/manifest-f-idempotency-after-restart.json   # run after F4
+    load_generator: load-tests/idempotency-probe.sh   # --self-test offline; --summarize <run-dir> re-derives summary.txt
+    what: >-
+      Three POST /v1/query requests with one Idempotency-Key (F3: f3-<run ID>, unique per run; F3b: F3's key, see key_rule), about 1 s apart: r1 body A (the D
+      body, "Who are the coauthors of Alice Adams?"), r2 the same body, r3 the same key with body B ("Which community
+      is Carol Chen in?", otherwise identical). Recorded per response: HTTP status, Idempotent-Replayed header,
+      queryId, answer status, error code, body SHA-256, latency; the bodies and headers are kept raw.
+    expected_from_code:   # the comparison the summary prints; never reported as the result
+      r1: 200, no Idempotent-Replayed header (QueryApiSuite.scala:158,162)
+      r2: 200, Idempotent-Replayed true, body equal to r1, so the same queryId (Router.scala:113; QueryService.scala:142,147-159; QueryApiSuite.scala:159-161)
+      r3: 409 IDEMPOTENCY_CONFLICT (QueryService.scala:140-141; ApiError.scala:32; QueryApiSuite.scala:165-167). Not 422.
+      after_restart: r1 fresh again (new queryId, no replay header), because the key store is in memory in one task (Records.scala:103-107, 152-157). If r1 is replayed, the key survived (or the task was not replaced), and that is reported.
+      rate_limit: the limiter runs before the idempotency check (Router.scala:91-92), 2 req/s with burst 10; any 429 makes the verdict INCONCLUSIVE_RATE_LIMITED
+  F4_recovery_task_stop:
+    status: NOT RUN YET
+    manifest: experiments/phase-15/F-failure/manifest-f-recovery-task-stop.json
+    load_generator: load-tests/recovery-probe.sh   # observer only; --self-test offline; --summarize <run-dir>
+    what: >-
+      The human stops the one running dev API task with aws ecs stop-task (a write profile, outside Claude) after
+      the observer prints ARMED. The observer polls GET /healthz through the ALB once per second (cap 600 s of
+      polling), samples ECS read-only every 10 s (desired, running, pending, task IDs), and at the end reads
+      describe-tasks (created, started, stopping, stopped, reason) and the last 10 service events.
+    derived: >-
+      client downtime (first non-200 poll to first 200 after it; upper bound from the last 200 before it), the
+      replacement task ID, ECS replacement time (new startedAt minus old stoppingAt), time from new task start to
+      the first healthz 200 (ALB health check: interval 30 s, healthy threshold 2, at commit c0a35cf), flaps after
+      recovery, and whether 30 consecutive 200 polls followed.
+    expected_shape_not_a_result: >-
+      With desired count 1 and one target, the ALB has no healthy target between deregistration and the new
+      task passing two health checks, so non-200 responses (likely 502 or 503 from the load balancer) are
+      expected for roughly the Fargate start time plus up to about 60 s of health checks. Only the observed
+      numbers are reported.
+    metric_queries: experiments/phase-15/metrics/recovery.json   # HealthyHostCount, UnHealthyHostCount, ELB 5XX, RequestCount, ECS CPU/memory; checked read-only 2026-11-27 over 06:55-07:20Z: HealthyHostCount, UnHealthyHostCount, RequestCount, CPU, memory returned series; both 5XX searches returned none (published only when non-zero)
+    human_captures: experiments/results/p15-f-recovery-human-capture.txt (describe-services counts and last 10 events, list-tasks IDs, before and after; the stop request time and output), outside the sealed run directory
+    time_budget: worst case max_poll 600 s + 198 s outside polling = 798 s, inside max_duration_seconds 900 (arithmetic in load-tests/recovery-probe.sh, FINISH_MARGIN_SECONDS; review-14 finding 5)
+    redaction: every AWS-derived file the observer writes passes the same account redaction as run-experiment.sh's fallback (":<12>:", "<12>.dkr.ecr.", "scholarchain-...-<12>"); the human capture commands use the same three patterns (review-14 finding 6)
+  F5_retry_and_dead_letter:
+    status: NOT RUN in Phase 15. No result exists and none is claimed.
+    reason: >-
+      Human decision: aws mode will not be built in Phase 15. A poison-message run needs an SQS consumer, and
+      none exists: no SQS adapter and no worker subcommand (docs/agent-runs/phase-15/ext-plan8-infra-engineer.md,
+      "PART 0 inventory"; AwsComposition uses only S3 and DynamoDB, and the only Main subcommand is
+      hash-api-key). No manifest or probe is written for it.
+  key_rule:   # review-14 finding 4
+    F3: --key=auto, so the key is f3-<run-experiment.sh run ID>; every run and every rerun starts with a key the server has never seen (the server keeps keys 24 h, ServiceSettings.scala:28)
+    F3b: --key-from=p15-f-idempotency reads the r1 key of the newest sealed p15-f-idempotency run from its probe.csv and records the source run in key-source.txt; run F3b only after the F3 run that preceded F4, and do not rerun F3 between F4 and F3b (a later F3 run would become the newest source)
+  human_commands: experiments/phase-15/F-failure/human-commands.md   # F3, F4 stop-task, F3b, captures (review-14 finding 7)
+  run_order: [F3_idempotency, F4_recovery_task_stop, F3b_idempotency_after_restart]   # F1 rerun and F2 follow the EMR order in ../plan.yaml
+  limitations:
+    - F3 and F4 run against one dev API task in fixture mode; the idempotency store is in memory, so F3b tests loss of keys on task replacement, not a durable store.
+    - The stop is a planned termination (ECS stop-task, SIGTERM then SIGKILL), not a crash, host loss, or Availability Zone failure.
+    - Client-side polling is once per second from the human's Windows host over the internet; times carry about +/- 1 s plus any recorded poll gap.
+    - Retry and dead-letter behaviour (F5) is not shown in Phase 15 (aws mode not built; see F5_retry_and_dead_letter).

@@ -111,12 +111,45 @@ experiments:   # statuses after the runs; evidence paths in results-summary.md
   A: {plan: A-baseline/plan.yaml, status: "hadoop COMPLETED (attempt 5; attempts 1-4 FAILED); Spark part-a and part-b NOT RUN on EMR, run locally off-cluster by the human", cost_bound_usd: 2.00, estimated_cost_usd: 0.45}
   B: {plan: B-burst/plan.yaml, status: "COMPLETED (attempt 1); one scale-out and one scale-in shown", cost_bound_usd: 3.00, estimated_cost_usd: 0.52}
   B0: {plan: B-burst/plan.yaml, status: "not run (human decision)", cost_bound_usd: 0.60}
-  C: {plan: C-not-run.yaml, status: not run}
+  C: {plan: C-not-run.yaml, status: "NOT RUN in Phase 15; aws mode not built (extension_2026_11_27.not_run_in_phase_15; inventory docs/agent-runs/phase-15/ext-plan8-infra-engineer.md PART 0)"}
   D: {plan: D-query-load/plan.yaml, status: "COMPLETED 2026-11-27, 3 levels, run by the human at 8ae0b786; 2xx throughput plateaus at the 2 req/s rate limit; 0 5xx; all 2xx ANSWERED", cost_bound_usd: 0.50}
-  E: {plan: E-not-run.yaml, status: not run}
-  E9_real_dblp_extract_second_run: {status: "not run (cut by the human for time)"}
-  F: {plan: F-failure/plan.yaml, status: "F1 FAILED safely for an unintended cause (Scala 2.12 runtime); F2 recovery not run on EMR", cost_bound_usd: 1.50, estimated_cost_usd: 0.09}
+  E: {plan: E-not-run.yaml, status: "live E NOT RUN in Phase 15; aws mode not built (same inventory); E is compared offline in Phase 16"}
+  E9_real_dblp_extract_second_run: {status: "originally cut by the human for time; reinstated by the 2026-11-27 extension as A-real and B-real (manifests written, not run yet)"}
+  F: {plan: F-failure/plan.yaml, status: "F1 FAILED safely for an unintended cause (Scala 2.12 runtime); F2 recovery not run on EMR; extension: F1 rerun, F3, F4, F3b written, not run; F5 NOT RUN in Phase 15 (no SQS adapter or worker)", cost_bound_usd: 1.50, estimated_cost_usd: 0.09}
   NAT_window: {on_utc: "2026-11-26T01:58:55Z", off_utc: "2026-11-27 between 04:19:42Z and 04:26:32Z (plan 6 partial apply, verified by plan 7)", estimated_cost_usd: 1.30}
+
+extension_2026_11_27:   # human gate: full coverage of A-F, additional bound USD 12 (estimated 6-10), checkpoint 2026-11-28 evening
+  approval: docs/agent-runs/phase-15/human-gate.md (commit c0a35cf), last entry
+  new_manifests:   # FILL-AFTER-RUN values are refused by run-experiment.sh until filled from the record (window = start - 10 min to end + 10 min)
+    A_real: [A-baseline/manifest-hadoop-real.json, A-baseline/manifest-spark-part-a-real.json, A-baseline/manifest-spark-part-b-real.json]
+    B_real: B-burst/manifest-hadoop-burst-real.json
+    D_c3: D-query-load/manifest-c3.json   # 4th level (clients 3)
+    F: [F-failure/manifest-f1-rerun-scala213.json, F-failure/manifest-f-idempotency.json, F-failure/manifest-f-recovery-task-stop.json, F-failure/manifest-f-idempotency-after-restart.json]
+  proposed_cost_shares_usd_estimated: {A_real: 2.40, B_real: 1.50, F1_rerun: 0.40, D_c3: 0.17, F3_F4: 0.15, total: 4.62}   # of USD 12; the human confirms; aws mode is not built in Phase 15 (human decision), so no share is reserved for it
+  not_run_in_phase_15:   # human decision after the extension approval: aws mode will NOT be built in Phase 15
+    reason: >-
+      The application code that aws mode needs does not exist. Evidence: infra-engineer's inventory,
+      docs/agent-runs/phase-15/ext-plan8-infra-engineer.md, "PART 0 inventory": release loader, Neptune loader
+      client and live Neptune GraphStore (UnavailableGraphStore today), SQS adapter, worker and load-release
+      subcommands, Bedrock embedder and synthesis client, S3 Vectors retrieval in aws mode, and a JSON-lines
+      copy of the Part B export tables.
+    C: NOT RUN in Phase 15 (no embedding consumer, SQS adapter, or worker subcommand)
+    E_live: NOT RUN in Phase 15 (no live graph store, Bedrock, or S3 Vectors retrieval); E is compared offline in Phase 16
+    F5_retry_dead_letter: NOT RUN in Phase 15 (no SQS adapter or worker to consume a poison message)
+  real_input_set: dblp-real-10k, snapshot dblp-2026-10-03-tcs-v1, 9520 records, 28414 mentions, estimated candidates 215272 (datasets/dataset-manifest.yaml)
+  validator: bash experiments/phase-15/tools/validate-manifest.sh [--allow-untracked] [--template] <manifest>...   # runs run-experiment.sh's own parser (extracted at run time)
+  plots: bash experiments/phase-15/tools/make-plots.sh [--check]   # inputs in plots/inputs.tsv
+  run_order:
+    - D c3 and F3 idempotency (human, any time the dev API is up)
+    - F4 recovery (human stops the API task), then F3b idempotency after restart
+    - NAT on (human apply) for the EMR window
+    - A-real hadoop, then the human ER step on its candidates
+    - F1 rerun (invalid config, Scala 2.13 bootstrap), then A-real spark-part-a (also F2), then A-real spark-part-b
+    - B-real hadoop burst, then collection, then NAT off (human apply)
+    # C, live E, and F5 are NOT RUN in Phase 15 (not_run_in_phase_15 above)
+  human_commands:
+    D_c3: experiments/phase-15/D-query-load/human-commands.md
+    F3_F4_F3b: experiments/phase-15/F-failure/human-commands.md
 
 run_order:   # one execution or cluster at a time (script refusal)
   - A hadoop (NAT off, default profile)

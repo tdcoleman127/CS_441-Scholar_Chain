@@ -1,0 +1,12 @@
+Figure d-query-load.svg: Experiment D query load, 3 run(s) at levels 1, 5, 10.
+Runs (raw, sealed):
+- clients=1 experiments/results/p15-d-query-load-c1/p15-d-query-load-c1-20261127T070315Z-8ae0b7866258 (run.json status COMPLETED, load_status COMPLETED)
+- clients=5 experiments/results/p15-d-query-load-c5/p15-d-query-load-c5-20261127T070744Z-8ae0b7866258 (run.json status COMPLETED, load_status COMPLETED)
+- clients=10 experiments/results/p15-d-query-load-c10/p15-d-query-load-c10-20261127T071124Z-8ae0b7866258 (run.json status COMPLETED, load_status COMPLETED)
+Data table: d-query-load.tsv (values copied from summary.txt).
+Caveats:
+- One API key, so the per-principal rate limit (2 req/s, burst 10; ServiceSettings defaults) caps 2xx throughput. Total throughput above 2 req/s is mostly 429 RATE_LIMITED; this measures the limiter, not service capacity.
+- One dev API task in fixture mode (LocalFixture, in process): no Neptune, vector, or LLM latency is included.
+- Client latency is measured from a Windows host over the internet (curl forked by bash workers); it includes the network path and client-side contention. ALB TargetResponseTime (metrics/ in each run) is the server-side view.
+- Latency percentiles are over 2xx rows only; 2xx rows per run and the number of rows at or above the p99 rank (nearest rank): c1 240 rows, top 3, c5 240 rows, top 3, c10 241 rows, top 3.
+- One run per level; no repeat runs, so no confidence intervals.

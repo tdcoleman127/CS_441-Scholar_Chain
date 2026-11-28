@@ -1,0 +1,3 @@
+task_id	last_status	created_at	started_at	stopping_at	stopped_at	stopped_reason
+aaaa1111	STOPPED	2025-12-31T17:50:00.000000-06:00	2025-12-31T17:51:00.000000-06:00	2025-12-31T18:00:02.400000-06:00	2025-12-31T18:00:04.900000-06:00	Task stopped by user: p15 F recovery probe
+bbbb2222	RUNNING	2025-12-31T18:00:04.000000-06:00	2025-12-31T18:00:06.250000-06:00	None	None	None

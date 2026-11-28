@@ -1,0 +1,5 @@
+# Written by experiment-engineer from the committed evidence (results-summary.md section B). Appended to the caption.
+- Input is the synthetic sample-v1 set (29,249 bytes); the burst profile (24 reducers, 8 export partitions) creates the pending containers, not data volume.
+- Scale-out: ContainerPending max 23, 56, 142 in the 21:15, 21:20, 21:25 buckets with YARN memory available at minimum 0 %; requested 3 at 21:20:56Z, running 3 at 21:23:56Z.
+- Scale-in: ContainerPending 0 from the 21:30 bucket; requested 2 at 21:27:58Z (step 2 ended 21:27:42Z), running 2 at 21:31:19Z, before the cooldown step began (21:32:16.988Z).
+- The cooldown step (sleep 600) was added by the burst profile so a scale-in could be observed before TerminateCluster.

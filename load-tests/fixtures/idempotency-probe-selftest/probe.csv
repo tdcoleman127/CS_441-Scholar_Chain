@@ -1,0 +1,4 @@
+label,utc_start,key,body_variant,http_status,idempotent_replayed,query_id,answer_status,error_code,body_sha256,latency_ms
+r1,2026-01-01T00:00:00.000Z,p15-f-idem-selftest,A,200,absent,q-0123456789abcdef,ANSWERED,none,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,95.250
+r2,2026-01-01T00:00:01.200Z,p15-f-idem-selftest,A,200,true,q-0123456789abcdef,ANSWERED,none,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,40.125
+r3,2026-01-01T00:00:02.400Z,p15-f-idem-selftest,B,409,absent,none,n/a,IDEMPOTENCY_CONFLICT,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,38.000
