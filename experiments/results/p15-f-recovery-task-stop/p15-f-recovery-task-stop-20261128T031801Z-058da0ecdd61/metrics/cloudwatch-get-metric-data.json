@@ -1,0 +1,110 @@
+{
+    "MetricDataResults": [
+        {
+            "Id": "ecscpu",
+            "Label": "ECS CPUUtilization AWS/ECS scholarchain-dev scholarchain-dev-api CPUUtilization",
+            "Timestamps": [
+                "2026-11-27T21:13:00-06:00",
+                "2026-11-27T21:14:00-06:00",
+                "2026-11-27T21:15:00-06:00",
+                "2026-11-27T21:16:00-06:00",
+                "2026-11-27T21:17:00-06:00",
+                "2026-11-27T21:18:00-06:00"
+            ],
+            "Values": [
+                0.24584019680817923,
+                0.21761657297611237,
+                0.2187655121088028,
+                0.22030141949653625,
+                0.23176645239194235,
+                0.2962077260017395
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "ecsmem",
+            "Label": "ECS MemoryUtilization AWS/ECS scholarchain-dev scholarchain-dev-api MemoryUtilization",
+            "Timestamps": [
+                "2026-11-27T21:13:00-06:00",
+                "2026-11-27T21:14:00-06:00",
+                "2026-11-27T21:15:00-06:00",
+                "2026-11-27T21:16:00-06:00",
+                "2026-11-27T21:17:00-06:00",
+                "2026-11-27T21:18:00-06:00"
+            ],
+            "Values": [
+                23.046875,
+                23.046875,
+                23.046875,
+                23.046875,
+                23.046875,
+                23.046875
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "healthy",
+            "Label": "HealthyHostCount (target group) AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e targetgroup/scholarchain-dev-api/68a7b486800f1399 HealthyHostCount",
+            "Timestamps": [
+                "2026-11-27T21:13:00-06:00",
+                "2026-11-27T21:14:00-06:00",
+                "2026-11-27T21:15:00-06:00",
+                "2026-11-27T21:16:00-06:00",
+                "2026-11-27T21:17:00-06:00",
+                "2026-11-27T21:18:00-06:00"
+            ],
+            "Values": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "unhealthy",
+            "Label": "UnHealthyHostCount (target group) AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e targetgroup/scholarchain-dev-api/68a7b486800f1399 UnHealthyHostCount",
+            "Timestamps": [
+                "2026-11-27T21:13:00-06:00",
+                "2026-11-27T21:14:00-06:00",
+                "2026-11-27T21:15:00-06:00",
+                "2026-11-27T21:16:00-06:00",
+                "2026-11-27T21:17:00-06:00",
+                "2026-11-27T21:18:00-06:00"
+            ],
+            "Values": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "albrequests",
+            "Label": "RequestCount AWS/ApplicationELB app/scholarchain-dev-api/46d392190f70bd9e RequestCount",
+            "Timestamps": [
+                "2026-11-27T21:13:00-06:00",
+                "2026-11-27T21:14:00-06:00",
+                "2026-11-27T21:15:00-06:00",
+                "2026-11-27T21:16:00-06:00",
+                "2026-11-27T21:17:00-06:00",
+                "2026-11-27T21:18:00-06:00"
+            ],
+            "Values": [
+                0.0,
+                0.0,
+                2.0,
+                1.0,
+                4.0,
+                58.0
+            ],
+            "StatusCode": "Complete"
+        }
+    ],
+    "Messages": []
+}

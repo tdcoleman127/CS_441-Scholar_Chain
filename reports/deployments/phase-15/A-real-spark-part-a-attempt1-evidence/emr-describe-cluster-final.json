@@ -1,0 +1,181 @@
+{
+    "Cluster": {
+        "Id": "j-0198381ETFH81HFE77Q",
+        "Name": "scholarchain-dev-pipeline-dev-spark-part-a-252ff067a1ce-fba48062f9f26837",
+        "Status": {
+            "State": "TERMINATED",
+            "StateChangeReason": {
+                "Code": "USER_REQUEST",
+                "Message": "Terminated by user request"
+            },
+            "Timeline": {
+                "CreationDateTime": "2026-11-27T21:08:04.881000-06:00",
+                "ReadyDateTime": "2026-11-27T21:13:23.611000-06:00",
+                "EndDateTime": "2026-11-27T21:19:47.915000-06:00"
+            }
+        },
+        "Ec2InstanceAttributes": {
+            "Ec2SubnetId": "subnet-01edde550704eefd1",
+            "RequestedEc2SubnetIds": [
+                "subnet-01edde550704eefd1"
+            ],
+            "Ec2AvailabilityZone": "us-east-1a",
+            "RequestedEc2AvailabilityZones": [],
+            "IamInstanceProfile": "scholarchain-dev-emr-instance",
+            "EmrManagedMasterSecurityGroup": "sg-0bc9193e2766efae3",
+            "EmrManagedSlaveSecurityGroup": "sg-0e06e29d543adc2ea",
+            "ServiceAccessSecurityGroup": "sg-0df0f099799cbb7a1"
+        },
+        "InstanceCollectionType": "INSTANCE_GROUP",
+        "LogUri": "s3n://scholarchain-dev-logs-<account>/logs/emr/",
+        "ReleaseLabel": "emr-7.14.0",
+        "AutoTerminate": false,
+        "TerminationProtected": false,
+        "UnhealthyNodeReplacement": true,
+        "VisibleToAllUsers": true,
+        "Applications": [
+            {
+                "Name": "Hadoop",
+                "Version": "3.4.2"
+            },
+            {
+                "Name": "Spark",
+                "Version": "3.5.8"
+            }
+        ],
+        "Tags": [
+            {
+                "Key": "scholarchain:managed-by",
+                "Value": "terraform"
+            },
+            {
+                "Key": "for-use-with-amazon-emr-managed-policies",
+                "Value": "true"
+            },
+            {
+                "Key": "scholarchain:environment",
+                "Value": "dev"
+            },
+            {
+                "Key": "scholarchain:project",
+                "Value": "scholarchain"
+            },
+            {
+                "Key": "scholarchain:cost-center",
+                "Value": "cs441-course"
+            },
+            {
+                "Key": "scholarchain:owner",
+                "Value": "infra-engineer"
+            }
+        ],
+        "ServiceRole": "scholarchain-dev-emr-service",
+        "NormalizedInstanceHours": 24,
+        "MasterPublicDnsName": "ip-10-42-65-38.ec2.internal",
+        "Configurations": [],
+        "ScaleDownBehavior": "TERMINATE_AT_TASK_COMPLETION",
+        "KerberosAttributes": {},
+        "ClusterArn": "arn:aws:elasticmapreduce:us-east-1:<account>:cluster/j-0198381ETFH81HFE77Q",
+        "StepConcurrencyLevel": 1,
+        "PlacementGroups": [],
+        "OSReleaseLabel": "2023.12.20261117.0",
+        "SessionEnabled": false,
+        "BootstrapActions": [
+            {
+                "Name": "scholarchain-spark-scala213",
+                "ScriptPath": "s3://scholarchain-dev-artifacts-<account>/artifacts/spark-dist/bootstrap-spark-scala213.sh",
+                "Args": [
+                    "s3://scholarchain-dev-artifacts-<account>/artifacts/spark-dist/spark-3.5.8-bin-hadoop3-scala2.13.tgz",
+                    "a90077cb4403684b5231a05b269d4c1175ec0a349a686c29c47c94462b1510eda2a9e6617ef6f9bb80de15fda3a00bf7ff8c943e605de3503541f77ad79082e9",
+                    "us-east-1"
+                ]
+            }
+        ],
+        "InstanceGroups": [
+            {
+                "Id": "ig-0891912TDT9K93M32MA",
+                "Name": "core",
+                "Market": "ON_DEMAND",
+                "InstanceGroupType": "CORE",
+                "InstanceType": "m5.xlarge",
+                "RequestedInstanceCount": 2,
+                "RunningInstanceCount": 0,
+                "Status": {
+                    "State": "TERMINATED",
+                    "StateChangeReason": {
+                        "Code": "CLUSTER_TERMINATED",
+                        "Message": "Job flow terminated"
+                    },
+                    "Timeline": {
+                        "CreationDateTime": "2026-11-27T21:08:04.900000-06:00",
+                        "ReadyDateTime": "2026-11-27T21:13:23.611000-06:00",
+                        "EndDateTime": "2026-11-27T21:18:44.890000-06:00"
+                    }
+                },
+                "Configurations": [],
+                "ConfigurationsVersion": 0,
+                "LastSuccessfullyAppliedConfigurations": [],
+                "LastSuccessfullyAppliedConfigurationsVersion": 0,
+                "EbsBlockDevices": [
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        },
+                        "Device": "/dev/sdb"
+                    },
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        },
+                        "Device": "/dev/sdc"
+                    }
+                ],
+                "ShrinkPolicy": {}
+            },
+            {
+                "Id": "ig-095566034CGYCS8WZT2U",
+                "Name": "primary",
+                "Market": "ON_DEMAND",
+                "InstanceGroupType": "MASTER",
+                "InstanceType": "m5.xlarge",
+                "RequestedInstanceCount": 1,
+                "RunningInstanceCount": 0,
+                "Status": {
+                    "State": "TERMINATED",
+                    "StateChangeReason": {
+                        "Code": "CLUSTER_TERMINATED",
+                        "Message": "Job flow terminated"
+                    },
+                    "Timeline": {
+                        "CreationDateTime": "2026-11-27T21:08:04.900000-06:00",
+                        "ReadyDateTime": "2026-11-27T21:12:12.294000-06:00",
+                        "EndDateTime": "2026-11-27T21:18:44.890000-06:00"
+                    }
+                },
+                "Configurations": [],
+                "ConfigurationsVersion": 0,
+                "LastSuccessfullyAppliedConfigurations": [],
+                "LastSuccessfullyAppliedConfigurationsVersion": 0,
+                "EbsBlockDevices": [
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        },
+                        "Device": "/dev/sdb"
+                    },
+                    {
+                        "VolumeSpecification": {
+                            "VolumeType": "gp2",
+                            "SizeInGB": 32
+                        },
+                        "Device": "/dev/sdc"
+                    }
+                ],
+                "ShrinkPolicy": {}
+            }
+        ]
+    }
+}

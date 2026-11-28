@@ -1,0 +1,11 @@
+# aws ecs describe-services events[:10] (read-only); aws_exit=0; captured_utc=2026-11-28T03:18:03.597Z
+2026-11-28T02:03:57.943000+00:00	(service scholarchain-dev-api) has reached a steady state.
+2026-11-27T20:03:28.613000+00:00	(service scholarchain-dev-api) has reached a steady state.
+2026-11-27T14:03:23.795000+00:00	(service scholarchain-dev-api) has reached a steady state.
+2026-11-27T08:02:46.579000+00:00	(service scholarchain-dev-api) has reached a steady state.
+2026-11-27T02:02:20.841000+00:00	(service scholarchain-dev-api) has reached a steady state.
+2026-11-26T20:02:00.003000+00:00	(service scholarchain-dev-api) has reached a steady state.
+2026-11-26T14:01:20.723000+00:00	(service scholarchain-dev-api) has reached a steady state.
+2026-11-26T08:00:38.941000+00:00	(service scholarchain-dev-api) has reached a steady state.
+2026-11-26T02:00:17.335000+00:00	(service scholarchain-dev-api) has reached a steady state.
+2026-11-25T19:59:30.362000+00:00	(service scholarchain-dev-api) has reached a steady state.
