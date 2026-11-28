@@ -1,0 +1,39 @@
+status=COMPLETED
+environment=dev
+region=us-east-1
+stage=hadoop
+git_sha=9f174de886cf5a0ddd5620591984ef071edc951c
+jar_git_sha=ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a
+profile=burst
+spark_runtime=none spark_bootstrap=false
+config_profile_reducers=24 export_partitions=8 shuffle_partitions=48 cooldown_seconds=600
+input_set=dblp-real-10k
+input_set_manifest=datasets/input-sets/dblp-real-10k.tsv
+input_set_manifest_sha256=badab59a9007e43f89be757dd6abaf87f88507cfdec32c06eddce0dde735ae73
+input_set_bytes=4881441
+input_set_object=samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml 4857690 ba67e57687e11ded4f603e0b7470b9a543d49ff3835d0ba5d89ccd4211842111
+input_set_object=samples/dblp/manifest_version=1/dblp.dtd 13134 2d864498f9eef9298662df11e3874171ff24cd4a21ab5974f1369c90acdb1ef6
+input_set_object=samples/openalex/manifest_version=1/openalex-works-sample.jsonl 3005 b55b9e82ed029cb3a4e65d790a815769514fc0d29ad496a73ceb16e887fe78f6
+input_set_object=samples/crossref/manifest_version=1/crossref-works-sample.jsonl 4290 a52e792af2231c000e9ef3ed36ed5912d7a222dca53f801d5756f081d3d151b3
+input_set_object=samples/opencitations/manifest_version=1/opencitations-index-sample.csv 674 eddfb3b453b5119a8a25d0f53d86f5dc1a1713f2654f42e5c8c54c5b2a40ffdf
+input_set_object=samples/arxiv/manifest_version=1/arxiv-oai-sample.xml 2648 392f94c165c4c5744f3a1bd090319ecb3d1001e31743019dbb9ebb2c54970851
+execution=dev-hadoop-9f174de886cf-ee3721ae3562e68f
+cluster_id=j-0613572857OBPITBTXP
+jar_uri=s3://scholarchain-dev-artifacts-xxxxxxxx9340/artifacts/hadoop/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-hadoop-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar
+run_id=run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e
+snapshot=dblp-2026-10-03-tcs-v1
+output=s3://scholarchain-dev-curated-xxxxxxxx9340/bounded-smoke/hadoop/env=dev/run=run-v1-ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e/snapshot=dblp-2026-10-03-tcs-v1
+steps=s-0461227N99SBBTRKHX7,s-033009528JJMQ5BEXYXA,s-09028441HOOU8P8IDFCZ
+step_names=dblp-jobs-1-6,source-jobs-2-3-45-7,burst-cooldown
+started_utc=2026-11-28T08:02:24Z
+ended_utc=2026-11-28T08:49:39Z
+execution_input_sha256=668d4e033f2f2ab4d932269d73793ea5c9cac7f25bd113bc7449163899d8afcf
+config_step_timeout_seconds=1800
+config_max_steps=3
+config_reducers=24 oversize=50 export_partitions=8 max_block=500
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/dblp/manifest_version=1/dblp.dtd
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/openalex/manifest_version=1/openalex-works-sample.jsonl
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/crossref/manifest_version=1/crossref-works-sample.jsonl
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/opencitations/manifest_version=1/opencitations-index-sample.csv
+input=s3://scholarchain-dev-samples-xxxxxxxx9340/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml

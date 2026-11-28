@@ -1,0 +1,62 @@
+{
+    "Steps": [
+        {
+            "Id": "s-06081883AEP6YNGHHUU4",
+            "Name": "scholarchain-dev-spark-part-b-9f174de886cf",
+            "Config": {
+                "Jar": "command-runner.jar",
+                "Properties": {},
+                "Args": [
+                    "/opt/scholarchain/bin/spark-submit-scala213",
+                    "--deploy-mode",
+                    "cluster",
+                    "--conf",
+                    "spark.sql.shuffle.partitions=4",
+                    "--conf",
+                    "spark.dynamicAllocation.enabled=false",
+                    "--num-executors",
+                    "4",
+                    "--executor-cores",
+                    "2",
+                    "--executor-memory",
+                    "3g",
+                    "--driver-memory",
+                    "2g",
+                    "--files",
+                    "s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf",
+                    "--class",
+                    "edu.uic.cs441.scholarchain.spark.PartBMain",
+                    "s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar",
+                    "--config",
+                    "bounded-dev.conf",
+                    "--part-a",
+                    "s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa",
+                    "--out",
+                    "s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b",
+                    "--lp-iterations",
+                    "10",
+                    "--max-path-depth",
+                    "4",
+                    "--kcore-max-rounds",
+                    "200",
+                    "--shuffle-partitions",
+                    "4",
+                    "--path-pairs",
+                    "s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt",
+                    "--code-version",
+                    "ce6209f229ef"
+                ]
+            },
+            "ActionOnFailure": "CONTINUE",
+            "Status": {
+                "State": "COMPLETED",
+                "FailureDetails": {},
+                "Timeline": {
+                    "CreationDateTime": "2026-11-28T01:53:56.315000-06:00",
+                    "StartDateTime": "2026-11-28T01:53:56.774000-06:00",
+                    "EndDateTime": "2026-11-28T01:56:49.062000-06:00"
+                }
+            }
+        }
+    ]
+}

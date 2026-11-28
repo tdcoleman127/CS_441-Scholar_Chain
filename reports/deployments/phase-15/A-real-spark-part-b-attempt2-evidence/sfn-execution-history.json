@@ -1,0 +1,373 @@
+{
+    "events": [
+        {
+            "timestamp": "2026-11-28T01:48:51.887000-06:00",
+            "type": "ExecutionStarted",
+            "id": 1,
+            "previousEventId": 0,
+            "executionStartedEventDetails": {
+                "input": "{\"runId\":\"run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99\",\"steps\":[{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":true}\n",
+                "inputDetails": {
+                    "truncated": false
+                },
+                "roleArn": "arn:aws:iam::<account>:role/scholarchain-dev-step-functions"
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:48:51.908000-06:00",
+            "type": "ChoiceStateEntered",
+            "id": 2,
+            "previousEventId": 0,
+            "stateEnteredEventDetails": {
+                "name": "ValidateInput",
+                "input": "{\"runId\":\"run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99\",\"steps\":[{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":true}\n",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:48:51.908000-06:00",
+            "type": "ChoiceStateExited",
+            "id": 3,
+            "previousEventId": 2,
+            "stateExitedEventDetails": {
+                "name": "ValidateInput",
+                "output": "{\"runId\":\"run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99\",\"steps\":[{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":true}\n",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:48:51.908000-06:00",
+            "type": "TaskStateEntered",
+            "id": 4,
+            "previousEventId": 3,
+            "stateEnteredEventDetails": {
+                "name": "CreateClusterSparkScala213",
+                "input": "{\"runId\":\"run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99\",\"steps\":[{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":true}\n",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:48:51.908000-06:00",
+            "type": "TaskScheduled",
+            "id": 5,
+            "previousEventId": 4,
+            "taskScheduledEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster.sync",
+                "region": "us-east-1",
+                "parameters": "{\"Applications\":[{\"Name\":\"Hadoop\"},{\"Name\":\"Spark\"}],\"AutoTerminationPolicy\":{\"IdleTimeout\":1800},\"BootstrapActions\":[{\"Name\":\"scholarchain-spark-scala213\",\"ScriptBootstrapAction\":{\"Args\":[\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-dist/spark-3.5.8-bin-hadoop3-scala2.13.tgz\",\"a90077cb4403684b5231a05b269d4c1175ec0a349a686c29c47c94462b1510eda2a9e6617ef6f9bb80de15fda3a00bf7ff8c943e605de3503541f77ad79082e9\",\"us-east-1\"],\"Path\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-dist/bootstrap-spark-scala213.sh\"}}],\"Instances\":{\"Ec2SubnetId\":\"subnet-01edde550704eefd1\",\"EmrManagedMasterSecurityGroup\":\"sg-0bc9193e2766efae3\",\"EmrManagedSlaveSecurityGroup\":\"sg-0e06e29d543adc2ea\",\"InstanceGroups\":[{\"InstanceCount\":1,\"InstanceRole\":\"MASTER\",\"InstanceType\":\"m5.xlarge\",\"Market\":\"ON_DEMAND\",\"Name\":\"primary\"},{\"InstanceCount\":2,\"InstanceRole\":\"CORE\",\"InstanceType\":\"m5.xlarge\",\"Market\":\"ON_DEMAND\",\"Name\":\"core\"}],\"KeepJobFlowAliveWhenNoSteps\":true,\"ServiceAccessSecurityGroup\":\"sg-0df0f099799cbb7a1\",\"TerminationProtected\":false},\"JobFlowRole\":\"scholarchain-dev-emr-instance\",\"LogUri\":\"s3://scholarchain-dev-logs-<account>/logs/emr/\",\"ManagedScalingPolicy\":{\"ComputeLimits\":{\"MaximumCapacityUnits\":3,\"MaximumCoreCapacityUnits\":3,\"MaximumOnDemandCapacityUnits\":3,\"MinimumCapacityUnits\":2,\"UnitType\":\"Instances\"}},\"ReleaseLabel\":\"emr-7.14.0\",\"ServiceRole\":\"scholarchain-dev-emr-service\",\"StepConcurrencyLevel\":1,\"Tags\":[{\"Key\":\"for-use-with-amazon-emr-managed-policies\",\"Value\":\"true\"},{\"Key\":\"scholarchain:cost-center\",\"Value\":\"cs441-course\"},{\"Key\":\"scholarchain:environment\",\"Value\":\"dev\"},{\"Key\":\"scholarchain:managed-by\",\"Value\":\"terraform\"},{\"Key\":\"scholarchain:owner\",\"Value\":\"infra-engineer\"},{\"Key\":\"scholarchain:project\",\"Value\":\"scholarchain\"}],\"VisibleToAllUsers\":true,\"Name\":\"scholarchain-dev-pipeline-dev-spark-part-b-9f174de886cf-a952896ae1030804\"}",
+                "timeoutInSeconds": 1800
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:48:51.983000-06:00",
+            "type": "TaskStarted",
+            "id": 6,
+            "previousEventId": 5,
+            "taskStartedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster.sync"
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:48:52.451000-06:00",
+            "type": "TaskSubmitted",
+            "id": 7,
+            "previousEventId": 6,
+            "taskSubmittedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster.sync",
+                "output": "{\"ClusterArn\":\"arn:aws:elasticmapreduce:us-east-1:<account>:cluster/j-01972152CP6F32ATNH3O\",\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"46739bf5-b5f8-4fb0-b199-00832b606973\"],\"Content-Length\":[\"132\"],\"Date\":[\"Sat, 28 Nov 2026 07:48:52 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"132\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 07:48:52 GMT\",\"x-amzn-RequestId\":\"46739bf5-b5f8-4fb0-b199-00832b606973\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"46739bf5-b5f8-4fb0-b199-00832b606973\"},\"ClusterId\":\"j-01972152CP6F32ATNH3O\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:53:56.053000-06:00",
+            "type": "TaskSucceeded",
+            "id": 8,
+            "previousEventId": 7,
+            "taskSucceededEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster.sync",
+                "output": "{\"Cluster\":{\"Applications\":[{\"AdditionalInfo\":{},\"Args\":[],\"Name\":\"Hadoop\",\"Version\":\"3.4.2\"},{\"AdditionalInfo\":{},\"Args\":[],\"Name\":\"Spark\",\"Version\":\"3.5.8\"}],\"AutoTerminate\":false,\"ClusterArn\":\"arn:aws:elasticmapreduce:us-east-1:<account>:cluster/j-01972152CP6F32ATNH3O\",\"Configurations\":[],\"Ec2InstanceAttributes\":{\"AdditionalMasterSecurityGroups\":[],\"AdditionalSlaveSecurityGroups\":[],\"Ec2AvailabilityZone\":\"us-east-1a\",\"Ec2SubnetId\":\"subnet-01edde550704eefd1\",\"EmrManagedMasterSecurityGroup\":\"sg-0bc9193e2766efae3\",\"EmrManagedSlaveSecurityGroup\":\"sg-0e06e29d543adc2ea\",\"IamInstanceProfile\":\"scholarchain-dev-emr-instance\",\"RequestedEc2AvailabilityZones\":[],\"RequestedEc2SubnetIds\":[\"subnet-01edde550704eefd1\"],\"ServiceAccessSecurityGroup\":\"sg-0df0f099799cbb7a1\"},\"Id\":\"j-01972152CP6F32ATNH3O\",\"InstanceCollectionType\":\"INSTANCE_GROUP\",\"KerberosAttributes\":{},\"LogUri\":\"s3n://scholarchain-dev-logs-<account>/logs/emr/\",\"MasterPublicDnsName\":\"ip-10-42-66-59.ec2.internal\",\"Name\":\"scholarchain-dev-pipeline-dev-spark-part-b-9f174de886cf-a952896ae1030804\",\"NormalizedInstanceHours\":0,\"OSReleaseLabel\":\"2023.12.20261117.0\",\"PlacementGroups\":[],\"ReleaseLabel\":\"emr-7.14.0\",\"ScaleDownBehavior\":\"TERMINATE_AT_TASK_COMPLETION\",\"ServiceRole\":\"scholarchain-dev-emr-service\",\"Status\":{\"ErrorDetails\":[],\"State\":\"WAITING\",\"StateChangeReason\":{\"Message\":\"Cluster ready to run steps.\"},\"Timeline\":{\"CreationDateTime\":1795852132109,\"ReadyDateTime\":1795852418761}},\"StepConcurrencyLevel\":1,\"Tags\":[{\"Key\":\"scholarchain:managed-by\",\"Value\":\"terraform\"},{\"Key\":\"for-use-with-amazon-emr-managed-policies\",\"Value\":\"true\"},{\"Key\":\"scholarchain:environment\",\"Value\":\"dev\"},{\"Key\":\"scholarchain:project\",\"Value\":\"scholarchain\"},{\"Key\":\"scholarchain:cost-center\",\"Value\":\"cs441-course\"},{\"Key\":\"scholarchain:owner\",\"Value\":\"infra-engineer\"}],\"TerminationProtected\":false,\"UnhealthyNodeReplacement\":true,\"VisibleToAllUsers\":true},\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"c2414ddc-ee48-4781-b222-705f371fdce0\"],\"Content-Length\":[\"1827\"],\"Date\":[\"Sat, 28 Nov 2026 07:53:56 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"1827\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 07:53:56 GMT\",\"x-amzn-RequestId\":\"c2414ddc-ee48-4781-b222-705f371fdce0\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"c2414ddc-ee48-4781-b222-705f371fdce0\"},\"ClusterId\":\"j-01972152CP6F32ATNH3O\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:53:56.067000-06:00",
+            "type": "TaskStateExited",
+            "id": 9,
+            "previousEventId": 8,
+            "stateExitedEventDetails": {
+                "name": "CreateClusterSparkScala213",
+                "output": "{\"runId\":\"run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99\",\"steps\":[{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":true,\"cluster\":{\"ClusterId\":\"j-01972152CP6F32ATNH3O\"}}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:53:56.067000-06:00",
+            "type": "MapStateEntered",
+            "id": 10,
+            "previousEventId": 9,
+            "stateEnteredEventDetails": {
+                "name": "RunSteps",
+                "input": "{\"runId\":\"run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99\",\"steps\":[{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":true,\"cluster\":{\"ClusterId\":\"j-01972152CP6F32ATNH3O\"}}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:53:56.067000-06:00",
+            "type": "MapStateStarted",
+            "id": 11,
+            "previousEventId": 10,
+            "mapStateStartedEventDetails": {
+                "length": 1
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:53:56.067000-06:00",
+            "type": "MapIterationStarted",
+            "id": 12,
+            "previousEventId": 11,
+            "mapIterationStartedEventDetails": {
+                "name": "RunSteps",
+                "index": 0
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:53:56.067000-06:00",
+            "type": "TaskStateEntered",
+            "id": 13,
+            "previousEventId": 12,
+            "stateEnteredEventDetails": {
+                "name": "AddStep",
+                "input": "{\"ClusterId\":\"j-01972152CP6F32ATNH3O\",\"Step\":{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:53:56.067000-06:00",
+            "type": "TaskScheduled",
+            "id": 14,
+            "previousEventId": 13,
+            "taskScheduledEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "addStep.sync",
+                "region": "us-east-1",
+                "parameters": "{\"Step\":{\"ActionOnFailure\":\"CONTINUE\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]},\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\"},\"ClusterId\":\"j-01972152CP6F32ATNH3O\"}",
+                "timeoutInSeconds": 3600
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:53:56.195000-06:00",
+            "type": "TaskStarted",
+            "id": 15,
+            "previousEventId": 14,
+            "taskStartedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "addStep.sync"
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:53:56.348000-06:00",
+            "type": "TaskSubmitted",
+            "id": 16,
+            "previousEventId": 15,
+            "taskSubmittedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "addStep.sync",
+                "output": "{\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"a847f779-2d97-487e-8b42-6fb9375ec326\"],\"Content-Length\":[\"38\"],\"Date\":[\"Sat, 28 Nov 2026 07:53:56 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"38\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 07:53:56 GMT\",\"x-amzn-RequestId\":\"a847f779-2d97-487e-8b42-6fb9375ec326\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"a847f779-2d97-487e-8b42-6fb9375ec326\"},\"ClusterId\":\"j-01972152CP6F32ATNH3O\",\"StepId\":\"s-06081883AEP6YNGHHUU4\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:56:49.640000-06:00",
+            "type": "TaskSucceeded",
+            "id": 17,
+            "previousEventId": 16,
+            "taskSucceededEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "addStep.sync",
+                "output": "{\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"dab72286-bb8a-44f2-b874-25753651cdd9\"],\"Content-Length\":[\"1539\"],\"Date\":[\"Sat, 28 Nov 2026 07:56:49 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"1539\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 07:56:49 GMT\",\"x-amzn-RequestId\":\"dab72286-bb8a-44f2-b874-25753651cdd9\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"dab72286-bb8a-44f2-b874-25753651cdd9\"},\"Step\":{\"ActionOnFailure\":\"CONTINUE\",\"Config\":{\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"],\"Jar\":\"command-runner.jar\",\"Properties\":{}},\"Id\":\"s-06081883AEP6YNGHHUU4\",\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"Status\":{\"State\":\"COMPLETED\",\"StateChangeReason\":{},\"Timeline\":{\"CreationDateTime\":1795852436315,\"EndDateTime\":1795852609062,\"StartDateTime\":1795852436774}}},\"StepId\":\"s-06081883AEP6YNGHHUU4\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:56:49.653000-06:00",
+            "type": "TaskStateExited",
+            "id": 18,
+            "previousEventId": 17,
+            "stateExitedEventDetails": {
+                "name": "AddStep",
+                "output": "{\"StepId\":\"s-06081883AEP6YNGHHUU4\",\"State\":\"COMPLETED\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:56:49.653000-06:00",
+            "type": "MapIterationSucceeded",
+            "id": 19,
+            "previousEventId": 18,
+            "mapIterationSucceededEventDetails": {
+                "name": "RunSteps",
+                "index": 0
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:56:49.653000-06:00",
+            "type": "MapStateSucceeded",
+            "id": 20,
+            "previousEventId": 19
+        },
+        {
+            "timestamp": "2026-11-28T01:56:49.653000-06:00",
+            "type": "MapStateExited",
+            "id": 21,
+            "previousEventId": 19,
+            "stateExitedEventDetails": {
+                "name": "RunSteps",
+                "output": "{\"runId\":\"run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99\",\"steps\":[{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":true,\"cluster\":{\"ClusterId\":\"j-01972152CP6F32ATNH3O\"},\"stepResults\":[{\"StepId\":\"s-06081883AEP6YNGHHUU4\",\"State\":\"COMPLETED\"}]}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:56:49.653000-06:00",
+            "type": "TaskStateEntered",
+            "id": 22,
+            "previousEventId": 21,
+            "stateEnteredEventDetails": {
+                "name": "TerminateCluster",
+                "input": "{\"runId\":\"run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99\",\"steps\":[{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":true,\"cluster\":{\"ClusterId\":\"j-01972152CP6F32ATNH3O\"},\"stepResults\":[{\"StepId\":\"s-06081883AEP6YNGHHUU4\",\"State\":\"COMPLETED\"}]}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:56:49.653000-06:00",
+            "type": "TaskScheduled",
+            "id": 23,
+            "previousEventId": 22,
+            "taskScheduledEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "terminateCluster.sync",
+                "region": "us-east-1",
+                "parameters": "{\"ClusterId\":\"j-01972152CP6F32ATNH3O\"}",
+                "timeoutInSeconds": 1800
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:56:49.707000-06:00",
+            "type": "TaskStarted",
+            "id": 24,
+            "previousEventId": 23,
+            "taskStartedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "terminateCluster.sync"
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:56:49.833000-06:00",
+            "type": "TaskSubmitted",
+            "id": 25,
+            "previousEventId": 24,
+            "taskSubmittedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "terminateCluster.sync",
+                "output": "{\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"9429c0eb-fb3f-4393-ae43-cf92a6d2045b\"],\"Content-Length\":[\"0\"],\"Date\":[\"Sat, 28 Nov 2026 07:56:49 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"0\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 07:56:49 GMT\",\"x-amzn-RequestId\":\"9429c0eb-fb3f-4393-ae43-cf92a6d2045b\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"9429c0eb-fb3f-4393-ae43-cf92a6d2045b\"},\"ClusterId\":\"j-01972152CP6F32ATNH3O\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:58:48.120000-06:00",
+            "type": "TaskSucceeded",
+            "id": 26,
+            "previousEventId": 25,
+            "taskSucceededEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "terminateCluster.sync",
+                "output": "{\"Cluster\":{\"Applications\":[{\"AdditionalInfo\":{},\"Args\":[],\"Name\":\"Hadoop\",\"Version\":\"3.4.2\"},{\"AdditionalInfo\":{},\"Args\":[],\"Name\":\"Spark\",\"Version\":\"3.5.8\"}],\"AutoTerminate\":false,\"ClusterArn\":\"arn:aws:elasticmapreduce:us-east-1:<account>:cluster/j-01972152CP6F32ATNH3O\",\"Configurations\":[],\"Ec2InstanceAttributes\":{\"AdditionalMasterSecurityGroups\":[],\"AdditionalSlaveSecurityGroups\":[],\"Ec2AvailabilityZone\":\"us-east-1a\",\"Ec2SubnetId\":\"subnet-01edde550704eefd1\",\"EmrManagedMasterSecurityGroup\":\"sg-0bc9193e2766efae3\",\"EmrManagedSlaveSecurityGroup\":\"sg-0e06e29d543adc2ea\",\"IamInstanceProfile\":\"scholarchain-dev-emr-instance\",\"RequestedEc2AvailabilityZones\":[],\"RequestedEc2SubnetIds\":[\"subnet-01edde550704eefd1\"],\"ServiceAccessSecurityGroup\":\"sg-0df0f099799cbb7a1\"},\"Id\":\"j-01972152CP6F32ATNH3O\",\"InstanceCollectionType\":\"INSTANCE_GROUP\",\"KerberosAttributes\":{},\"LogUri\":\"s3n://scholarchain-dev-logs-<account>/logs/emr/\",\"MasterPublicDnsName\":\"ip-10-42-66-59.ec2.internal\",\"Name\":\"scholarchain-dev-pipeline-dev-spark-part-b-9f174de886cf-a952896ae1030804\",\"NormalizedInstanceHours\":24,\"OSReleaseLabel\":\"2023.12.20261117.0\",\"PlacementGroups\":[],\"ReleaseLabel\":\"emr-7.14.0\",\"ScaleDownBehavior\":\"TERMINATE_AT_TASK_COMPLETION\",\"ServiceRole\":\"scholarchain-dev-emr-service\",\"Status\":{\"ErrorDetails\":[],\"State\":\"TERMINATED\",\"StateChangeReason\":{\"Code\":\"USER_REQUEST\",\"Message\":\"Terminated by user request\"},\"Timeline\":{\"CreationDateTime\":1795852132109,\"EndDateTime\":1795852715896,\"ReadyDateTime\":1795852418761}},\"StepConcurrencyLevel\":1,\"Tags\":[{\"Key\":\"scholarchain:managed-by\",\"Value\":\"terraform\"},{\"Key\":\"for-use-with-amazon-emr-managed-policies\",\"Value\":\"true\"},{\"Key\":\"scholarchain:environment\",\"Value\":\"dev\"},{\"Key\":\"scholarchain:project\",\"Value\":\"scholarchain\"},{\"Key\":\"scholarchain:cost-center\",\"Value\":\"cs441-course\"},{\"Key\":\"scholarchain:owner\",\"Value\":\"infra-engineer\"}],\"TerminationProtected\":false,\"UnhealthyNodeReplacement\":true,\"VisibleToAllUsers\":true},\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"83ddc02b-52f3-4ac0-b0ba-5d44b62f52cc\"],\"Content-Length\":[\"1883\"],\"Date\":[\"Sat, 28 Nov 2026 07:58:48 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"1883\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 07:58:48 GMT\",\"x-amzn-RequestId\":\"83ddc02b-52f3-4ac0-b0ba-5d44b62f52cc\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"83ddc02b-52f3-4ac0-b0ba-5d44b62f52cc\"}}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:58:48.134000-06:00",
+            "type": "TaskStateExited",
+            "id": 27,
+            "previousEventId": 26,
+            "stateExitedEventDetails": {
+                "name": "TerminateCluster",
+                "output": "{\"runId\":\"run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99\",\"steps\":[{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":true,\"cluster\":{\"ClusterId\":\"j-01972152CP6F32ATNH3O\"},\"stepResults\":[{\"StepId\":\"s-06081883AEP6YNGHHUU4\",\"State\":\"COMPLETED\"}]}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:58:48.134000-06:00",
+            "type": "SucceedStateEntered",
+            "id": 28,
+            "previousEventId": 27,
+            "stateEnteredEventDetails": {
+                "name": "PipelineSucceeded",
+                "input": "{\"runId\":\"run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99\",\"steps\":[{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":true,\"cluster\":{\"ClusterId\":\"j-01972152CP6F32ATNH3O\"},\"stepResults\":[{\"StepId\":\"s-06081883AEP6YNGHHUU4\",\"State\":\"COMPLETED\"}]}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:58:48.134000-06:00",
+            "type": "SucceedStateExited",
+            "id": 29,
+            "previousEventId": 28,
+            "stateExitedEventDetails": {
+                "name": "PipelineSucceeded",
+                "output": "{\"runId\":\"run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99\",\"steps\":[{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":true,\"cluster\":{\"ClusterId\":\"j-01972152CP6F32ATNH3O\"},\"stepResults\":[{\"StepId\":\"s-06081883AEP6YNGHHUU4\",\"State\":\"COMPLETED\"}]}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-28T01:58:48.174000-06:00",
+            "type": "ExecutionSucceeded",
+            "id": 30,
+            "previousEventId": 29,
+            "executionSucceededEventDetails": {
+                "output": "{\"runId\":\"run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99\",\"steps\":[{\"Name\":\"scholarchain-dev-spark-part-b-9f174de886cf\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"/opt/scholarchain/bin/spark-submit-scala213\",\"--deploy-mode\",\"cluster\",\"--conf\",\"spark.sql.shuffle.partitions=4\",\"--conf\",\"spark.dynamicAllocation.enabled=false\",\"--num-executors\",\"4\",\"--executor-cores\",\"2\",\"--executor-memory\",\"3g\",\"--driver-memory\",\"2g\",\"--files\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf\",\"--class\",\"edu.uic.cs441.scholarchain.spark.PartBMain\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark/ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a/scholarchain-spark-jobs-ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a.jar\",\"--config\",\"bounded-dev.conf\",\"--part-a\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa\",\"--out\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-b\",\"--lp-iterations\",\"10\",\"--max-path-depth\",\"4\",\"--kcore-max-rounds\",\"200\",\"--shuffle-partitions\",\"4\",\"--path-pairs\",\"s3://scholarchain-dev-artifacts-<account>/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt\",\"--code-version\",\"ce6209f229ef\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":true,\"cluster\":{\"ClusterId\":\"j-01972152CP6F32ATNH3O\"},\"stepResults\":[{\"StepId\":\"s-06081883AEP6YNGHHUU4\",\"State\":\"COMPLETED\"}]}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        }
+    ]
+}
