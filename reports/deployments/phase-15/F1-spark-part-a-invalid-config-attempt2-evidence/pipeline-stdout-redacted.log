@@ -1,0 +1,60 @@
+[run-bounded-pipeline] STEP 0 BEGIN: verify environment 'dev' and configuration
+[run-bounded-pipeline] ENV environment=dev region=us-east-1 stage=spark-part-a
+[run-bounded-pipeline] ENV state_machine=scholarchain-dev-pipeline emr_log_uri=s3://scholarchain-dev-logs-<account>/logs/emr/
+[run-bounded-pipeline] ENV sample_bucket=scholarchain-dev-samples-<account> output_bucket=scholarchain-dev-curated-<account>
+[run-bounded-pipeline] ENV snapshot=dblp-2026-10-03-tcs-v1 step_timeout_seconds=1800 max_steps=1
+[run-bounded-pipeline] PROFILE profile=default reducers=2 export_partitions=2 shuffle_partitions=4 cooldown_seconds=0 input_set=sample-v1
+[run-bounded-pipeline] SPARK-RUNTIME runtime=scala213 bootstrap=true dist_key=artifacts/spark-dist/spark-3.5.8-bin-hadoop3-scala2.13.tgz
+[run-bounded-pipeline] STEP 0 OK: environment and configuration
+[run-bounded-pipeline] STEP 1 BEGIN: verify clean Git tree and revision
+[run-bounded-pipeline] REVISION git_sha=1a37b69fd08647e9a52451c4a5f6ef19b9cf1c10 jar_git_sha=89e77b4de751da8c445c7cebbe63f11085169472 jar=s3://scholarchain-dev-artifacts-<account>/artifacts/spark/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-spark-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar
+[run-bounded-pipeline] INPUT-SET name=sample-v1 (built-in synthetic sample set)
+[run-bounded-pipeline] STEP 1 OK: tree at 1a37b69fd086 (jar built at 89e77b4de751)
+[run-bounded-pipeline] STEP 2 BEGIN: derive run ID and output path
+[run-bounded-pipeline] RUN run_id=run:v1:2eb326899a537d9dc3be7a469559ef1ec80de210a10e6af0c591b0ca375af250 stage=spark-part-a snapshot=dblp-2026-10-03-tcs-v1 output=s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d
+[run-bounded-pipeline] STEP 2 OK: run identity
+[run-bounded-pipeline] STEP 3 BEGIN: verify AWS identity, state machine, and no concurrent run (read-only)
+[run-bounded-pipeline] AWS identity resolved (account matches the state machine ARN)
+[run-bounded-pipeline] STATE-MACHINE status=ACTIVE env_tag=dev running_executions=0 active_pipeline_clusters=0
+[run-bounded-pipeline] SPARK-BOOTSTRAP state=CreateClusterSparkScala213 present dist_key=artifacts/spark-dist/spark-3.5.8-bin-hadoop3-scala2.13.tgz
+[run-bounded-pipeline] STEP 3 OK: state machine
+[run-bounded-pipeline] STEP 4 BEGIN: verify jar, inputs, and empty output prefix (read-only)
+[run-bounded-pipeline] INPUT jar=s3://scholarchain-dev-artifacts-<account>/artifacts/spark/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-spark-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar meta=10951383 "525433bddfa697076c630266e1280279-2"
+[run-bounded-pipeline] INPUT config=s3://scholarchain-dev-artifacts-<account>/artifacts/experiments/phase-15/f1/invalid-config-missing-graph-keys.conf meta=381 "63f83caa7dcad907ee1be0634cc5ccfe"
+[run-bounded-pipeline] INPUT er_manifest=s3://scholarchain-dev-curated-<account>/bounded-smoke/er/env=dev/hadoop-run=run-v1-085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db/er-run=run-v1-80a770994658467e8bc253ce69a7540978d5076dd48e9b53bb7bff6117e7f8e0/_DECISIONS_MANIFEST.json meta=866 "135c9931cb998c7f1ef8484623e5ec90"
+[run-bounded-pipeline] INPUT s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev/run=run-v1-085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db/snapshot=dblp-2026-10-03-tcs-v1/team-extract/authorpapers present
+[run-bounded-pipeline] INPUT s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev/run=run-v1-085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db/snapshot=dblp-2026-10-03-tcs-v1/team-extract/pairs present
+[run-bounded-pipeline] INPUT s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev/run=run-v1-085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db/snapshot=dblp-2026-10-03-tcs-v1/dblp-extract/works present
+[run-bounded-pipeline] INPUT spark_dist=s3://scholarchain-dev-artifacts-<account>/artifacts/spark-dist/spark-3.5.8-bin-hadoop3-scala2.13.tgz meta=410371805 "c8e94e6f45d6b59b4bfc58aabd9f3cd6-49"
+[run-bounded-pipeline] INPUT spark_bootstrap=s3://scholarchain-dev-artifacts-<account>/artifacts/spark-dist/bootstrap-spark-scala213.sh meta=7943 "589620950d71a2e0f8b03efab9e3bd67"
+[run-bounded-pipeline] STEP 4 OK: jar, inputs, output prefix
+[run-bounded-pipeline] STEP 5 BEGIN: start Step Functions execution (spark-part-a, 1 EMR step(s): spark-part-a)
+[run-bounded-pipeline] EXECUTION-INPUT {"runId":"run:v1:2eb326899a537d9dc3be7a469559ef1ec80de210a10e6af0c591b0ca375af250","steps":[{"Name":"scholarchain-dev-spark-part-a-1a37b69fd086","HadoopJarStep":{"Jar":"command-runner.jar","Args":["/opt/scholarchain/bin/spark-submit-scala213","--deploy-mode","cluster","--conf","spark.sql.shuffle.partitions=4","--conf","spark.dynamicAllocation.enabled=false","--num-executors","4","--executor-cores","2","--executor-memory","3g","--driver-memory","2g","--files","s3://scholarchain-dev-artifacts-<account>/artifacts/experiments/phase-15/f1/invalid-config-missing-graph-keys.conf","--class","edu.uic.cs441.scholarchain.spark.PartAMain","s3://scholarchain-dev-artifacts-<account>/artifacts/spark/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-spark-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar","--config","invalid-config-missing-graph-keys.conf","--authorpapers","s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev/run=run-v1-085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db/snapshot=dblp-2026-10-03-tcs-v1/team-extract/authorpapers","--pairs","s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev/run=run-v1-085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db/snapshot=dblp-2026-10-03-tcs-v1/team-extract/pairs","--works","s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev/run=run-v1-085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db/snapshot=dblp-2026-10-03-tcs-v1/dblp-extract/works","--er","s3://scholarchain-dev-curated-<account>/bounded-smoke/er/env=dev/hadoop-run=run-v1-085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db/er-run=run-v1-80a770994658467e8bc253ce69a7540978d5076dd48e9b53bb7bff6117e7f8e0","--out","s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a","--cc-max-iterations","20","--shuffle-partitions","4","--code-version","89e77b4de751"]}}],"runEmbeddingIngestion":false,"sparkScala213Bootstrap":true}
+[run-bounded-pipeline] SUBMITTED execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d
+[run-bounded-pipeline] STEP 5 OK: execution started
+[run-bounded-pipeline] STEP 6 BEGIN: poll execution dev-spark-part-a-1a37b69fd086-2eb326899a537d9d
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=RUNNING
+[run-bounded-pipeline] POLL execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d status=FAILED
+[run-bounded-pipeline] EXECUTION-FAILURE status=FAILED details=PipelineStepFailed | An EMR step failed or timed out; the cluster was terminated.
+[run-bounded-pipeline] EXECUTION-FAILURE cluster=j-01981993NW2ECEUOPZUU
+[run-bounded-pipeline] STEP-FAILURE s-06581993GAPCUE90CDSX	scholarchain-dev-spark-part-a-1a37b69fd086	FAILED	Unknown Error.	s3://scholarchain-dev-logs-<account>/logs/emr/j-01981993NW2ECEUOPZUU/steps/s-06581993GAPCUE90CDSX/
+[run-bounded-pipeline] COUNTERS step=s-06581993GAPCUE90CDSX no counter lines in stdout
+[run-bounded-pipeline] EXECUTION-FAILURE cluster=j-01981993NW2ECEUOPZUU state=TERMINATED (expected TERMINATING or TERMINATED)
+[run-bounded-pipeline] CLUSTER id=j-01981993NW2ECEUOPZUU state=TERMINATED (termination verified)
+[run-bounded-pipeline] RECORD file=reports/deployments/phase-15/F1-spark-part-a-invalid-config-attempt2.record status=FAILED
+[run-bounded-pipeline] RESULT status=FAILED run_id=run:v1:2eb326899a537d9dc3be7a469559ef1ec80de210a10e6af0c591b0ca375af250 stage=spark-part-a output=s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a execution=dev-spark-part-a-1a37b69fd086-2eb326899a537d9d
+[run-bounded-pipeline] FAIL: pipeline execution dev-spark-part-a-1a37b69fd086-2eb326899a537d9d ended FAILED; later steps were not run; cluster j-01981993NW2ECEUOPZUU is TERMINATED

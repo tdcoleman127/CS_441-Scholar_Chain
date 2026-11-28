@@ -1,0 +1,65 @@
+{
+    "Steps": [
+        {
+            "Id": "s-06581993GAPCUE90CDSX",
+            "Name": "scholarchain-dev-spark-part-a-1a37b69fd086",
+            "Config": {
+                "Jar": "command-runner.jar",
+                "Properties": {},
+                "Args": [
+                    "/opt/scholarchain/bin/spark-submit-scala213",
+                    "--deploy-mode",
+                    "cluster",
+                    "--conf",
+                    "spark.sql.shuffle.partitions=4",
+                    "--conf",
+                    "spark.dynamicAllocation.enabled=false",
+                    "--num-executors",
+                    "4",
+                    "--executor-cores",
+                    "2",
+                    "--executor-memory",
+                    "3g",
+                    "--driver-memory",
+                    "2g",
+                    "--files",
+                    "s3://scholarchain-dev-artifacts-<account>/artifacts/experiments/phase-15/f1/invalid-config-missing-graph-keys.conf",
+                    "--class",
+                    "edu.uic.cs441.scholarchain.spark.PartAMain",
+                    "s3://scholarchain-dev-artifacts-<account>/artifacts/spark/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-spark-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar",
+                    "--config",
+                    "invalid-config-missing-graph-keys.conf",
+                    "--authorpapers",
+                    "s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev/run=run-v1-085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db/snapshot=dblp-2026-10-03-tcs-v1/team-extract/authorpapers",
+                    "--pairs",
+                    "s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev/run=run-v1-085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db/snapshot=dblp-2026-10-03-tcs-v1/team-extract/pairs",
+                    "--works",
+                    "s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev/run=run-v1-085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db/snapshot=dblp-2026-10-03-tcs-v1/dblp-extract/works",
+                    "--er",
+                    "s3://scholarchain-dev-curated-<account>/bounded-smoke/er/env=dev/hadoop-run=run-v1-085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db/er-run=run-v1-80a770994658467e8bc253ce69a7540978d5076dd48e9b53bb7bff6117e7f8e0",
+                    "--out",
+                    "s3://scholarchain-dev-curated-<account>/bounded-smoke/spark/env=dev/part-a",
+                    "--cc-max-iterations",
+                    "20",
+                    "--shuffle-partitions",
+                    "4",
+                    "--code-version",
+                    "89e77b4de751"
+                ]
+            },
+            "ActionOnFailure": "CONTINUE",
+            "Status": {
+                "State": "FAILED",
+                "FailureDetails": {
+                    "Reason": "Unknown Error.",
+                    "LogFile": "s3://scholarchain-dev-logs-<account>/logs/emr/j-01981993NW2ECEUOPZUU/steps/s-06581993GAPCUE90CDSX/"
+                },
+                "Timeline": {
+                    "CreationDateTime": "2026-11-27T21:49:12.883000-06:00",
+                    "StartDateTime": "2026-11-27T21:49:13.941000-06:00",
+                    "EndDateTime": "2026-11-27T21:49:38.439000-06:00"
+                }
+            }
+        }
+    ]
+}

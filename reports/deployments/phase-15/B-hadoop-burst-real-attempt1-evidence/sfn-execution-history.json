@@ -1,0 +1,446 @@
+{
+    "events": [
+        {
+            "timestamp": "2026-11-27T21:58:55.516000-06:00",
+            "type": "ExecutionStarted",
+            "id": 1,
+            "previousEventId": 0,
+            "executionStartedEventDetails": {
+                "input": "{\"runId\":\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}},{\"Name\":\"scholarchain-dev-burst-cooldown-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"sleep\",\"600\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":false}\n",
+                "inputDetails": {
+                    "truncated": false
+                },
+                "roleArn": "arn:aws:iam::<account>:role/scholarchain-dev-step-functions"
+            }
+        },
+        {
+            "timestamp": "2026-11-27T21:58:55.536000-06:00",
+            "type": "ChoiceStateEntered",
+            "id": 2,
+            "previousEventId": 0,
+            "stateEnteredEventDetails": {
+                "name": "ValidateInput",
+                "input": "{\"runId\":\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}},{\"Name\":\"scholarchain-dev-burst-cooldown-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"sleep\",\"600\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":false}\n",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T21:58:55.536000-06:00",
+            "type": "ChoiceStateExited",
+            "id": 3,
+            "previousEventId": 2,
+            "stateExitedEventDetails": {
+                "name": "ValidateInput",
+                "output": "{\"runId\":\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}},{\"Name\":\"scholarchain-dev-burst-cooldown-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"sleep\",\"600\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":false}\n",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T21:58:55.536000-06:00",
+            "type": "TaskStateEntered",
+            "id": 4,
+            "previousEventId": 3,
+            "stateEnteredEventDetails": {
+                "name": "CreateCluster",
+                "input": "{\"runId\":\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}},{\"Name\":\"scholarchain-dev-burst-cooldown-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"sleep\",\"600\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":false}\n",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T21:58:55.536000-06:00",
+            "type": "TaskScheduled",
+            "id": 5,
+            "previousEventId": 4,
+            "taskScheduledEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster.sync",
+                "region": "us-east-1",
+                "parameters": "{\"Applications\":[{\"Name\":\"Hadoop\"},{\"Name\":\"Spark\"}],\"AutoTerminationPolicy\":{\"IdleTimeout\":1800},\"Instances\":{\"Ec2SubnetId\":\"subnet-01edde550704eefd1\",\"EmrManagedMasterSecurityGroup\":\"sg-0bc9193e2766efae3\",\"EmrManagedSlaveSecurityGroup\":\"sg-0e06e29d543adc2ea\",\"InstanceGroups\":[{\"InstanceCount\":1,\"InstanceRole\":\"MASTER\",\"InstanceType\":\"m5.xlarge\",\"Market\":\"ON_DEMAND\",\"Name\":\"primary\"},{\"InstanceCount\":2,\"InstanceRole\":\"CORE\",\"InstanceType\":\"m5.xlarge\",\"Market\":\"ON_DEMAND\",\"Name\":\"core\"}],\"KeepJobFlowAliveWhenNoSteps\":true,\"ServiceAccessSecurityGroup\":\"sg-0df0f099799cbb7a1\",\"TerminationProtected\":false},\"JobFlowRole\":\"scholarchain-dev-emr-instance\",\"LogUri\":\"s3://scholarchain-dev-logs-<account>/logs/emr/\",\"ManagedScalingPolicy\":{\"ComputeLimits\":{\"MaximumCapacityUnits\":3,\"MaximumCoreCapacityUnits\":3,\"MaximumOnDemandCapacityUnits\":3,\"MinimumCapacityUnits\":2,\"UnitType\":\"Instances\"}},\"ReleaseLabel\":\"emr-7.14.0\",\"ServiceRole\":\"scholarchain-dev-emr-service\",\"StepConcurrencyLevel\":1,\"Tags\":[{\"Key\":\"for-use-with-amazon-emr-managed-policies\",\"Value\":\"true\"},{\"Key\":\"scholarchain:cost-center\",\"Value\":\"cs441-course\"},{\"Key\":\"scholarchain:environment\",\"Value\":\"dev\"},{\"Key\":\"scholarchain:managed-by\",\"Value\":\"terraform\"},{\"Key\":\"scholarchain:owner\",\"Value\":\"infra-engineer\"},{\"Key\":\"scholarchain:project\",\"Value\":\"scholarchain\"}],\"VisibleToAllUsers\":true,\"Name\":\"scholarchain-dev-pipeline-dev-hadoop-992a935b828d-6646ad4e33a38c4c\"}",
+                "timeoutInSeconds": 1800
+            }
+        },
+        {
+            "timestamp": "2026-11-27T21:58:55.583000-06:00",
+            "type": "TaskStarted",
+            "id": 6,
+            "previousEventId": 5,
+            "taskStartedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster.sync"
+            }
+        },
+        {
+            "timestamp": "2026-11-27T21:58:56.002000-06:00",
+            "type": "TaskSubmitted",
+            "id": 7,
+            "previousEventId": 6,
+            "taskSubmittedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster.sync",
+                "output": "{\"ClusterArn\":\"arn:aws:elasticmapreduce:us-east-1:<account>:cluster/j-014973918AZT7KMB9UTL\",\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"83e91600-4c72-464b-bc92-81cabfa111b4\"],\"Content-Length\":[\"132\"],\"Date\":[\"Sat, 28 Nov 2026 03:58:55 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"132\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 03:58:55 GMT\",\"x-amzn-RequestId\":\"83e91600-4c72-464b-bc92-81cabfa111b4\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"83e91600-4c72-464b-bc92-81cabfa111b4\"},\"ClusterId\":\"j-014973918AZT7KMB9UTL\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:04:03.657000-06:00",
+            "type": "TaskSucceeded",
+            "id": 8,
+            "previousEventId": 7,
+            "taskSucceededEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster.sync",
+                "output": "{\"Cluster\":{\"Applications\":[{\"AdditionalInfo\":{},\"Args\":[],\"Name\":\"Hadoop\",\"Version\":\"3.4.2\"},{\"AdditionalInfo\":{},\"Args\":[],\"Name\":\"Spark\",\"Version\":\"3.5.8\"}],\"AutoTerminate\":false,\"ClusterArn\":\"arn:aws:elasticmapreduce:us-east-1:<account>:cluster/j-014973918AZT7KMB9UTL\",\"Configurations\":[],\"Ec2InstanceAttributes\":{\"AdditionalMasterSecurityGroups\":[],\"AdditionalSlaveSecurityGroups\":[],\"Ec2AvailabilityZone\":\"us-east-1a\",\"Ec2SubnetId\":\"subnet-01edde550704eefd1\",\"EmrManagedMasterSecurityGroup\":\"sg-0bc9193e2766efae3\",\"EmrManagedSlaveSecurityGroup\":\"sg-0e06e29d543adc2ea\",\"IamInstanceProfile\":\"scholarchain-dev-emr-instance\",\"RequestedEc2AvailabilityZones\":[],\"RequestedEc2SubnetIds\":[\"subnet-01edde550704eefd1\"],\"ServiceAccessSecurityGroup\":\"sg-0df0f099799cbb7a1\"},\"Id\":\"j-014973918AZT7KMB9UTL\",\"InstanceCollectionType\":\"INSTANCE_GROUP\",\"KerberosAttributes\":{},\"LogUri\":\"s3n://scholarchain-dev-logs-<account>/logs/emr/\",\"MasterPublicDnsName\":\"ip-10-42-77-170.ec2.internal\",\"Name\":\"scholarchain-dev-pipeline-dev-hadoop-992a935b828d-6646ad4e33a38c4c\",\"NormalizedInstanceHours\":0,\"OSReleaseLabel\":\"2023.12.20261117.0\",\"PlacementGroups\":[],\"ReleaseLabel\":\"emr-7.14.0\",\"ScaleDownBehavior\":\"TERMINATE_AT_TASK_COMPLETION\",\"ServiceRole\":\"scholarchain-dev-emr-service\",\"Status\":{\"ErrorDetails\":[],\"State\":\"WAITING\",\"StateChangeReason\":{\"Message\":\"Cluster ready to run steps.\"},\"Timeline\":{\"CreationDateTime\":1795838335683,\"ReadyDateTime\":1795838624895}},\"StepConcurrencyLevel\":1,\"Tags\":[{\"Key\":\"scholarchain:managed-by\",\"Value\":\"terraform\"},{\"Key\":\"for-use-with-amazon-emr-managed-policies\",\"Value\":\"true\"},{\"Key\":\"scholarchain:environment\",\"Value\":\"dev\"},{\"Key\":\"scholarchain:project\",\"Value\":\"scholarchain\"},{\"Key\":\"scholarchain:cost-center\",\"Value\":\"cs441-course\"},{\"Key\":\"scholarchain:owner\",\"Value\":\"infra-engineer\"}],\"TerminationProtected\":false,\"UnhealthyNodeReplacement\":true,\"VisibleToAllUsers\":true},\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"3baf70c5-6864-4d70-81fd-2a49bce01e44\"],\"Content-Length\":[\"1822\"],\"Date\":[\"Sat, 28 Nov 2026 04:04:03 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"1822\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 04:04:03 GMT\",\"x-amzn-RequestId\":\"3baf70c5-6864-4d70-81fd-2a49bce01e44\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"3baf70c5-6864-4d70-81fd-2a49bce01e44\"},\"ClusterId\":\"j-014973918AZT7KMB9UTL\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:04:03.671000-06:00",
+            "type": "TaskStateExited",
+            "id": 9,
+            "previousEventId": 8,
+            "stateExitedEventDetails": {
+                "name": "CreateCluster",
+                "output": "{\"runId\":\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}},{\"Name\":\"scholarchain-dev-burst-cooldown-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"sleep\",\"600\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":false,\"cluster\":{\"ClusterId\":\"j-014973918AZT7KMB9UTL\"}}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:04:03.671000-06:00",
+            "type": "MapStateEntered",
+            "id": 10,
+            "previousEventId": 9,
+            "stateEnteredEventDetails": {
+                "name": "RunSteps",
+                "input": "{\"runId\":\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}},{\"Name\":\"scholarchain-dev-burst-cooldown-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"sleep\",\"600\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":false,\"cluster\":{\"ClusterId\":\"j-014973918AZT7KMB9UTL\"}}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:04:03.671000-06:00",
+            "type": "MapStateStarted",
+            "id": 11,
+            "previousEventId": 10,
+            "mapStateStartedEventDetails": {
+                "length": 3
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:04:03.671000-06:00",
+            "type": "MapIterationStarted",
+            "id": 12,
+            "previousEventId": 11,
+            "mapIterationStartedEventDetails": {
+                "name": "RunSteps",
+                "index": 0
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:04:03.671000-06:00",
+            "type": "TaskStateEntered",
+            "id": 13,
+            "previousEventId": 12,
+            "stateEnteredEventDetails": {
+                "name": "AddStep",
+                "input": "{\"ClusterId\":\"j-014973918AZT7KMB9UTL\",\"Step\":{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"]}}}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:04:03.671000-06:00",
+            "type": "TaskScheduled",
+            "id": 14,
+            "previousEventId": 13,
+            "taskScheduledEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "addStep.sync",
+                "region": "us-east-1",
+                "parameters": "{\"Step\":{\"ActionOnFailure\":\"CONTINUE\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"]},\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\"},\"ClusterId\":\"j-014973918AZT7KMB9UTL\"}",
+                "timeoutInSeconds": 3600
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:04:03.729000-06:00",
+            "type": "TaskStarted",
+            "id": 15,
+            "previousEventId": 14,
+            "taskStartedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "addStep.sync"
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:04:03.875000-06:00",
+            "type": "TaskSubmitted",
+            "id": 16,
+            "previousEventId": 15,
+            "taskSubmittedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "addStep.sync",
+                "output": "{\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"83be5285-60bc-4924-bca3-7e9c3e3849af\"],\"Content-Length\":[\"38\"],\"Date\":[\"Sat, 28 Nov 2026 04:04:03 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"38\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 04:04:03 GMT\",\"x-amzn-RequestId\":\"83be5285-60bc-4924-bca3-7e9c3e3849af\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"83be5285-60bc-4924-bca3-7e9c3e3849af\"},\"ClusterId\":\"j-014973918AZT7KMB9UTL\",\"StepId\":\"s-02639362YTF2I7GKHDTY\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:09:04.365000-06:00",
+            "type": "TaskSucceeded",
+            "id": 17,
+            "previousEventId": 16,
+            "taskSucceededEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "addStep.sync",
+                "output": "{\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"cd2472d0-6a32-4f9f-8017-cc900b1ed85a\"],\"Content-Length\":[\"974\"],\"Date\":[\"Sat, 28 Nov 2026 04:09:04 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"974\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 04:09:04 GMT\",\"x-amzn-RequestId\":\"cd2472d0-6a32-4f9f-8017-cc900b1ed85a\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"cd2472d0-6a32-4f9f-8017-cc900b1ed85a\"},\"Step\":{\"ActionOnFailure\":\"CONTINUE\",\"Config\":{\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"],\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Properties\":{}},\"Id\":\"s-02639362YTF2I7GKHDTY\",\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\",\"Status\":{\"State\":\"COMPLETED\",\"StateChangeReason\":{},\"Timeline\":{\"CreationDateTime\":1795838643850,\"EndDateTime\":1795838896164,\"StartDateTime\":1795838645611}}},\"StepId\":\"s-02639362YTF2I7GKHDTY\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:09:04.378000-06:00",
+            "type": "TaskStateExited",
+            "id": 18,
+            "previousEventId": 17,
+            "stateExitedEventDetails": {
+                "name": "AddStep",
+                "output": "{\"StepId\":\"s-02639362YTF2I7GKHDTY\",\"State\":\"COMPLETED\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:09:04.378000-06:00",
+            "type": "MapIterationSucceeded",
+            "id": 19,
+            "previousEventId": 18,
+            "mapIterationSucceededEventDetails": {
+                "name": "RunSteps",
+                "index": 0
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:09:04.378000-06:00",
+            "type": "MapIterationStarted",
+            "id": 20,
+            "previousEventId": 18,
+            "mapIterationStartedEventDetails": {
+                "name": "RunSteps",
+                "index": 1
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:09:04.378000-06:00",
+            "type": "TaskStateEntered",
+            "id": 21,
+            "previousEventId": 20,
+            "stateEnteredEventDetails": {
+                "name": "AddStep",
+                "input": "{\"ClusterId\":\"j-014973918AZT7KMB9UTL\",\"Step\":{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}}}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:09:04.378000-06:00",
+            "type": "TaskScheduled",
+            "id": 22,
+            "previousEventId": 21,
+            "taskScheduledEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "addStep.sync",
+                "region": "us-east-1",
+                "parameters": "{\"Step\":{\"ActionOnFailure\":\"CONTINUE\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]},\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\"},\"ClusterId\":\"j-014973918AZT7KMB9UTL\"}",
+                "timeoutInSeconds": 3600
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:09:04.448000-06:00",
+            "type": "TaskStarted",
+            "id": 23,
+            "previousEventId": 22,
+            "taskStartedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "addStep.sync"
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:09:04.592000-06:00",
+            "type": "TaskSubmitted",
+            "id": 24,
+            "previousEventId": 23,
+            "taskSubmittedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "addStep.sync",
+                "output": "{\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"1c48e8c8-8070-46d3-9853-000980d624b7\"],\"Content-Length\":[\"38\"],\"Date\":[\"Sat, 28 Nov 2026 04:09:04 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"38\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 04:09:04 GMT\",\"x-amzn-RequestId\":\"1c48e8c8-8070-46d3-9853-000980d624b7\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"1c48e8c8-8070-46d3-9853-000980d624b7\"},\"ClusterId\":\"j-014973918AZT7KMB9UTL\",\"StepId\":\"s-01333192NBTJ366IDNSI\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:14:48.268000-06:00",
+            "type": "TaskFailed",
+            "id": 25,
+            "previousEventId": 24,
+            "taskFailedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "addStep.sync",
+                "error": "States.TaskFailed",
+                "cause": "{\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\"],\"Content-Length\":[\"1358\"],\"Date\":[\"Sat, 28 Nov 2026 04:14:48 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"1358\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 04:14:48 GMT\",\"x-amzn-RequestId\":\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\"},\"Step\":{\"ActionOnFailure\":\"CONTINUE\",\"Config\":{\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"],\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Properties\":{}},\"Id\":\"s-01333192NBTJ366IDNSI\",\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\",\"Status\":{\"FailureDetails\":{\"LogFile\":\"s3://scholarchain-dev-logs-<account>/logs/emr/j-014973918AZT7KMB9UTL/steps/s-01333192NBTJ366IDNSI/\",\"Reason\":\"Unknown Error.\"},\"State\":\"FAILED\",\"StateChangeReason\":{},\"Timeline\":{\"CreationDateTime\":1795838944562,\"EndDateTime\":1795839279351,\"StartDateTime\":1795838945136}}},\"StepId\":\"s-01333192NBTJ366IDNSI\"}"
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:14:48.282000-06:00",
+            "type": "MapIterationFailed",
+            "id": 26,
+            "previousEventId": 25,
+            "mapIterationFailedEventDetails": {
+                "name": "RunSteps",
+                "index": 1
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:14:48.282000-06:00",
+            "type": "TaskStateAborted",
+            "id": 27,
+            "previousEventId": 25
+        },
+        {
+            "timestamp": "2026-11-27T22:14:48.282000-06:00",
+            "type": "MapStateFailed",
+            "id": 28,
+            "previousEventId": 25
+        },
+        {
+            "timestamp": "2026-11-27T22:14:48.282000-06:00",
+            "type": "MapStateExited",
+            "id": 29,
+            "previousEventId": 28,
+            "stateExitedEventDetails": {
+                "name": "RunSteps",
+                "output": "{\"runId\":\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}},{\"Name\":\"scholarchain-dev-burst-cooldown-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"sleep\",\"600\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":false,\"cluster\":{\"ClusterId\":\"j-014973918AZT7KMB9UTL\"},\"error\":{\"Error\":\"States.TaskFailed\",\"Cause\":\"{\\\"SdkHttpMetadata\\\":{\\\"AllHttpHeaders\\\":{\\\"x-amzn-RequestId\\\":[\\\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\\\"],\\\"Content-Length\\\":[\\\"1358\\\"],\\\"Date\\\":[\\\"Sat, 28 Nov 2026 04:14:48 GMT\\\"],\\\"Content-Type\\\":[\\\"application/x-amz-json-1.1\\\"]},\\\"HttpHeaders\\\":{\\\"Content-Length\\\":\\\"1358\\\",\\\"Content-Type\\\":\\\"application/x-amz-json-1.1\\\",\\\"Date\\\":\\\"Sat, 28 Nov 2026 04:14:48 GMT\\\",\\\"x-amzn-RequestId\\\":\\\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\\\"},\\\"HttpStatusCode\\\":200},\\\"SdkResponseMetadata\\\":{\\\"RequestId\\\":\\\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\\\"},\\\"Step\\\":{\\\"ActionOnFailure\\\":\\\"CONTINUE\\\",\\\"Config\\\":{\\\"Args\\\":[\\\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\\\",\\\"dblp-2026-10-03-tcs-v1\\\",\\\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\\\",\\\"24\\\",\\\"8\\\",\\\"500\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\\\"],\\\"Jar\\\":\\\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\\\",\\\"MainClass\\\":\\\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\\\",\\\"Properties\\\":{}},\\\"Id\\\":\\\"s-01333192NBTJ366IDNSI\\\",\\\"Name\\\":\\\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\\\",\\\"Status\\\":{\\\"FailureDetails\\\":{\\\"LogFile\\\":\\\"s3://scholarchain-dev-logs-<account>/logs/emr/j-014973918AZT7KMB9UTL/steps/s-01333192NBTJ366IDNSI/\\\",\\\"Reason\\\":\\\"Unknown Error.\\\"},\\\"State\\\":\\\"FAILED\\\",\\\"StateChangeReason\\\":{},\\\"Timeline\\\":{\\\"CreationDateTime\\\":1795838944562,\\\"EndDateTime\\\":1795839279351,\\\"StartDateTime\\\":1795838945136}}},\\\"StepId\\\":\\\"s-01333192NBTJ366IDNSI\\\"}\"}}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:14:48.282000-06:00",
+            "type": "TaskStateEntered",
+            "id": 30,
+            "previousEventId": 29,
+            "stateEnteredEventDetails": {
+                "name": "TerminateClusterAfterFailure",
+                "input": "{\"runId\":\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}},{\"Name\":\"scholarchain-dev-burst-cooldown-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"sleep\",\"600\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":false,\"cluster\":{\"ClusterId\":\"j-014973918AZT7KMB9UTL\"},\"error\":{\"Error\":\"States.TaskFailed\",\"Cause\":\"{\\\"SdkHttpMetadata\\\":{\\\"AllHttpHeaders\\\":{\\\"x-amzn-RequestId\\\":[\\\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\\\"],\\\"Content-Length\\\":[\\\"1358\\\"],\\\"Date\\\":[\\\"Sat, 28 Nov 2026 04:14:48 GMT\\\"],\\\"Content-Type\\\":[\\\"application/x-amz-json-1.1\\\"]},\\\"HttpHeaders\\\":{\\\"Content-Length\\\":\\\"1358\\\",\\\"Content-Type\\\":\\\"application/x-amz-json-1.1\\\",\\\"Date\\\":\\\"Sat, 28 Nov 2026 04:14:48 GMT\\\",\\\"x-amzn-RequestId\\\":\\\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\\\"},\\\"HttpStatusCode\\\":200},\\\"SdkResponseMetadata\\\":{\\\"RequestId\\\":\\\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\\\"},\\\"Step\\\":{\\\"ActionOnFailure\\\":\\\"CONTINUE\\\",\\\"Config\\\":{\\\"Args\\\":[\\\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\\\",\\\"dblp-2026-10-03-tcs-v1\\\",\\\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\\\",\\\"24\\\",\\\"8\\\",\\\"500\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\\\"],\\\"Jar\\\":\\\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\\\",\\\"MainClass\\\":\\\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\\\",\\\"Properties\\\":{}},\\\"Id\\\":\\\"s-01333192NBTJ366IDNSI\\\",\\\"Name\\\":\\\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\\\",\\\"Status\\\":{\\\"FailureDetails\\\":{\\\"LogFile\\\":\\\"s3://scholarchain-dev-logs-<account>/logs/emr/j-014973918AZT7KMB9UTL/steps/s-01333192NBTJ366IDNSI/\\\",\\\"Reason\\\":\\\"Unknown Error.\\\"},\\\"State\\\":\\\"FAILED\\\",\\\"StateChangeReason\\\":{},\\\"Timeline\\\":{\\\"CreationDateTime\\\":1795838944562,\\\"EndDateTime\\\":1795839279351,\\\"StartDateTime\\\":1795838945136}}},\\\"StepId\\\":\\\"s-01333192NBTJ366IDNSI\\\"}\"}}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:14:48.282000-06:00",
+            "type": "TaskScheduled",
+            "id": 31,
+            "previousEventId": 30,
+            "taskScheduledEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "terminateCluster.sync",
+                "region": "us-east-1",
+                "parameters": "{\"ClusterId\":\"j-014973918AZT7KMB9UTL\"}",
+                "timeoutInSeconds": 1800
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:14:48.350000-06:00",
+            "type": "TaskStarted",
+            "id": 32,
+            "previousEventId": 31,
+            "taskStartedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "terminateCluster.sync"
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:14:48.486000-06:00",
+            "type": "TaskSubmitted",
+            "id": 33,
+            "previousEventId": 32,
+            "taskSubmittedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "terminateCluster.sync",
+                "output": "{\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"023a5112-5f0b-43ff-b720-c82cbdd866f1\"],\"Content-Length\":[\"0\"],\"Date\":[\"Sat, 28 Nov 2026 04:14:48 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"0\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 04:14:48 GMT\",\"x-amzn-RequestId\":\"023a5112-5f0b-43ff-b720-c82cbdd866f1\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"023a5112-5f0b-43ff-b720-c82cbdd866f1\"},\"ClusterId\":\"j-014973918AZT7KMB9UTL\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:16:51.761000-06:00",
+            "type": "TaskSucceeded",
+            "id": 34,
+            "previousEventId": 33,
+            "taskSucceededEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "terminateCluster.sync",
+                "output": "{\"Cluster\":{\"Applications\":[{\"AdditionalInfo\":{},\"Args\":[],\"Name\":\"Hadoop\",\"Version\":\"3.4.2\"},{\"AdditionalInfo\":{},\"Args\":[],\"Name\":\"Spark\",\"Version\":\"3.5.8\"}],\"AutoTerminate\":false,\"ClusterArn\":\"arn:aws:elasticmapreduce:us-east-1:<account>:cluster/j-014973918AZT7KMB9UTL\",\"Configurations\":[],\"Ec2InstanceAttributes\":{\"AdditionalMasterSecurityGroups\":[],\"AdditionalSlaveSecurityGroups\":[],\"Ec2AvailabilityZone\":\"us-east-1a\",\"Ec2SubnetId\":\"subnet-01edde550704eefd1\",\"EmrManagedMasterSecurityGroup\":\"sg-0bc9193e2766efae3\",\"EmrManagedSlaveSecurityGroup\":\"sg-0e06e29d543adc2ea\",\"IamInstanceProfile\":\"scholarchain-dev-emr-instance\",\"RequestedEc2AvailabilityZones\":[],\"RequestedEc2SubnetIds\":[\"subnet-01edde550704eefd1\"],\"ServiceAccessSecurityGroup\":\"sg-0df0f099799cbb7a1\"},\"Id\":\"j-014973918AZT7KMB9UTL\",\"InstanceCollectionType\":\"INSTANCE_GROUP\",\"KerberosAttributes\":{},\"LogUri\":\"s3n://scholarchain-dev-logs-<account>/logs/emr/\",\"MasterPublicDnsName\":\"ip-10-42-77-170.ec2.internal\",\"Name\":\"scholarchain-dev-pipeline-dev-hadoop-992a935b828d-6646ad4e33a38c4c\",\"NormalizedInstanceHours\":32,\"OSReleaseLabel\":\"2023.12.20261117.0\",\"PlacementGroups\":[],\"ReleaseLabel\":\"emr-7.14.0\",\"ScaleDownBehavior\":\"TERMINATE_AT_TASK_COMPLETION\",\"ServiceRole\":\"scholarchain-dev-emr-service\",\"Status\":{\"ErrorDetails\":[],\"State\":\"TERMINATED\",\"StateChangeReason\":{\"Code\":\"USER_REQUEST\",\"Message\":\"Terminated by user request\"},\"Timeline\":{\"CreationDateTime\":1795838335683,\"EndDateTime\":1795839394507,\"ReadyDateTime\":1795838624895}},\"StepConcurrencyLevel\":1,\"Tags\":[{\"Key\":\"scholarchain:managed-by\",\"Value\":\"terraform\"},{\"Key\":\"for-use-with-amazon-emr-managed-policies\",\"Value\":\"true\"},{\"Key\":\"scholarchain:environment\",\"Value\":\"dev\"},{\"Key\":\"scholarchain:project\",\"Value\":\"scholarchain\"},{\"Key\":\"scholarchain:cost-center\",\"Value\":\"cs441-course\"},{\"Key\":\"scholarchain:owner\",\"Value\":\"infra-engineer\"}],\"TerminationProtected\":false,\"UnhealthyNodeReplacement\":true,\"VisibleToAllUsers\":true},\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"d0169504-eaef-4c74-a3b5-5af643322403\"],\"Content-Length\":[\"1878\"],\"Date\":[\"Sat, 28 Nov 2026 04:16:51 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"1878\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 28 Nov 2026 04:16:51 GMT\",\"x-amzn-RequestId\":\"d0169504-eaef-4c74-a3b5-5af643322403\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"d0169504-eaef-4c74-a3b5-5af643322403\"}}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:16:51.771000-06:00",
+            "type": "TaskStateExited",
+            "id": 35,
+            "previousEventId": 34,
+            "stateExitedEventDetails": {
+                "name": "TerminateClusterAfterFailure",
+                "output": "{\"runId\":\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}},{\"Name\":\"scholarchain-dev-burst-cooldown-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"sleep\",\"600\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":false,\"cluster\":{\"ClusterId\":\"j-014973918AZT7KMB9UTL\"},\"error\":{\"Error\":\"States.TaskFailed\",\"Cause\":\"{\\\"SdkHttpMetadata\\\":{\\\"AllHttpHeaders\\\":{\\\"x-amzn-RequestId\\\":[\\\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\\\"],\\\"Content-Length\\\":[\\\"1358\\\"],\\\"Date\\\":[\\\"Sat, 28 Nov 2026 04:14:48 GMT\\\"],\\\"Content-Type\\\":[\\\"application/x-amz-json-1.1\\\"]},\\\"HttpHeaders\\\":{\\\"Content-Length\\\":\\\"1358\\\",\\\"Content-Type\\\":\\\"application/x-amz-json-1.1\\\",\\\"Date\\\":\\\"Sat, 28 Nov 2026 04:14:48 GMT\\\",\\\"x-amzn-RequestId\\\":\\\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\\\"},\\\"HttpStatusCode\\\":200},\\\"SdkResponseMetadata\\\":{\\\"RequestId\\\":\\\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\\\"},\\\"Step\\\":{\\\"ActionOnFailure\\\":\\\"CONTINUE\\\",\\\"Config\\\":{\\\"Args\\\":[\\\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\\\",\\\"dblp-2026-10-03-tcs-v1\\\",\\\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\\\",\\\"24\\\",\\\"8\\\",\\\"500\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\\\"],\\\"Jar\\\":\\\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\\\",\\\"MainClass\\\":\\\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\\\",\\\"Properties\\\":{}},\\\"Id\\\":\\\"s-01333192NBTJ366IDNSI\\\",\\\"Name\\\":\\\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\\\",\\\"Status\\\":{\\\"FailureDetails\\\":{\\\"LogFile\\\":\\\"s3://scholarchain-dev-logs-<account>/logs/emr/j-014973918AZT7KMB9UTL/steps/s-01333192NBTJ366IDNSI/\\\",\\\"Reason\\\":\\\"Unknown Error.\\\"},\\\"State\\\":\\\"FAILED\\\",\\\"StateChangeReason\\\":{},\\\"Timeline\\\":{\\\"CreationDateTime\\\":1795838944562,\\\"EndDateTime\\\":1795839279351,\\\"StartDateTime\\\":1795838945136}}},\\\"StepId\\\":\\\"s-01333192NBTJ366IDNSI\\\"}\"}}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:16:51.771000-06:00",
+            "type": "FailStateEntered",
+            "id": 36,
+            "previousEventId": 35,
+            "stateEnteredEventDetails": {
+                "name": "PipelineFailed",
+                "input": "{\"runId\":\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"steps\":[{\"Name\":\"scholarchain-dev-dblp-jobs-1-6-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain\",\"Args\":[\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/input_set=dblp-real-10k/dblp-2026-10-03-tcs-2015-2025.xml\",\"s3://scholarchain-dev-samples-<account>/samples/dblp/manifest_version=1/dblp.dtd\",\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"50\"]}},{\"Name\":\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\",\"MainClass\":\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\",\"Args\":[\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\",\"dblp-2026-10-03-tcs-v1\",\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\",\"24\",\"8\",\"500\",\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\",\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\",\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\"]}},{\"Name\":\"scholarchain-dev-burst-cooldown-992a935b828d\",\"HadoopJarStep\":{\"Jar\":\"command-runner.jar\",\"Args\":[\"sleep\",\"600\"]}}],\"runEmbeddingIngestion\":false,\"sparkScala213Bootstrap\":false,\"cluster\":{\"ClusterId\":\"j-014973918AZT7KMB9UTL\"},\"error\":{\"Error\":\"States.TaskFailed\",\"Cause\":\"{\\\"SdkHttpMetadata\\\":{\\\"AllHttpHeaders\\\":{\\\"x-amzn-RequestId\\\":[\\\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\\\"],\\\"Content-Length\\\":[\\\"1358\\\"],\\\"Date\\\":[\\\"Sat, 28 Nov 2026 04:14:48 GMT\\\"],\\\"Content-Type\\\":[\\\"application/x-amz-json-1.1\\\"]},\\\"HttpHeaders\\\":{\\\"Content-Length\\\":\\\"1358\\\",\\\"Content-Type\\\":\\\"application/x-amz-json-1.1\\\",\\\"Date\\\":\\\"Sat, 28 Nov 2026 04:14:48 GMT\\\",\\\"x-amzn-RequestId\\\":\\\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\\\"},\\\"HttpStatusCode\\\":200},\\\"SdkResponseMetadata\\\":{\\\"RequestId\\\":\\\"ac04b330-960b-41fb-a7c8-df2eaa0a614a\\\"},\\\"Step\\\":{\\\"ActionOnFailure\\\":\\\"CONTINUE\\\",\\\"Config\\\":{\\\"Args\\\":[\\\"s3://scholarchain-dev-curated-<account>/bounded-smoke/hadoop/env=dev\\\",\\\"dblp-2026-10-03-tcs-v1\\\",\\\"run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc\\\",\\\"24\\\",\\\"8\\\",\\\"500\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/openalex/manifest_version=1/openalex-works-sample.jsonl\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/crossref/manifest_version=1/crossref-works-sample.jsonl\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/opencitations/manifest_version=1/opencitations-index-sample.csv\\\",\\\"s3://scholarchain-dev-samples-<account>/samples/arxiv/manifest_version=1/arxiv-oai-sample.xml\\\"],\\\"Jar\\\":\\\"s3://scholarchain-dev-artifacts-<account>/artifacts/hadoop/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-hadoop-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar\\\",\\\"MainClass\\\":\\\"edu.uic.cs441.scholarchain.hadoop.SourcePipelineMain\\\",\\\"Properties\\\":{}},\\\"Id\\\":\\\"s-01333192NBTJ366IDNSI\\\",\\\"Name\\\":\\\"scholarchain-dev-source-jobs-2-3-45-7-992a935b828d\\\",\\\"Status\\\":{\\\"FailureDetails\\\":{\\\"LogFile\\\":\\\"s3://scholarchain-dev-logs-<account>/logs/emr/j-014973918AZT7KMB9UTL/steps/s-01333192NBTJ366IDNSI/\\\",\\\"Reason\\\":\\\"Unknown Error.\\\"},\\\"State\\\":\\\"FAILED\\\",\\\"StateChangeReason\\\":{},\\\"Timeline\\\":{\\\"CreationDateTime\\\":1795838944562,\\\"EndDateTime\\\":1795839279351,\\\"StartDateTime\\\":1795838945136}}},\\\"StepId\\\":\\\"s-01333192NBTJ366IDNSI\\\"}\"}}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-27T22:16:51.802000-06:00",
+            "type": "ExecutionFailed",
+            "id": 37,
+            "previousEventId": 36,
+            "executionFailedEventDetails": {
+                "error": "PipelineStepFailed",
+                "cause": "An EMR step failed or timed out; the cluster was terminated."
+            }
+        }
+    ]
+}

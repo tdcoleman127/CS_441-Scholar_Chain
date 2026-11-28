@@ -1,0 +1,11 @@
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/11/28 03:49:29 INFO SignalUtils: Registering signal handler for TERM
+26/11/28 03:49:29 INFO SignalUtils: Registering signal handler for HUP
+26/11/28 03:49:29 INFO SignalUtils: Registering signal handler for INT
+26/11/28 03:49:30 INFO ApplicationMaster: ApplicationAttemptId: appattempt_1795837690930_0001_000001
+26/11/28 03:49:30 INFO ApplicationMaster: Starting the user application in a separate Thread
+26/11/28 03:49:30 INFO ApplicationMaster: Waiting for spark context initialization...
+configuration errors:
+  MissingFileSchemaVersion(invalid-config-missing-graph-keys.conf)
+26/11/28 03:49:30 INFO ApplicationMaster: Final app status: FAILED, exitCode: 13, (reason: Shutdown hook called before final status was reported.)
+26/11/28 03:49:30 INFO ShutdownHookManager: Shutdown hook called
