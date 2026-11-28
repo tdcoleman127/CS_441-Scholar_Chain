@@ -27,7 +27,8 @@ experiment-engineer). Cost (est.): ~0.49 node-hours, ~USD 0.12.
 RUN 2: B-real attempt 2 (burst, dblp-real-10k) - COMPLETED
 Run ID run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e;
 execution dev-hadoop-9f174de886cf-ee3721ae3562e68f SUCCEEDED.
-Cluster j-0613572857OBPITBTXP 08:02:55Z-08:48:32Z, TERMINATED (USER_REQUEST); NormalizedInstanceHours 32.
+Cluster j-0613572857OBPITBTXP 08:02:55Z as reported (raw emr-describe-cluster-final.json: 08:02:45Z; review 17
+finding 4)-08:48:32Z, TERMINATED (USER_REQUEST); NormalizedInstanceHours 32.
 Steps [A-real default profile]: dblp-jobs-1-6 250.5 s as reported (raw list-steps: 252.5 s; correction by
 experiment-engineer, see ext-record-real-results-experiment-engineer.md) [76.6 s]; source-jobs-2-3-45-7 840.1 s [200.1 s];
 burst-cooldown 602.1 s.

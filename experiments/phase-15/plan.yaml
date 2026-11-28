@@ -169,7 +169,8 @@ extension_2026_11_27:   # human gate: full coverage of A-F, additional bound USD
     - NAT on (human apply) for the EMR window
     - A-real hadoop, then the human ER step on its candidates
     - F1 rerun (invalid config, Scala 2.13 bootstrap), then A-real spark-part-a (also F2), then A-real spark-part-b
-    - B-real hadoop burst, then collection, then NAT off (human apply)
+    - B-real hadoop burst, then collection; NAT stays ON after B-real (human decision, docs/agent-runs/phase-15/human-gate.md "Phase 15 NAT decision (2026-11-28)")
+    - NAT off only after the Phase 16 real-data part-b rerun completes, in one plan cycle with the review-16 comment fix (human apply); Container Insights stays on until then
     # C, live E, and F5 are NOT RUN in Phase 15 (not_run_in_phase_15 above)
   human_commands:
     D_c3: experiments/phase-15/D-query-load/human-commands.md
