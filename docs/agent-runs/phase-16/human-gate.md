@@ -1,0 +1,3 @@
+ Phase 16 step 1 accepted (2026-11-28): real-data path pairs v1 (sha256 7c5e0daa...0724), review 1 APPROVE (2 minor deferred to closing pass). Approves one spark-part-b rerun on EMR (about USD 0.12) with jars and pairs at <new sha>, Part A run run-v1-85b2b088...
+
+ 
