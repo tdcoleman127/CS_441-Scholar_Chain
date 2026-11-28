@@ -1,7 +1,7 @@
 {
   "schema": "scholarchain-experiment/v1",
   "id": "p15-b-real-burst-hadoop",
-  "description": "Phase 15 B real data: hadoop stage on dblp-real-10k (9520 records, about 215272 estimated candidates) with profile burst, EMR managed scaling core 2 to 3, NAT on; node counts, YARN pending containers and memory; run ID and window FILLED AFTER the run; cost share 1.50",
+  "description": "Phase 15 B real data: hadoop stage on dblp-real-10k, profile burst, managed scaling core 2 to 3, NAT on; attempt 1 FAILED in job 5 (AM exit 154 during a resize; scale-out observed), kept as a negative result; attempt 2 has its own manifest; window filled after the run; cost share 1.50",
   "kind": "pipeline-burst",
   "environment": "dev",
   "command": "none",
@@ -10,8 +10,8 @@
   "max_cost_usd": 1.5,
   "aws_access": "read-only",
   "metric_queries": "experiments/phase-15/metrics/emr-pipeline.json",
-  "metrics_start_utc": "FILL-AFTER-RUN",
-  "metrics_end_utc": "FILL-AFTER-RUN",
+  "metrics_start_utc": "2026-11-28T03:48:30Z",
+  "metrics_end_utc": "2026-11-28T04:27:11Z",
   "dataset_snapshot": "dblp-2026-10-03-tcs-v1",
-  "pipeline_run_id": "run:v1:FILL-AFTER-RUN"
+  "pipeline_run_id": "run:v1:6646ad4e33a38c4c87cd1689565aa64d981bf25d7ae6ceecad1f9a9e816d32bc"
 }

@@ -28,7 +28,8 @@ RUN 2: B-real attempt 2 (burst, dblp-real-10k) - COMPLETED
 Run ID run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e;
 execution dev-hadoop-9f174de886cf-ee3721ae3562e68f SUCCEEDED.
 Cluster j-0613572857OBPITBTXP 08:02:55Z-08:48:32Z, TERMINATED (USER_REQUEST); NormalizedInstanceHours 32.
-Steps [A-real default profile]: dblp-jobs-1-6 250.5 s [76.6 s]; source-jobs-2-3-45-7 840.1 s [200.1 s];
+Steps [A-real default profile]: dblp-jobs-1-6 250.5 s as reported (raw list-steps: 252.5 s; correction by
+experiment-engineer, see ext-record-real-results-experiment-engineer.md) [76.6 s]; source-jobs-2-3-45-7 840.1 s [200.1 s];
 burst-cooldown 602.1 s.
 Counters identical to A-real for all 6 jobs (INPUT/ACCEPTED 9520, AUTHOR_PAPERS 28414, EMITTED_PAIR 37436,
 CANDIDATES 215511, EXPORTED 350816, largest block 104/500). 354 output objects.

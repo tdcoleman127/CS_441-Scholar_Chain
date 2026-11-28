@@ -76,3 +76,5 @@ emr-step	2026-11-26T21:18:11Z	source-jobs-2-3-45-7_start	COMPLETED
 emr-step	2026-11-26T21:27:42Z	source-jobs-2-3-45-7_end	570.1 s
 emr-step	2026-11-26T21:32:16Z	burst-cooldown_start	COMPLETED
 emr-step	2026-11-26T21:42:19Z	burst-cooldown_end	602.1 s
+instance-groups	2026-11-26T21:23:56Z	scale_out	core running 2->3 (after sample 2026-11-26T21:22:40Z)
+instance-groups	2026-11-26T21:31:19Z	scale_in	core running 3->2 (after sample 2026-11-26T21:29:40Z)

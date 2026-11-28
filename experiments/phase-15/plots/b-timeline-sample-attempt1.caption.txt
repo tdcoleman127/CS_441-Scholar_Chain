@@ -1,6 +1,8 @@
 Figure b-timeline-sample-attempt1.svg: Experiment B scaling timeline, B sample-v1 attempt 1.
 Run: pipeline run run:v1:a538d9cca8460fae88b734f5f328c1db6ed5b94ec064fc7bf49a5f1686205987 (record status COMPLETED), cluster j-02986293U4DC4WG2PAH3, profile burst, input set sample-v1, snapshot sample-manifest-v1.
+Dataset: SYNTHETIC sample data (input set sample-v1, snapshot sample-manifest-v1).
 Record window: 2026-11-26T21:09:13Z to 2026-11-26T21:49:47Z.
+Scale marks (derived from the instance-group samples; shaded from the last sample before the change to the first sample that shows it): scale-out, core running 2->3, after 2026-11-26T21:22:40Z and by 2026-11-26T21:23:56Z; scale-in, core running 3->2, after 2026-11-26T21:29:40Z and by 2026-11-26T21:31:19Z.
 Sources (raw, read only): reports/deployments/phase-15/B-hadoop-burst-attempt1-evidence/{timeseries-instance-groups.txt, emr-list-steps.json, cw-ContainerPending.json, cw-YARNMemoryAvailablePercentage.json, cw-CoreNodesRunning.json}; reports/deployments/phase-15/B-hadoop-burst-attempt1.record.
 Data table: b-timeline-sample-attempt1.tsv (every plotted value, UTC).
 Caveats:

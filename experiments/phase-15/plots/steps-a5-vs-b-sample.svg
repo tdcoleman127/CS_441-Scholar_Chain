@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="640" viewBox="0 0 980 640" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
-<rect x="0" y="0" width="980" height="640" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="660" viewBox="0 0 980 660" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="980" height="660" fill="#fff"/>
 <text x="20" y="24" font-size="14" text-anchor="start" fill="#000" font-weight="bold">Hadoop stage side by side: A attempt 5 (default) vs B attempt 1 (burst)</text>
 <text x="20" y="42" font-size="11" text-anchor="start" fill="#000">A attempt 5 (default): run:v1:88e830d7...5309, profile default, reducers 2; B attempt 1 (burst): run:v1:a538d9cc...5987, profile burst, reducers 24</text>
+<text x="20" y="58" font-size="11" text-anchor="start" fill="#000" font-weight="bold">Dataset: SYNTHETIC sample data (input set sample-v1, snapshot sample-manifest-v1)</text>
 <rect x="80" y="80" width="700" height="200" fill="none" stroke="#444"/>
 <line x1="80" y1="280" x2="780" y2="280" stroke="#e5e5e5" stroke-width="1"/>
 <line x1="76" y1="280" x2="80" y2="280" stroke="#444" stroke-width="1"/>
@@ -42,71 +43,77 @@
 <line x1="80" y1="540" x2="780" y2="540" stroke="#e5e5e5" stroke-width="1"/>
 <line x1="76" y1="540" x2="80" y2="540" stroke="#444" stroke-width="1"/>
 <text x="74" y="544" font-size="10" text-anchor="end" fill="#000">0</text>
-<line x1="80" y1="473.33" x2="780" y2="473.33" stroke="#e5e5e5" stroke-width="1"/>
-<line x1="76" y1="473.33" x2="80" y2="473.33" stroke="#444" stroke-width="1"/>
-<text x="74" y="477.33" font-size="10" text-anchor="end" fill="#000">10</text>
-<line x1="80" y1="406.67" x2="780" y2="406.67" stroke="#e5e5e5" stroke-width="1"/>
-<line x1="76" y1="406.67" x2="80" y2="406.67" stroke="#444" stroke-width="1"/>
-<text x="74" y="410.67" font-size="10" text-anchor="end" fill="#000">20</text>
+<line x1="80" y1="500" x2="780" y2="500" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="76" y1="500" x2="80" y2="500" stroke="#444" stroke-width="1"/>
+<text x="74" y="504" font-size="10" text-anchor="end" fill="#000">20</text>
+<line x1="80" y1="460" x2="780" y2="460" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="76" y1="460" x2="80" y2="460" stroke="#444" stroke-width="1"/>
+<text x="74" y="464" font-size="10" text-anchor="end" fill="#000">40</text>
+<line x1="80" y1="420" x2="780" y2="420" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="76" y1="420" x2="80" y2="420" stroke="#444" stroke-width="1"/>
+<text x="74" y="424" font-size="10" text-anchor="end" fill="#000">60</text>
+<line x1="80" y1="380" x2="780" y2="380" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="76" y1="380" x2="80" y2="380" stroke="#444" stroke-width="1"/>
+<text x="74" y="384" font-size="10" text-anchor="end" fill="#000">80</text>
 <line x1="80" y1="340" x2="780" y2="340" stroke="#e5e5e5" stroke-width="1"/>
 <line x1="76" y1="340" x2="80" y2="340" stroke="#444" stroke-width="1"/>
-<text x="74" y="344" font-size="10" text-anchor="end" fill="#000">30</text>
-<text x="80" y="332" font-size="12" text-anchor="start" fill="#000" font-weight="bold">Reduce and map tasks per job, LOWER BOUND from the S3 output listing (highest part index + 1)</text>
+<text x="74" y="344" font-size="10" text-anchor="end" fill="#000">100</text>
+<text x="80" y="332" font-size="12" text-anchor="start" fill="#000" font-weight="bold">Launched reduce (r) and map (m) tasks per job: JobCounter TOTAL_LAUNCHED_REDUCES / TOTAL_LAUNCHED_MAPS</text>
 <text x="34" y="440" font-size="10" text-anchor="middle" fill="#000" transform="rotate(-90 34 440)">tasks</text>
-<rect x="91.67" y="526.67" width="22.33" height="13.33" fill="#1f77b4" stroke="none" fill-opacity="0.8"/>
-<text x="103.33" y="523.67" font-size="8" text-anchor="middle" fill="#000">r2</text>
-<rect x="115" y="540" width="22.33" height="0" fill="#1f77b4" stroke="none" fill-opacity="0.35"/>
-<text x="126.67" y="537" font-size="8" text-anchor="middle" fill="#000">m0</text>
-<rect x="138.33" y="380" width="22.33" height="160" fill="#d62728" stroke="none" fill-opacity="0.8"/>
-<text x="150" y="377" font-size="8" text-anchor="middle" fill="#000">r24</text>
-<rect x="161.67" y="540" width="22.33" height="0" fill="#d62728" stroke="none" fill-opacity="0.35"/>
-<text x="173.33" y="537" font-size="8" text-anchor="middle" fill="#000">m0</text>
-<text x="138.33" y="556" font-size="9" text-anchor="middle" fill="#000">blocking-candidates</text>
-<rect x="208.33" y="526.67" width="22.33" height="13.33" fill="#1f77b4" stroke="none" fill-opacity="0.8"/>
-<text x="220" y="523.67" font-size="8" text-anchor="middle" fill="#000">r2</text>
-<rect x="231.67" y="526.67" width="22.33" height="13.33" fill="#1f77b4" stroke="none" fill-opacity="0.35"/>
-<text x="243.33" y="523.67" font-size="8" text-anchor="middle" fill="#000">m2</text>
-<rect x="255" y="380" width="22.33" height="160" fill="#d62728" stroke="none" fill-opacity="0.8"/>
-<text x="266.67" y="377" font-size="8" text-anchor="middle" fill="#000">r24</text>
-<rect x="278.33" y="526.67" width="22.33" height="13.33" fill="#d62728" stroke="none" fill-opacity="0.35"/>
-<text x="290" y="523.67" font-size="8" text-anchor="middle" fill="#000">m2</text>
-<text x="255" y="556" font-size="9" text-anchor="middle" fill="#000">dblp-extract</text>
-<rect x="325" y="526.67" width="22.33" height="13.33" fill="#1f77b4" stroke="none" fill-opacity="0.8"/>
-<text x="336.67" y="523.67" font-size="8" text-anchor="middle" fill="#000">r2</text>
-<rect x="348.33" y="540" width="22.33" height="0" fill="#1f77b4" stroke="none" fill-opacity="0.35"/>
-<text x="360" y="537" font-size="8" text-anchor="middle" fill="#000">m0</text>
-<rect x="371.67" y="380" width="22.33" height="160" fill="#d62728" stroke="none" fill-opacity="0.8"/>
-<text x="383.33" y="377" font-size="8" text-anchor="middle" fill="#000">r24</text>
-<rect x="395" y="540" width="22.33" height="0" fill="#d62728" stroke="none" fill-opacity="0.35"/>
-<text x="406.67" y="537" font-size="8" text-anchor="middle" fill="#000">m0</text>
-<text x="371.67" y="556" font-size="9" text-anchor="middle" fill="#000">exact-ids</text>
-<rect x="441.67" y="526.67" width="22.33" height="13.33" fill="#1f77b4" stroke="none" fill-opacity="0.8"/>
-<text x="453.33" y="523.67" font-size="8" text-anchor="middle" fill="#000">r2</text>
-<rect x="465" y="540" width="22.33" height="0" fill="#1f77b4" stroke="none" fill-opacity="0.35"/>
-<text x="476.67" y="537" font-size="8" text-anchor="middle" fill="#000">m0</text>
-<rect x="488.33" y="486.67" width="22.33" height="53.33" fill="#d62728" stroke="none" fill-opacity="0.8"/>
-<text x="500" y="483.67" font-size="8" text-anchor="middle" fill="#000">r8</text>
-<rect x="511.67" y="540" width="22.33" height="0" fill="#d62728" stroke="none" fill-opacity="0.35"/>
-<text x="523.33" y="537" font-size="8" text-anchor="middle" fill="#000">m0</text>
-<text x="488.33" y="556" font-size="9" text-anchor="middle" fill="#000">graph-export</text>
-<rect x="558.33" y="526.67" width="22.33" height="13.33" fill="#1f77b4" stroke="none" fill-opacity="0.8"/>
-<text x="570" y="523.67" font-size="8" text-anchor="middle" fill="#000">r2</text>
-<rect x="581.67" y="513.33" width="22.33" height="26.67" fill="#1f77b4" stroke="none" fill-opacity="0.35"/>
-<text x="593.33" y="510.33" font-size="8" text-anchor="middle" fill="#000">m4</text>
-<rect x="605" y="380" width="22.33" height="160" fill="#d62728" stroke="none" fill-opacity="0.8"/>
-<text x="616.67" y="377" font-size="8" text-anchor="middle" fill="#000">r24</text>
-<rect x="628.33" y="513.33" width="22.33" height="26.67" fill="#d62728" stroke="none" fill-opacity="0.35"/>
-<text x="640" y="510.33" font-size="8" text-anchor="middle" fill="#000">m4</text>
-<text x="605" y="556" font-size="9" text-anchor="middle" fill="#000">source-normalize</text>
-<rect x="675" y="526.67" width="22.33" height="13.33" fill="#1f77b4" stroke="none" fill-opacity="0.8"/>
-<text x="686.67" y="523.67" font-size="8" text-anchor="middle" fill="#000">r2</text>
-<rect x="698.33" y="540" width="22.33" height="0" fill="#1f77b4" stroke="none" fill-opacity="0.35"/>
-<text x="710" y="537" font-size="8" text-anchor="middle" fill="#000">m0</text>
-<rect x="721.67" y="406.67" width="22.33" height="133.33" fill="#d62728" stroke="none" fill-opacity="0.8"/>
-<text x="733.33" y="403.67" font-size="8" text-anchor="middle" fill="#000">r20</text>
-<rect x="745" y="540" width="22.33" height="0" fill="#d62728" stroke="none" fill-opacity="0.35"/>
-<text x="756.67" y="537" font-size="8" text-anchor="middle" fill="#000">m0</text>
-<text x="721.67" y="556" font-size="9" text-anchor="middle" fill="#000">team-extract</text>
+<rect x="91.67" y="536" width="22.33" height="4" fill="#1f77b4" stroke="none" fill-opacity="0.8"/>
+<text x="103.33" y="533" font-size="8" text-anchor="middle" fill="#000">r2</text>
+<rect x="115" y="536" width="22.33" height="4" fill="#1f77b4" stroke="none" fill-opacity="0.35"/>
+<text x="126.67" y="533" font-size="8" text-anchor="middle" fill="#000">m2</text>
+<rect x="138.33" y="492" width="22.33" height="48" fill="#d62728" stroke="none" fill-opacity="0.8"/>
+<text x="150" y="489" font-size="8" text-anchor="middle" fill="#000">r24</text>
+<rect x="161.67" y="536" width="22.33" height="4" fill="#d62728" stroke="none" fill-opacity="0.35"/>
+<text x="173.33" y="533" font-size="8" text-anchor="middle" fill="#000">m2</text>
+<text x="138.33" y="556" font-size="9" text-anchor="middle" fill="#000">dblp-extract</text>
+<rect x="208.33" y="536" width="22.33" height="4" fill="#1f77b4" stroke="none" fill-opacity="0.8"/>
+<text x="220" y="533" font-size="8" text-anchor="middle" fill="#000">r2</text>
+<rect x="231.67" y="536" width="22.33" height="4" fill="#1f77b4" stroke="none" fill-opacity="0.35"/>
+<text x="243.33" y="533" font-size="8" text-anchor="middle" fill="#000">m2</text>
+<rect x="255" y="492" width="22.33" height="48" fill="#d62728" stroke="none" fill-opacity="0.8"/>
+<text x="266.67" y="489" font-size="8" text-anchor="middle" fill="#000">r24</text>
+<rect x="278.33" y="492" width="22.33" height="48" fill="#d62728" stroke="none" fill-opacity="0.35"/>
+<text x="290" y="489" font-size="8" text-anchor="middle" fill="#000">m24</text>
+<text x="255" y="556" font-size="9" text-anchor="middle" fill="#000">team-extract</text>
+<rect x="325" y="536" width="22.33" height="4" fill="#1f77b4" stroke="none" fill-opacity="0.8"/>
+<text x="336.67" y="533" font-size="8" text-anchor="middle" fill="#000">r2</text>
+<rect x="348.33" y="532" width="22.33" height="8" fill="#1f77b4" stroke="none" fill-opacity="0.35"/>
+<text x="360" y="529" font-size="8" text-anchor="middle" fill="#000">m4</text>
+<rect x="371.67" y="492" width="22.33" height="48" fill="#d62728" stroke="none" fill-opacity="0.8"/>
+<text x="383.33" y="489" font-size="8" text-anchor="middle" fill="#000">r24</text>
+<rect x="395" y="532" width="22.33" height="8" fill="#d62728" stroke="none" fill-opacity="0.35"/>
+<text x="406.67" y="529" font-size="8" text-anchor="middle" fill="#000">m4</text>
+<text x="371.67" y="556" font-size="9" text-anchor="middle" fill="#000">source-normalize</text>
+<rect x="441.67" y="536" width="22.33" height="4" fill="#1f77b4" stroke="none" fill-opacity="0.8"/>
+<text x="453.33" y="533" font-size="8" text-anchor="middle" fill="#000">r2</text>
+<rect x="465" y="532" width="22.33" height="8" fill="#1f77b4" stroke="none" fill-opacity="0.35"/>
+<text x="476.67" y="529" font-size="8" text-anchor="middle" fill="#000">m4</text>
+<rect x="488.33" y="492" width="22.33" height="48" fill="#d62728" stroke="none" fill-opacity="0.8"/>
+<text x="500" y="489" font-size="8" text-anchor="middle" fill="#000">r24</text>
+<rect x="511.67" y="444" width="22.33" height="96" fill="#d62728" stroke="none" fill-opacity="0.35"/>
+<text x="523.33" y="441" font-size="8" text-anchor="middle" fill="#000">m48</text>
+<text x="488.33" y="556" font-size="9" text-anchor="middle" fill="#000">exact-ids</text>
+<rect x="558.33" y="536" width="22.33" height="4" fill="#1f77b4" stroke="none" fill-opacity="0.8"/>
+<text x="570" y="533" font-size="8" text-anchor="middle" fill="#000">r2</text>
+<rect x="581.67" y="532" width="22.33" height="8" fill="#1f77b4" stroke="none" fill-opacity="0.35"/>
+<text x="593.33" y="529" font-size="8" text-anchor="middle" fill="#000">m4</text>
+<rect x="605" y="492" width="22.33" height="48" fill="#d62728" stroke="none" fill-opacity="0.8"/>
+<text x="616.67" y="489" font-size="8" text-anchor="middle" fill="#000">r24</text>
+<rect x="628.33" y="444" width="22.33" height="96" fill="#d62728" stroke="none" fill-opacity="0.35"/>
+<text x="640" y="441" font-size="8" text-anchor="middle" fill="#000">m48</text>
+<text x="605" y="556" font-size="9" text-anchor="middle" fill="#000">blocking-candidates</text>
+<rect x="675" y="536" width="22.33" height="4" fill="#1f77b4" stroke="none" fill-opacity="0.8"/>
+<text x="686.67" y="533" font-size="8" text-anchor="middle" fill="#000">r2</text>
+<rect x="698.33" y="488" width="22.33" height="52" fill="#1f77b4" stroke="none" fill-opacity="0.35"/>
+<text x="710" y="485" font-size="8" text-anchor="middle" fill="#000">m26</text>
+<rect x="721.67" y="524" width="22.33" height="16" fill="#d62728" stroke="none" fill-opacity="0.8"/>
+<text x="733.33" y="521" font-size="8" text-anchor="middle" fill="#000">r8</text>
+<rect x="745" y="378" width="22.33" height="162" fill="#d62728" stroke="none" fill-opacity="0.35"/>
+<text x="756.67" y="375" font-size="8" text-anchor="middle" fill="#000">m81</text>
+<text x="721.67" y="556" font-size="9" text-anchor="middle" fill="#000">graph-export</text>
 <rect x="795" y="347" width="14" height="9" fill="#1f77b4" stroke="none" fill-opacity="0.7"/>
 <text x="815" y="355" font-size="10" text-anchor="start" fill="#000">A attempt 5 (default)</text>
 <rect x="795" y="362" width="14" height="9" fill="#d62728" stroke="none" fill-opacity="0.7"/>
@@ -114,9 +121,9 @@
 <line x1="795" y1="381" x2="809" y2="381" stroke="#fff" stroke-width="2"/>
 <text x="815" y="385" font-size="10" text-anchor="start" fill="#000">dark: reduces (r)</text>
 <rect x="795" y="392" width="14" height="9" fill="#bbb" stroke="none" fill-opacity="0.7"/>
-<text x="815" y="400" font-size="10" text-anchor="start" fill="#000">light: map-side files (m)</text>
-<text x="20" y="590" font-size="9" text-anchor="start" fill="#000">Launched-task counters (TOTAL_LAUNCHED_MAPS / TOTAL_LAUNCHED_REDUCES) were NOT captured in any evidence; the bottom panel is a lower bound only.</text>
-<text x="20" y="604" font-size="9" text-anchor="start" fill="#000">A part-r-k file exists only if reduce task k wrote output; m counts only map-side reject files. Values are not launched-task counts.</text>
-<text x="20" y="618" font-size="9" text-anchor="start" fill="#000">Sources: &lt;evidence&gt;/emr-list-steps.json and s3-ls-hadoop-output.txt, and the pipeline .record (profile, reducers) for each run; see the caption file.</text>
-<text x="20" y="632" font-size="9" text-anchor="start" fill="#000">Derived by experiments/phase-15/tools/derive_plots.py.</text>
+<text x="815" y="400" font-size="10" text-anchor="start" fill="#000">light: maps (m)</text>
+<text x="20" y="610" font-size="9" text-anchor="start" fill="#000">Task counts: Hadoop JobCounter TOTAL_LAUNCHED_REDUCES / TOTAL_LAUNCHED_MAPS from the framework=TreeMap(...) of each COUNTERS line in pipeline-stdout-redacted.log.</text>
+<text x="20" y="624" font-size="9" text-anchor="start" fill="#000">Launched counts include any failed or speculative attempts; the S3 lower bounds are kept in the .tsv as a cross-check.</text>
+<text x="20" y="638" font-size="9" text-anchor="start" fill="#000">Sources: &lt;evidence&gt;/emr-list-steps.json, pipeline-stdout-redacted.log, s3-ls-hadoop-output.txt, and the pipeline .record (profile, reducers) for each run; see the caption file.</text>
+<text x="20" y="652" font-size="9" text-anchor="start" fill="#000">Derived by experiments/phase-15/tools/derive_plots.py.</text>
 </svg>

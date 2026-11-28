@@ -1,0 +1,17 @@
+{
+  "schema": "scholarchain-experiment/v1",
+  "id": "p15-b-real-burst-hadoop-attempt2",
+  "description": "Phase 15 B real data attempt 2: same configuration as attempt 1 (dblp-real-10k, burst, core 2 to 3, NAT on; jar ce6209f, no module change); COMPLETED, scale-out and scale-in observed; run ID and window filled after the run; shares the 1.50 B-real cost share",
+  "kind": "pipeline-burst",
+  "environment": "dev",
+  "command": "none",
+  "max_duration_seconds": 600,
+  "max_concurrency": 1,
+  "max_cost_usd": 1.5,
+  "aws_access": "read-only",
+  "metric_queries": "experiments/phase-15/metrics/emr-pipeline.json",
+  "metrics_start_utc": "2026-11-28T07:52:24Z",
+  "metrics_end_utc": "2026-11-28T08:59:39Z",
+  "dataset_snapshot": "dblp-2026-10-03-tcs-v1",
+  "pipeline_run_id": "run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e"
+}

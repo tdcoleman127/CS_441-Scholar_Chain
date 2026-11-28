@@ -18,7 +18,11 @@ Adding tonight's real-data runs is a new row in inputs.tsv, not a code change.
 
 Raw inputs are only read. Nothing that may hold an account ID is copied: from .record files only
 started_utc, ended_utc, run_id, cluster_id, profile, input_set, snapshot, status, and config_* are read;
-from S3 listings only the key segments after "snapshot=" are used.
+from S3 listings only the key segments after "snapshot=" are used; from pipeline-stdout-redacted.log only
+the job name and the numeric counters=TreeMap(...) and framework=TreeMap(...) entries of COUNTERS lines.
+
+Every figure names its dataset (synthetic sample-v1, real DBLP dblp-real-10k, or the runtime fixture) in
+its subtitle and caption, so sample-data and real-data plots cannot be confused.
 """
 
 import glob
@@ -82,6 +86,40 @@ def read_record(path):
             elif k.startswith("config_"):
                 out[k] = v
     return out
+
+
+DATASET_KIND = {"sample-v1": "SYNTHETIC sample data", "dblp-real-10k": "REAL DBLP data"}
+
+
+def dataset_label(rec):
+    """Dataset of a hadoop-stage record: kind, input set, snapshot (from the record, never assumed)."""
+    s = rec.get("input_set", "n/a")
+    return "%s (input set %s, snapshot %s)" % (DATASET_KIND.get(s, "unlabelled input set"), s, rec.get("snapshot", "n/a"))
+
+
+_TREEMAP = re.compile(r"\b(counters|framework)=TreeMap\(([^()]*)\)")
+
+
+def read_job_counters(evidence_dir):
+    """pipeline-stdout-redacted.log COUNTERS lines -> {job: {"app": {name: int}, "fw": {name: int}}} or None.
+
+    Only the job name and the numeric TreeMap entries are read (no paths, no identifiers). The framework
+    names keep only the part after the last ':' (for example TOTAL_LAUNCHED_REDUCES, REDUCE_SHUFFLE_BYTES)."""
+    path = os.path.join(evidence_dir, "pipeline-stdout-redacted.log")
+    if not os.path.isfile(path):
+        return None
+    jobs = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            m = re.search(r"\bCOUNTERS step=\S+ JOB ([a-z-]+) ok=([a-z]+)", line)
+            if not m:
+                continue
+            entry = jobs.setdefault(m.group(1), {"ok": m.group(2), "app": {}, "fw": {}})
+            for kind, body in _TREEMAP.findall(line):
+                for k, v in re.findall(r"([^,]+?) -> (-?[0-9]+)", body):
+                    name = k.strip().rsplit(":", 1)[-1]
+                    entry["app" if kind == "counters" else "fw"][name] = int(v)
+    return jobs or None
 
 
 def short_run(run_id):
@@ -154,6 +192,25 @@ def read_instance_groups(evidence_dir):
                          "core_req": int(parts[i + 1]), "core_run": int(parts[i + 2]),
                          "core_state": parts[i + 3] if len(parts) > i + 3 else "?"})
     return rows
+
+
+ACTIVE_CLUSTER = ("RUNNING", "WAITING")
+
+
+def scale_events(ig):
+    """Scale-out / scale-in edges in the CORE running count between consecutive samples.
+
+    Counted only when both samples show an active cluster (RUNNING or WAITING) and the earlier running count
+    is above 0, so start-up provisioning (0 -> 2) and termination (n -> 0) are never called scaling. Each edge
+    is known only to lie between the two samples."""
+    out = []
+    for a, b in zip(ig, ig[1:]):
+        if a["cluster"] not in ACTIVE_CLUSTER or b["cluster"] not in ACTIVE_CLUSTER or a["core_run"] <= 0:
+            continue
+        if b["core_run"] != a["core_run"]:
+            out.append({"kind": "scale-out" if b["core_run"] > a["core_run"] else "scale-in",
+                        "from": a["core_run"], "to": b["core_run"], "after": a["t"], "by": b["t"]})
+    return out
 
 
 def read_summary(path):
@@ -345,8 +402,9 @@ def fig_b_timeline(out_dir, figure, label, evidence, record_path, repo):
     svg = Svg(W, H)
     svg.text(20, 24, "Experiment B scaling timeline (%s): EMR core nodes, YARN pending containers and memory" % label, 14,
              weight="bold")
-    svg.text(20, 42, "run %s, cluster %s, profile %s, input set %s; all times UTC" % (
-        short_run(rec.get("run_id")), rec.get("cluster_id", "n/a"), rec.get("profile", "n/a"), rec.get("input_set", "n/a")), 11)
+    svg.text(20, 42, "run %s (record status %s), cluster %s, profile %s; all times UTC" % (
+        short_run(rec.get("run_id")), rec.get("status", "n/a"), rec.get("cluster_id", "n/a"), rec.get("profile", "n/a")), 11)
+    svg.text(20, 58, "Dataset: %s" % dataset_label(rec), 11, weight="bold")
     px0, pw = 80, 700
     panels = []
     tsv = ["source\tutc\tseries\tvalue"]
@@ -402,7 +460,7 @@ def fig_b_timeline(out_dir, figure, label, evidence, record_path, repo):
             if mx > 0:
                 svg.text((xa + xb) / 2, p2.py(mx) - 4, "max %s" % f2(mx), 9, "middle")
             tsv.append("cloudwatch\t%s\tContainerPending_max_avg\t%s/%s" % (
-                utc_str(p["t"]), f2(mx), "%.3f" % p.get("Average", float("nan"))))
+                utc_str(p["t"]), f2(mx), "%.3f" % p["Average"] if "Average" in p else "n/a"))
     legend(svg, px0 + pw + 20, 320, [("maximum (bar)", COLORS[4], "bar"), ("average", COLORS[3], "line")])
 
     # Panel 3: YARN memory available
@@ -435,6 +493,20 @@ def fig_b_timeline(out_dir, figure, label, evidence, record_path, repo):
         if s["end"]:
             tsv.append("emr-step\t%s\t%s_end\t%.1f s" % (utc_str(s["end"]), s["name"], (s["end"] - s["start"]).total_seconds()))
 
+    # Scale-out and scale-in marks (CORE running count changes between two samples of an active cluster)
+    events = scale_events(ig)
+    for k, e in enumerate(events):
+        color = COLORS[2] if e["kind"] == "scale-out" else COLORS[3]
+        xa, xb = p1.px(sec(e["after"])), p1.px(sec(e["by"]))
+        for p in panels:
+            svg.rect(xa, p.y, xb - xa, p.h, color, opacity=0.18)
+            svg.line(xb, p.y, xb, p.y + p.h, color, 2)
+        svg.text(xb + 3, p1.y + p1.h - 8 - 12 * (k % 3), "%s %d->%d by %s" % (
+            e["kind"], e["from"], e["to"], e["by"].strftime("%H:%M:%S")), 10, color=color, weight="bold")
+        tsv.append("instance-groups\t%s\t%s\tcore running %d->%d (after sample %s)" % (
+            utc_str(e["by"]), e["kind"].replace("-", "_"), e["from"], e["to"], utc_str(e["after"])))
+    legend(svg, px0 + pw + 20, 200, [("scale-out mark", COLORS[2], "bar"), ("scale-in mark", COLORS[3], "bar")])
+
     # Time axis on the bottom panel only
     step_min = 5 if span <= 3600 else (10 if span <= 7200 else 30)
     ticks = list(range(0, int(span) + 1, step_min * 60))
@@ -452,7 +524,12 @@ def fig_b_timeline(out_dir, figure, label, evidence, record_path, repo):
         "Run: pipeline run %s (record status %s), cluster %s, profile %s, input set %s, snapshot %s." % (
             rec.get("run_id", "n/a"), rec.get("status", "n/a"), rec.get("cluster_id", "n/a"), rec.get("profile", "n/a"),
             rec.get("input_set", "n/a"), rec.get("snapshot", "n/a")),
+        "Dataset: %s." % dataset_label(rec),
         "Record window: %s to %s." % (rec.get("started_utc", "n/a"), rec.get("ended_utc", "n/a")),
+        "Scale marks (derived from the instance-group samples; shaded from the last sample before the change to the "
+        "first sample that shows it): %s." % ("; ".join(
+            "%s, core running %d->%d, after %s and by %s" % (e["kind"], e["from"], e["to"], utc_str(e["after"]), utc_str(e["by"]))
+            for e in events) or "none (no change in the CORE running count while the cluster was RUNNING or WAITING)"),
         "Sources (raw, read only): %s/{timeseries-instance-groups.txt, emr-list-steps.json, cw-ContainerPending.json, "
         "cw-YARNMemoryAvailablePercentage.json, cw-CoreNodesRunning.json}; %s." % (
             os.path.relpath(evidence, repo).replace(os.sep, "/"), os.path.relpath(record_path, repo).replace(os.sep, "/")),
@@ -511,6 +588,7 @@ def figure_caveats(out_dir, base):
 
 def fig_d_levels(out_dir, figure, label, root, prefix, repo):
     runs = []
+    snapshots = set()
     for summ in sorted(glob.glob(os.path.join(root, prefix + "*", "*", "summary.txt"))):
         run_dir = os.path.dirname(summ)
         s = read_summary(summ)
@@ -518,7 +596,9 @@ def fig_d_levels(out_dir, figure, label, root, prefix, repo):
         rj = os.path.join(run_dir, "run.json")
         if os.path.isfile(rj):
             with open(rj, encoding="utf-8") as f:
-                status = json.load(f).get("status", "n/a")
+                rjd = json.load(f)
+            status = rjd.get("status", "n/a")
+            snapshots.add(rjd.get("dataset_snapshot") or "n/a")
         try:
             runs.append({
                 "run_id": os.path.basename(run_dir), "dir": os.path.relpath(run_dir, repo).replace(os.sep, "/"),
@@ -542,6 +622,9 @@ def fig_d_levels(out_dir, figure, label, root, prefix, repo):
         len(good), ", ".join(str(c) for c in levels)), 14, weight="bold")
     svg.text(20, 42, "dev API, one task, fixture mode, one API key (2 req/s per-key limit, burst 10); client-side measurement, "
              "120 s window after 30 s warm-up", 11)
+    ds_line = "Dataset: runtime FIXTURE (in-process LocalFixture; run.json dataset_snapshot %s); no pipeline data" % (
+        ", ".join(sorted(snapshots)) or "n/a")
+    svg.text(20, 58, ds_line, 11, weight="bold")
     xmax = max(levels) * 1.1 + 0.5
     # Left: throughput
     tmax = max(r["rps"] for r in good) * 1.15
@@ -592,6 +675,7 @@ def fig_d_levels(out_dir, figure, label, root, prefix, repo):
                                               "%.3f" % r["p99"], "%.3f" % r["max"])))
     write(os.path.join(out_dir, base + ".tsv"), "\n".join(tsv) + "\n")
     cap = ["Figure %s.svg: Experiment D query load, %d run(s) at levels %s." % (base, len(good), ", ".join(map(str, levels))),
+           ds_line + ".",
            "Runs (raw, sealed):"]
     cap += ["- clients=%d %s (run.json status %s, load_status %s)" % (r["clients"], r["dir"], r["run_status"], r["load_status"])
             for r in good]
@@ -621,23 +705,26 @@ def fig_step_compare(out_dir, figure, rows, repo):
     for label, evidence, record_path in rows:
         rec = read_record(record_path)
         runs.append({"label": label, "evidence": evidence, "record": record_path, "rec": rec,
-                     "steps": read_steps(evidence), "parts": part_indices(evidence)})
+                     "steps": read_steps(evidence), "parts": part_indices(evidence),
+                     "counters": read_job_counters(evidence)})
     step_names = []
     for r in runs:
         for s in r["steps"]:
             if s["name"] not in step_names:
                 step_names.append(s["name"])
     jobs = []
-    for r in runs:
-        for j in sorted((r["parts"] or {}).keys()):
+    for r in runs:  # pipeline order from the COUNTERS lines first, then any job seen only in the S3 listing
+        for j in list((r["counters"] or {}).keys()) + sorted((r["parts"] or {}).keys()):
             if j not in jobs:
                 jobs.append(j)
-    W, H = 980, 640
+    W, H = 980, 660
     svg = Svg(W, H)
     svg.text(20, 24, "Hadoop stage side by side: %s" % " vs ".join(r["label"] for r in runs), 14, weight="bold")
     svg.text(20, 42, "; ".join("%s: %s, profile %s, reducers %s" % (
         r["label"], short_run(r["rec"].get("run_id")), r["rec"].get("profile", "n/a"),
         (r["rec"].get("config_reducers", "n/a").split() or ["n/a"])[0]) for r in runs), 11)
+    datasets = sorted({dataset_label(r["rec"]) for r in runs})
+    svg.text(20, 58, "Dataset: %s" % (datasets[0] if len(datasets) == 1 else "MIXED: " + "; ".join(datasets)), 11, weight="bold")
     # Panel 1: step durations
     durs = {}
     for r in runs:
@@ -663,17 +750,28 @@ def fig_step_compare(out_dir, figure, rows, repo):
             svg.text(x + bw / 2, p1.py(v) - 4, "%.1f" % v, 9, "middle")
         svg.text(gx + gw / 2, p1.y + p1.h + 16, name, 10, "middle")
     legend(svg, p1.x + p1.w + 15, p1.y + 15, [(r["label"], COLORS[i % len(COLORS)], "bar") for i, r in enumerate(runs)])
-    # Panel 2: task evidence per job (lower bounds from the output listing)
-    vals = {}
+    # Panel 2: launched tasks per job (framework counters in the pipeline stdout); S3 lower bound as fallback
+    lbs = {}
     for r in runs:
         for j, d in (r["parts"] or {}).items():
-            vals[(r["label"], j, "r")] = (max(d["r"]) + 1) if d["r"] else 0
-            vals[(r["label"], j, "m")] = (max(d["m"]) + 1) if d["m"] else 0
+            lbs[(r["label"], j, "r")] = (max(d["r"]) + 1) if d["r"] else 0
+            lbs[(r["label"], j, "m")] = (max(d["m"]) + 1) if d["m"] else 0
+    vals, src = {}, {}
+    for r in runs:
+        for j in jobs:
+            fw = ((r["counters"] or {}).get(j) or {}).get("fw", {})
+            for kind, cname in (("r", "TOTAL_LAUNCHED_REDUCES"), ("m", "TOTAL_LAUNCHED_MAPS")):
+                if cname in fw:
+                    vals[(r["label"], j, kind)], src[(r["label"], j, kind)] = fw[cname], "counter"
+                elif (r["label"], j, kind) in lbs:
+                    vals[(r["label"], j, kind)], src[(r["label"], j, kind)] = lbs[(r["label"], j, kind)], "lower-bound"
+    all_counters = bool(vals) and all(v == "counter" for v in src.values())
     vmax = max(list(vals.values()) + [1]) * 1.2
     yt2 = nice_ticks(0, vmax)
     p2 = Panel(svg, 80, 340, 700, 200, 0, max(len(jobs), 1), 0, yt2[-1])
-    p2.frame("Reduce and map tasks per job, LOWER BOUND from the S3 output listing (highest part index + 1)", "tasks", yt2,
-             lambda v: str(int(v)))
+    p2.frame("Launched reduce (r) and map (m) tasks per job: JobCounter TOTAL_LAUNCHED_REDUCES / TOTAL_LAUNCHED_MAPS"
+             if all_counters else "Reduce (r) and map (m) tasks per job: launched counter, or S3 LOWER BOUND where marked lb",
+             "tasks", yt2, lambda v: str(int(v)))
     for gi, j in enumerate(jobs):
         gx = p2.px(gi)
         gw = p2.px(gi + 1) - gx
@@ -687,16 +785,18 @@ def fig_step_compare(out_dir, figure, rows, repo):
                 if v is None:
                     continue
                 svg.rect(x, p2.py(v), bw - 1, p2.py(0) - p2.py(v), COLORS[ri % len(COLORS)], opacity=dash_opacity)
-                svg.text(x + bw / 2, p2.py(v) - 3, "%s%d" % (kind, v), 8, "middle")
+                tag = "" if src[(r["label"], j, kind)] == "counter" else "lb"
+                svg.text(x + bw / 2, p2.py(v) - 3, "%s%d%s" % (kind, v, tag), 8, "middle")
         svg.text(gx + gw / 2, p2.y + p2.h + 16, j, 9, "middle")
     legend(svg, p2.x + p2.w + 15, p2.y + 15, [(r["label"], COLORS[i % len(COLORS)], "bar") for i, r in enumerate(runs)]
-           + [("dark: reduces (r)", "#fff", "line"), ("light: map-side files (m)", "#bbb", "bar")])
-    svg.text(20, H - 50, "Launched-task counters (TOTAL_LAUNCHED_MAPS / TOTAL_LAUNCHED_REDUCES) were NOT captured in any evidence; the bottom panel "
-             "is a lower bound only.", 9)
-    svg.text(20, H - 36, "A part-r-k file exists only if reduce task k wrote output; m counts only map-side reject files. Values are not "
-             "launched-task counts.", 9)
-    svg.text(20, H - 22, "Sources: <evidence>/emr-list-steps.json and s3-ls-hadoop-output.txt, and the pipeline .record (profile, "
-             "reducers) for each run; see the caption file.", 9)
+           + [("dark: reduces (r)", "#fff", "line"), ("light: maps (m)", "#bbb", "bar")])
+    svg.text(20, H - 50, "Task counts: Hadoop JobCounter TOTAL_LAUNCHED_REDUCES / TOTAL_LAUNCHED_MAPS from the framework=TreeMap(...) of each "
+             "COUNTERS line in pipeline-stdout-redacted.log%s." % ("" if all_counters else "; 'lb' = S3 output-listing lower bound "
+                                                                   "(highest part index + 1), used where no counter exists"), 9)
+    svg.text(20, H - 36, "Launched counts include any failed or speculative attempts; the S3 lower bounds are kept in the .tsv as a "
+             "cross-check.", 9)
+    svg.text(20, H - 22, "Sources: <evidence>/emr-list-steps.json, pipeline-stdout-redacted.log, s3-ls-hadoop-output.txt, and the "
+             "pipeline .record (profile, reducers) for each run; see the caption file.", 9)
     svg.text(20, H - 8, "Derived by experiments/phase-15/tools/derive_plots.py.", 9)
     base = "steps-%s" % figure
     write(os.path.join(out_dir, base + ".svg"), svg.render())
@@ -707,33 +807,49 @@ def fig_step_compare(out_dir, figure, rows, repo):
             tsv.append("%s\t%s\t%s\t%s\tstep_seconds\t%s\t%s" % (
                 r["label"], rid, r["rec"].get("profile", "n/a"), r["rec"].get("config_reducers", "n/a"), s["name"],
                 "%.1f" % (s["end"] - s["start"]).total_seconds() if s["end"] else "n/a"))
+        pre = "%s\t%s\t%s\t%s" % (r["label"], rid, r["rec"].get("profile", "n/a"), r["rec"].get("config_reducers", "n/a"))
         for j in sorted((r["parts"] or {}).keys()):
             for kind in ("r", "m"):
-                tsv.append("%s\t%s\t%s\t%s\t%s\t%s\t%d" % (
-                    r["label"], rid, r["rec"].get("profile", "n/a"), r["rec"].get("config_reducers", "n/a"),
-                    "reduce_lower_bound" if kind == "r" else "mapside_files_lower_bound", j, vals[(r["label"], j, kind)]))
+                tsv.append("%s\t%s\t%s\t%d" % (
+                    pre, "reduce_lower_bound" if kind == "r" else "mapside_files_lower_bound", j, lbs[(r["label"], j, kind)]))
+        for j, c in (r["counters"] or {}).items():
+            tsv.append("%s\tjob_ok\t%s\t%s" % (pre, j, c["ok"]))
+            for cname, kind in (("TOTAL_LAUNCHED_REDUCES", "launched_reduces"), ("TOTAL_LAUNCHED_MAPS", "launched_maps"),
+                                ("REDUCE_SHUFFLE_BYTES", "reduce_shuffle_bytes")):
+                if cname in c["fw"]:
+                    tsv.append("%s\t%s\t%s\t%d" % (pre, kind, j, c["fw"][cname]))
+            for cname in sorted(c["app"]):
+                if c["app"][cname] != 0:
+                    tsv.append("%s\tapp_counter\t%s:%s\t%d" % (pre, j, cname, c["app"][cname]))
     write(os.path.join(out_dir, base + ".tsv"), "\n".join(tsv) + "\n")
     cap = ["Figure %s.svg: Hadoop stage step durations and per-job task evidence, %s." % (base, " vs ".join(r["label"] for r in runs)),
            "Runs:"]
     for r in runs:
         cap.append("- %s: pipeline run %s, status %s, profile %s, input set %s, snapshot %s, %s; window %s to %s; sources %s/"
-                   "{emr-list-steps.json, s3-ls-hadoop-output.txt} and %s." % (
+                   "{emr-list-steps.json, pipeline-stdout-redacted.log, s3-ls-hadoop-output.txt} and %s." % (
                        r["label"], r["rec"].get("run_id", "n/a"), r["rec"].get("status", "n/a"), r["rec"].get("profile", "n/a"),
                        r["rec"].get("input_set", "n/a"), r["rec"].get("snapshot", "n/a"),
                        "config_reducers " + r["rec"].get("config_reducers", "n/a"),
                        r["rec"].get("started_utc", "n/a"), r["rec"].get("ended_utc", "n/a"),
                        os.path.relpath(r["evidence"], repo).replace(os.sep, "/"),
                        os.path.relpath(r["record"], repo).replace(os.sep, "/")))
+        if r["counters"] is None:
+            cap.append("  (no COUNTERS lines in pipeline-stdout-redacted.log for %s: its task bars are S3 lower bounds, marked lb)"
+                       % r["label"])
         if r["parts"] is None:
-            cap.append("  (no s3-ls-hadoop-output.txt for %s: bottom panel has no bars for it)" % r["label"])
-    cap += ["Data table: %s.tsv." % base,
+            cap.append("  (no s3-ls-hadoop-output.txt for %s: no lower-bound cross-check rows for it)" % r["label"])
+    cap += ["Dataset: %s." % ("; ".join("%s: %s" % (r["label"], dataset_label(r["rec"])) for r in runs)),
+            "Data table: %s.tsv (step seconds; launched reduces and maps, reduce shuffle bytes, job ok flag, and non-zero "
+            "application counters per job from the pipeline stdout; S3 lower bounds as a cross-check)." % base,
             "Caveats:",
-            "- Launched map and reduce task counts were NOT captured. The pipeline prints application counters only, and the "
-            "step logs are in the KMS-encrypted EMR log bucket that the read-only profile cannot decrypt. The bottom panel is "
-            "a LOWER BOUND from the S3 output listing: the highest part-r index + 1 per job (a part-r-k file exists only if "
-            "reduce task k ran and wrote output), and for map-side reject files the highest part-m index + 1.",
-            "- Jobs that write a default output for every reducer show the full reducer count; jobs with lazily written "
-            "named outputs show fewer.",
+            "- Task counts are the Hadoop JobCounter TOTAL_LAUNCHED_REDUCES and TOTAL_LAUNCHED_MAPS that the pipeline prints in "
+            "the framework=TreeMap(...) of each COUNTERS line (pipeline-stdout-redacted.log). Launched counts include failed, "
+            "killed, and speculative attempts, so they can exceed the configured reducers."
+            + ("" if all_counters else " Where a run has no counter, the bar is the S3 output-listing LOWER BOUND (marked lb)."),
+            "- Correction (2026-11-28): earlier versions of this figure said launched-task counters were not captured in any "
+            "evidence and plotted only S3 lower bounds. That was wrong: the counters were in every pipeline-stdout-redacted.log.",
+            "- The S3 lower bound (highest part-r index + 1; part-m for map-side reject files) stays in the .tsv as a cross-check. "
+            "Jobs with lazily written named outputs show fewer part files than launched reducers.",
             "- Step duration includes YARN queueing and any scaling during the step.",
             "- burst-cooldown, where present, is the burst profile's fixed sleep step (to observe scale-in), not work.",
             "- One run per configuration; no repeats, so no spread is shown."]

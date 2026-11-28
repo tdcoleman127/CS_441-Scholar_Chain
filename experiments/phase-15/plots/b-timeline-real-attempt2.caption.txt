@@ -1,0 +1,20 @@
+Figure b-timeline-real-attempt2.svg: Experiment B scaling timeline, B-real dblp-real-10k attempt 2 (COMPLETED).
+Run: pipeline run run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e (record status COMPLETED), cluster j-0613572857OBPITBTXP, profile burst, input set dblp-real-10k, snapshot dblp-2026-10-03-tcs-v1.
+Dataset: REAL DBLP data (input set dblp-real-10k, snapshot dblp-2026-10-03-tcs-v1).
+Record window: 2026-11-28T08:02:24Z to 2026-11-28T08:49:39Z.
+Scale marks (derived from the instance-group samples; shaded from the last sample before the change to the first sample that shows it): scale-out, core running 2->3, after 2026-11-28T08:12:18Z and by 2026-11-28T08:14:18Z; scale-in, core running 3->2, after 2026-11-28T08:30:07Z and by 2026-11-28T08:32:21Z.
+Sources (raw, read only): reports/deployments/phase-15/B-hadoop-burst-real-attempt2-evidence/{timeseries-instance-groups.txt, emr-list-steps.json, cw-ContainerPending.json, cw-YARNMemoryAvailablePercentage.json, cw-CoreNodesRunning.json}; reports/deployments/phase-15/B-hadoop-burst-real-attempt2.record.
+Data table: b-timeline-real-attempt2.tsv (every plotted value, UTC).
+Caveats:
+- Instance-group samples are deploy-engineer's list-instance-groups polls (11 samples, intervals 118 to 210 s); a change is drawn at the first sample that shows it, so each edge is late by up to one poll interval.
+- CloudWatch values are 5-minute buckets (bucket start shown, drawn across the bucket). A bucket mixes before and after a change, so CoreNodesRunning min/max 2/3 in one bucket is consistent with either order.
+- CloudWatch timestamps are converted to UTC from the offset each file carries (the capturing host's zone).
+- Requested core count sequence observed in the samples: 3 (08:10:20Z) -> 2 (08:12:18Z) -> 3 (08:16:43Z) -> 2 (08:30:07Z).
+- One run. It shows whether managed scaling acted in this run, not a capacity curve.
+- Missing inputs (panels drawn without them): cw-YARNMemoryAvailablePercentage.json, cw-CoreNodesRunning.json.
+Figure-specific caveats (plots/caveats/b-timeline-real-attempt2.txt):
+- Input is the REAL DBLP input set dblp-real-10k (9520 records, 4,881,441 bytes over 6 objects) with the burst profile (24 reducers, 8 export partitions, cooldown 600 s). Application counters equal A-real's on all 6 jobs.
+- Scale-out: ContainerPending max 21, 70, 70 in the 08:05, 08:10, 08:15 buckets (378 at 08:20); core running 2 at 08:12:18Z and 3 at 08:14:18Z. deploy-engineer reports from list-instances that the third core node was created at 08:10:44Z and ready at 08:12:49Z; that listing is not in the committed evidence, so the figure marks only the sample interval.
+- Scale-in: step 2 ended 08:26:54.996Z; ContainerPending 0 from the 08:30 bucket; requested 2 and running 3 at 08:30:07Z, running 2 at 08:32:21Z. deploy-engineer reports the node removed at 08:30:26Z (list-instances, not committed). Both bounds lie before the cooldown step began (08:31:59.516Z).
+- The requested count went 3 -> 2 -> 3 while the third node was joining (08:10:20Z to 08:16:43Z). The same churn preceded the attempt-1 failure; in this run job 5 (blocking-candidates) finished ok=true.
+- No instance-group sample exists before 08:10:20Z (cluster ready at 08:07:37.711Z), and no YARNMemoryAvailablePercentage or CoreNodesRunning export was captured for this run, so those panels are empty.

@@ -8,6 +8,9 @@ status: >-
   the EMR 7.14 Scala 2.12 Spark runtime), before the config was loaded. The intended ConfigLoader
   rejection was NOT OBSERVED. F0 not run. F2 recovery NOT RUN on EMR (same blocker). Cost bound approved
   in docs/agent-runs/phase-15/human-gate.md (F 1.50). Results: ../results-summary.md.
+  Extension (2026-11-28): F1 rerun FAILED SAFELY on the ConfigLoader path (MissingFileSchemaVersion, not the
+  graph.* keys); F2 not shown as a recovery (part-a ran first); F3 ALL_MATCH; F4 RECOVERED_STABLE; F3b attempt 1
+  FAILED (key unset), attempt 2 ALL_MATCH with a fresh per-task key store; F5 NOT RUN. Details under extension.
 cost_bound_usd: 1.50   # ESTIMATED: one failing execution (cluster up about 15-20 min, about USD 0.25); the recovery execution is counted in A; plus margin
 
 why_not_an_invalid_input_path: >-
@@ -103,7 +106,7 @@ extension:
     F3b_idempotency_after_restart: 0.05
     F4_recovery: 0.05   # the replacement Fargate task replaces the stopped one; no extra capacity
   F1_rerun_scala213:
-    status: NOT RUN YET
+    status: RUN 2026-11-28, FAILED SAFELY on the ConfigLoader path (see observed below)
     manifest: experiments/phase-15/F-failure/manifest-f1-rerun-scala213.json   # run ID and window FILLED AFTER the run; dataset_snapshot fixed to dblp-2026-10-03-tcs-v1
     what: >-
       The same F1 design (spark-part-a, the same invalid config object uploaded for F1) on EMR with the Scala 2.13
@@ -133,11 +136,31 @@ extension:
       scholarchain-dev-pipeline-failed in ALARM. Whether the cause is the ConfigLoader rejection is read from the
       step stderr that deploy-engineer captures; it is reported as observed, whatever it is.
     record_path: reports/deployments/phase-15/F1-spark-part-a-invalid-config-attempt2.record   # new path; attempt 1 stays as negative evidence
+    observed: >-
+      RUN 2026-11-28 (run:v1:2eb32689...f250, manifest filled after the run). FAILED SAFELY: step FAILED after 24.5 s;
+      AM stderr "configuration errors: MissingFileSchemaVersion(invalid-config-missing-graph-keys.conf)" then
+      "Final app status: FAILED, exitCode: 13"; execution FAILED (PipelineStepFailed); cluster TERMINATED; no new run
+      directory under the part-a prefix (s3-ls-part-a-prefix.txt lists only the A-real Part A run). NUANCE: the
+      ConfigLoader path was reached and rejected the file, but on its first check (no schema version key), so the
+      rejection of the missing graph.* keys themselves is NOT_OBSERVED. The PartAMain exit 2 named in
+      expected_from_code is NOT_OBSERVED as such (the AM reports exitCode 13). Alarm state for this run NOT_OBSERVED
+      (no alarm capture in its evidence).
   F2_recovery_on_emr:
-    status: NOT RUN YET
-    manifest: experiments/phase-15/A-baseline/manifest-spark-part-a-real.json   # the F1 rerun uses the A-real inputs, so this execution is the F2 recovery
+    status: >-
+      NOT SHOWN AS A RECOVERY. The A-real spark-part-a run COMPLETED at 03:07:40Z-03:20:56Z, before the F1 rerun
+      (03:43:43Z), so no valid run followed the failure. The part-a success shows the Scala 2.13 path works on EMR; it
+      is not an after-failure recovery.
+    manifest: experiments/phase-15/A-baseline/manifest-spark-part-a-real.json
   F3_idempotency:
-    status: NOT RUN YET
+    status: >-
+      F3 ALL_MATCH 2026-11-28 (experiments/results/p15-f-idempotency/p15-f-idempotency-20261128T031713Z-135dafb11f34):
+      r1 200 fresh, r2 200 Idempotent-Replayed true with the same queryId and body, r3 409 IDEMPOTENCY_CONFLICT; 9/9
+      checks MATCH. F3b attempt 1 (...-after-restart-20261128T034326Z-1a37b69fd086) FAILED: command_exit 2,
+      "SCHOLARCHAIN_SMOKE_API_KEY is not set", no request sent; kept. F3b attempt 2 (...-20261128T034411Z-1a37b69fd086)
+      ALL_MATCH with F3's key after the F4 task replacement: r1 was FRESH (new queryId qry-56b5..., no replay header),
+      so the in-memory key store did not survive the task replacement; it is per task (Records.scala:103-107).
+      Summaries re-derived byte for byte; SHA256SUMS OK.
+    planned_status_before_runs: NOT RUN YET
     manifests:
       first: experiments/phase-15/F-failure/manifest-f-idempotency.json
       after_restart: experiments/phase-15/F-failure/manifest-f-idempotency-after-restart.json   # run after F4
@@ -154,7 +177,12 @@ extension:
       after_restart: r1 fresh again (new queryId, no replay header), because the key store is in memory in one task (Records.scala:103-107, 152-157). If r1 is replayed, the key survived (or the task was not replaced), and that is reported.
       rate_limit: the limiter runs before the idempotency check (Router.scala:91-92), 2 req/s with burst 10; any 429 makes the verdict INCONCLUSIVE_RATE_LIMITED
   F4_recovery_task_stop:
-    status: NOT RUN YET
+    status: >-
+      RECOVERED_STABLE 2026-11-28 (experiments/results/p15-f-recovery-task-stop/p15-f-recovery-task-stop-20261128T031801Z-058da0ecdd61):
+      client downtime 38,007 ms (upper bound 39,013 ms; 38 polls of 503); ECS stop to new task started 41,129 ms; new
+      task started to first /healthz 200 649 ms; desired 1/1 throughout, running 0..1; replacement task
+      b9c5ead981f74e26a85fe7a9a29edbc4 replaced c6422cbb1170484daa5ed318d7b18b2c. Summary re-derived byte for byte.
+    planned_status_before_runs: NOT RUN YET
     manifest: experiments/phase-15/F-failure/manifest-f-recovery-task-stop.json
     load_generator: load-tests/recovery-probe.sh   # observer only; --self-test offline; --summarize <run-dir>
     what: >-

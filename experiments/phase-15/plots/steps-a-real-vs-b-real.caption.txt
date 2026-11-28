@@ -1,0 +1,19 @@
+Figure steps-a-real-vs-b-real.svg: Hadoop stage step durations and per-job task evidence, A-real (default) vs B-real attempt 2 (burst).
+Runs:
+- A-real (default): pipeline run run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db, status COMPLETED, profile default, input set dblp-real-10k, snapshot dblp-2026-10-03-tcs-v1, config_reducers 2 oversize=50 export_partitions=2 max_block=500; window 2026-11-28T02:18:22Z to 2026-11-28T02:34:30Z; sources reports/deployments/phase-15/A-real-hadoop-attempt1-evidence/{emr-list-steps.json, pipeline-stdout-redacted.log, s3-ls-hadoop-output.txt} and reports/deployments/phase-15/A-real-hadoop-attempt1.record.
+- B-real attempt 2 (burst): pipeline run run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e, status COMPLETED, profile burst, input set dblp-real-10k, snapshot dblp-2026-10-03-tcs-v1, config_reducers 24 oversize=50 export_partitions=8 max_block=500; window 2026-11-28T08:02:24Z to 2026-11-28T08:49:39Z; sources reports/deployments/phase-15/B-hadoop-burst-real-attempt2-evidence/{emr-list-steps.json, pipeline-stdout-redacted.log, s3-ls-hadoop-output.txt} and reports/deployments/phase-15/B-hadoop-burst-real-attempt2.record.
+Dataset: A-real (default): REAL DBLP data (input set dblp-real-10k, snapshot dblp-2026-10-03-tcs-v1); B-real attempt 2 (burst): REAL DBLP data (input set dblp-real-10k, snapshot dblp-2026-10-03-tcs-v1).
+Data table: steps-a-real-vs-b-real.tsv (step seconds; launched reduces and maps, reduce shuffle bytes, job ok flag, and non-zero application counters per job from the pipeline stdout; S3 lower bounds as a cross-check).
+Caveats:
+- Task counts are the Hadoop JobCounter TOTAL_LAUNCHED_REDUCES and TOTAL_LAUNCHED_MAPS that the pipeline prints in the framework=TreeMap(...) of each COUNTERS line (pipeline-stdout-redacted.log). Launched counts include failed, killed, and speculative attempts, so they can exceed the configured reducers.
+- Correction (2026-11-28): earlier versions of this figure said launched-task counters were not captured in any evidence and plotted only S3 lower bounds. That was wrong: the counters were in every pipeline-stdout-redacted.log.
+- The S3 lower bound (highest part-r index + 1; part-m for map-side reject files) stays in the .tsv as a cross-check. Jobs with lazily written named outputs show fewer part files than launched reducers.
+- Step duration includes YARN queueing and any scaling during the step.
+- burst-cooldown, where present, is the burst profile's fixed sleep step (to observe scale-in), not work.
+- One run per configuration; no repeats, so no spread is shown.
+Figure-specific caveats (plots/caveats/steps-a-real-vs-b-real.txt):
+- Both runs use the same REAL DBLP input (dblp-real-10k, snapshot dblp-2026-10-03-tcs-v1); the application counters in the .tsv are identical on every job. The difference is the profile: 2 reducers and 2 export partitions (A-real) against 24 and 8 (B-real burst).
+- B-real ran about 3.3x longer in dblp-jobs-1-6 and about 4.2x longer in source-jobs-2-3-45-7 on the same data. One run each, so this is an observation, not a measured speed-up or slow-down factor.
+- B-real's cluster scaled core 2 -> 3 -> 2 during step 2 (b-timeline-real-attempt2.svg). A-real's requested core count shows 3 first in the 02:29:13Z sample (cluster already TERMINATING; the previous sample, 02:26:46Z, showed 2; step 2 ended 02:28:45.643Z); no third node ran.
+- deploy-engineer's report gives 250.5 s for B-real's dblp-jobs-1-6. The committed emr-list-steps.json gives 252.5 s for attempt 2; 250.55 s is attempt 1's value for the same step. This figure uses the raw file.
+- A-real ran with the default profile and NAT on; it is a comparison point on the same data, not the B0 null control (B0 was not run).

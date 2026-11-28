@@ -1,0 +1,40 @@
+source	utc	series	value
+instance-groups	2026-11-28T08:10:20Z	core_requested	3
+instance-groups	2026-11-28T08:12:18Z	core_requested	2
+instance-groups	2026-11-28T08:14:18Z	core_requested	2
+instance-groups	2026-11-28T08:16:43Z	core_requested	3
+instance-groups	2026-11-28T08:18:43Z	core_requested	3
+instance-groups	2026-11-28T08:21:13Z	core_requested	3
+instance-groups	2026-11-28T08:23:12Z	core_requested	3
+instance-groups	2026-11-28T08:26:42Z	core_requested	3
+instance-groups	2026-11-28T08:30:07Z	core_requested	2
+instance-groups	2026-11-28T08:32:21Z	core_requested	2
+instance-groups	2026-11-28T08:34:20Z	core_requested	2
+instance-groups	2026-11-28T08:10:20Z	core_running	2
+instance-groups	2026-11-28T08:12:18Z	core_running	2
+instance-groups	2026-11-28T08:14:18Z	core_running	3
+instance-groups	2026-11-28T08:16:43Z	core_running	3
+instance-groups	2026-11-28T08:18:43Z	core_running	3
+instance-groups	2026-11-28T08:21:13Z	core_running	3
+instance-groups	2026-11-28T08:23:12Z	core_running	3
+instance-groups	2026-11-28T08:26:42Z	core_running	3
+instance-groups	2026-11-28T08:30:07Z	core_running	3
+instance-groups	2026-11-28T08:32:21Z	core_running	2
+instance-groups	2026-11-28T08:34:20Z	core_running	2
+cloudwatch	2026-11-28T08:05:00Z	ContainerPending_max_avg	21/n/a
+cloudwatch	2026-11-28T08:10:00Z	ContainerPending_max_avg	70/n/a
+cloudwatch	2026-11-28T08:15:00Z	ContainerPending_max_avg	70/n/a
+cloudwatch	2026-11-28T08:20:00Z	ContainerPending_max_avg	378/n/a
+cloudwatch	2026-11-28T08:25:00Z	ContainerPending_max_avg	109/n/a
+cloudwatch	2026-11-28T08:30:00Z	ContainerPending_max_avg	0/n/a
+cloudwatch	2026-11-28T08:35:00Z	ContainerPending_max_avg	0/n/a
+cloudwatch	2026-11-28T08:40:00Z	ContainerPending_max_avg	0/n/a
+cloudwatch	2026-11-28T08:45:00Z	ContainerPending_max_avg	0/n/a
+emr-step	2026-11-28T08:07:53Z	dblp-jobs-1-6_start	COMPLETED
+emr-step	2026-11-28T08:12:05Z	dblp-jobs-1-6_end	252.5 s
+emr-step	2026-11-28T08:12:54Z	source-jobs-2-3-45-7_start	COMPLETED
+emr-step	2026-11-28T08:26:54Z	source-jobs-2-3-45-7_end	840.1 s
+emr-step	2026-11-28T08:31:59Z	burst-cooldown_start	COMPLETED
+emr-step	2026-11-28T08:42:01Z	burst-cooldown_end	602.1 s
+instance-groups	2026-11-28T08:14:18Z	scale_out	core running 2->3 (after sample 2026-11-28T08:12:18Z)
+instance-groups	2026-11-28T08:32:21Z	scale_in	core running 3->2 (after sample 2026-11-28T08:30:07Z)

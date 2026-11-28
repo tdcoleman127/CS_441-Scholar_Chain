@@ -1,0 +1,6 @@
+# Written by experiment-engineer from the committed evidence (results-summary.md sections "A-real" and "B-real"). Appended to the caption.
+- Both runs use the same REAL DBLP input (dblp-real-10k, snapshot dblp-2026-10-03-tcs-v1); the application counters in the .tsv are identical on every job. The difference is the profile: 2 reducers and 2 export partitions (A-real) against 24 and 8 (B-real burst).
+- B-real ran about 3.3x longer in dblp-jobs-1-6 and about 4.2x longer in source-jobs-2-3-45-7 on the same data. One run each, so this is an observation, not a measured speed-up or slow-down factor.
+- B-real's cluster scaled core 2 -> 3 -> 2 during step 2 (b-timeline-real-attempt2.svg). A-real's requested core count shows 3 first in the 02:29:13Z sample (cluster already TERMINATING; the previous sample, 02:26:46Z, showed 2; step 2 ended 02:28:45.643Z); no third node ran.
+- deploy-engineer's report gives 250.5 s for B-real's dblp-jobs-1-6. The committed emr-list-steps.json gives 252.5 s for attempt 2; 250.55 s is attempt 1's value for the same step. This figure uses the raw file.
+- A-real ran with the default profile and NAT on; it is a comparison point on the same data, not the B0 null control (B0 was not run).

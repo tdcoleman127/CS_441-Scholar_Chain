@@ -83,7 +83,27 @@ limitations:
 
 # ---- Phase 15 extension: A on real data (human gate 2026-11-27, commit c0a35cf) ----------------------------------
 A_real:
-  status: NOT RUN YET (manifests written 2026-11-27)
+  status: >-
+    COMPLETED END TO END ON EMR 2026-11-28: hadoop (run:v1:085b7b1f...73db), off-cluster ER by the human
+    (run:v1:80a77099...f8e0), spark-part-a (run:v1:fba48062...77db), spark-part-b attempt 2 (run:v1:a952896a...1f99).
+    spark-part-b attempt 1 (run:v1:e2a6447d...6d2c) FAILED: k-core peeling did not finish within 20 rounds; kept as a
+    negative result. Repair 6 (ce6209f, review 16 APPROVE, human accepted) raised the cap to 200 and the part-b step
+    timeout to 3600 s, a configuration change, so attempt 2 has its own manifest. Counts and evidence: ../results-summary.md.
+  observed_manifests:
+    hadoop: experiments/phase-15/A-baseline/manifest-hadoop-real.json
+    spark_part_a: experiments/phase-15/A-baseline/manifest-spark-part-a-real.json   # NOT the F2 recovery: the F1 rerun ran after it (03:43Z vs 03:07Z)
+    spark_part_b_attempt1_failed: experiments/phase-15/A-baseline/manifest-spark-part-b-real.json
+    spark_part_b_attempt2: experiments/phase-15/A-baseline/manifest-spark-part-b-real-attempt2.json
+  observed_records: [reports/deployments/phase-15/A-real-hadoop-attempt1.record, reports/deployments/phase-15/A-real-spark-part-a-attempt1.record, reports/deployments/phase-15/A-real-spark-part-b-attempt1.record, reports/deployments/phase-15/A-real-spark-part-b-attempt2.record]
+  observed_record_note: >-
+    The Spark records carry input_set=sample-v1, the script's label for Spark stages, which take no input set;
+    their snapshot= line reads dblp-2026-10-03-tcs-v1 and their inputs are the A-real hadoop output and ER
+    decisions, so fill_check below passes. Not relabelled.
+  not_observed:
+    er_step_memory_and_wall_time: NOT_OBSERVED (the human reported counts only)
+    spark_part_a_metrics_collection: NOT_OBSERVED (no run-experiment.sh collection)
+    real_data_shortest_paths: NOT_OBSERVED (all 4 benchmark pairs are sample-data researchers, endpoint-missing on the real graph; deferred to Phase 16)
+  planned_status_before_runs: NOT RUN YET (manifests written 2026-11-27)
   input_set: >-
     dblp-real-10k (datasets/input-sets/dblp-real-10k.tsv, status ready in datasets/dataset-manifest.yaml; at the
     time of writing this was dataset-engineer's uncommitted change, and HEAD c0a35cf still had PENDING size and
@@ -153,5 +173,5 @@ A_real:
     With the default profile (2 reducers) a scale-out is not the goal of A; whatever managed scaling does is
     recorded from the node-count series, not assumed.
   plots: >-
-    After the runs, add step_compare rows (figure a-vs-b-real) for the A-real hadoop and B-real evidence
-    directories to experiments/phase-15/plots/inputs.tsv and run experiments/phase-15/tools/make-plots.sh.
+    DONE 2026-11-28: step_compare figure a-real-vs-b-real (A-real hadoop against B-real attempt 2) in
+    experiments/phase-15/plots/steps-a-real-vs-b-real.{svg,tsv,caption.txt}; make-plots.sh --check REPRODUCED.

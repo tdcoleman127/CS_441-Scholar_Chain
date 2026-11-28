@@ -18,7 +18,16 @@ run_commit_sha:   # observed in the pipeline records (git_sha = HEAD at run time
   F1_spark_part_a: {git_sha: 0e9c79a117a50ff6dfb0f8a4b02183bf52f342c9, jar_git_sha: 793b7eb5ebd9a418891c49b56ac63cf7120db895}
   B_hadoop_burst_attempt1: {git_sha: b383a5f8005a1d8b7cf5a05f45b757b46ae5d693, jar_git_sha: 793b7eb5ebd9a418891c49b56ac63cf7120db895}
   A_hadoop_attempts_1_to_4: see results-summary.md (all FAILED before any job ran)
-  D_query_load: not run yet (run-experiment.sh will record git_sha in run.json)
+  D_query_load: c1/c5/c10 at 8ae0b7866258ab99d8723593deced506c3a9426d, c3 at 252ff067a1ce0f3160ad865891aaa25274180edf (run.json git_sha)
+  # Phase 15 extension, real data (reports/deployments/phase-15/*.record):
+  A_real_hadoop_attempt1: {git_sha: 89e77b4de751da8c445c7cebbe63f11085169472, jar_git_sha: 89e77b4de751da8c445c7cebbe63f11085169472}
+  A_real_spark_part_a_attempt1: {git_sha: 252ff067a1ce0f3160ad865891aaa25274180edf, jar_git_sha: 89e77b4de751da8c445c7cebbe63f11085169472}
+  A_real_spark_part_b_attempt1_FAILED: {git_sha: ec407ab94a0a79e664a677b1c13fe39e77962a05, jar_git_sha: 89e77b4de751da8c445c7cebbe63f11085169472}
+  F1_rerun_scala213_FAILED: {git_sha: 1a37b69fd08647e9a52451c4a5f6ef19b9cf1c10, jar_git_sha: 89e77b4de751da8c445c7cebbe63f11085169472}
+  B_real_attempt1_FAILED: {git_sha: 992a935b828d73b4a4c2f684f1ebd13403587aed, jar_git_sha: 89e77b4de751da8c445c7cebbe63f11085169472}
+  A_real_spark_part_b_attempt2: {git_sha: 9f174de886cf5a0ddd5620591984ef071edc951c, jar_git_sha: ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a}
+  B_real_attempt2: {git_sha: 9f174de886cf5a0ddd5620591984ef071edc951c, jar_git_sha: ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a}
+  F3_F4_F3b: run.json git_sha per sealed run (experiments/results/p15-f-*/<run-id>/run.json)
 region: us-east-1
 environment: dev
 
@@ -108,24 +117,39 @@ cost_assumptions_estimated: >-
   baseline (ALB, ECS) is not attributed to the experiments.
 
 experiments:   # statuses after the runs; evidence paths in results-summary.md
-  A: {plan: A-baseline/plan.yaml, status: "hadoop COMPLETED (attempt 5; attempts 1-4 FAILED); Spark part-a and part-b NOT RUN on EMR, run locally off-cluster by the human", cost_bound_usd: 2.00, estimated_cost_usd: 0.45}
-  B: {plan: B-burst/plan.yaml, status: "COMPLETED (attempt 1); one scale-out and one scale-in shown", cost_bound_usd: 3.00, estimated_cost_usd: 0.52}
+  A: {plan: A-baseline/plan.yaml, status: "sample-v1: hadoop COMPLETED (attempt 5; attempts 1-4 FAILED); Spark run locally off-cluster by the human. Extension, real data: hadoop, off-cluster ER, spark-part-a, and spark-part-b (attempt 2) COMPLETED on EMR; part-b attempt 1 FAILED (k-core cap 20)", cost_bound_usd: 2.00, estimated_cost_usd: 0.45}
+  B: {plan: B-burst/plan.yaml, status: "sample-v1 COMPLETED (attempt 1), scale-out and scale-in shown. Extension, real data: attempt 1 FAILED (job 5 AM exit 154 during a resize; scale-out observed), attempt 2 COMPLETED with scale-out and scale-in", cost_bound_usd: 3.00, estimated_cost_usd: 0.52}
   B0: {plan: B-burst/plan.yaml, status: "not run (human decision)", cost_bound_usd: 0.60}
   C: {plan: C-not-run.yaml, status: "NOT RUN in Phase 15; aws mode not built (extension_2026_11_27.not_run_in_phase_15; inventory docs/agent-runs/phase-15/ext-plan8-infra-engineer.md PART 0)"}
-  D: {plan: D-query-load/plan.yaml, status: "COMPLETED 2026-11-27, 3 levels, run by the human at 8ae0b786; 2xx throughput plateaus at the 2 req/s rate limit; 0 5xx; all 2xx ANSWERED", cost_bound_usd: 0.50}
+  D: {plan: D-query-load/plan.yaml, status: "COMPLETED, 4 levels: c1/c5/c10 2026-11-27 at 8ae0b786, c3 2026-11-28 at 252ff067 (run by the human); 2xx throughput plateaus at the 2 req/s rate limit; 0 5xx; all 2xx ANSWERED", cost_bound_usd: 0.50}
   E: {plan: E-not-run.yaml, status: "live E NOT RUN in Phase 15; aws mode not built (same inventory); E is compared offline in Phase 16"}
-  E9_real_dblp_extract_second_run: {status: "originally cut by the human for time; reinstated by the 2026-11-27 extension as A-real and B-real (manifests written, not run yet)"}
-  F: {plan: F-failure/plan.yaml, status: "F1 FAILED safely for an unintended cause (Scala 2.12 runtime); F2 recovery not run on EMR; extension: F1 rerun, F3, F4, F3b written, not run; F5 NOT RUN in Phase 15 (no SQS adapter or worker)", cost_bound_usd: 1.50, estimated_cost_usd: 0.09}
+  E9_real_dblp_extract_second_run: {status: "originally cut by the human for time; reinstated by the 2026-11-27 extension as A-real and B-real, both run 2026-11-28 (see A and B)"}
+  F: {plan: F-failure/plan.yaml, status: "F1 FAILED safely for an unintended cause (Scala 2.12 runtime). Extension: F1 rerun FAILED safely on the ConfigLoader path (MissingFileSchemaVersion); F3 ALL_MATCH; F4 RECOVERED_STABLE (client downtime 38.0 s); F3b attempt 1 FAILED (key unset, nothing sent), attempt 2 ALL_MATCH with a fresh key store; F2 not shown as a recovery (part-a ran before the F1 rerun); F5 NOT RUN in Phase 15 (no SQS adapter or worker)", cost_bound_usd: 1.50, estimated_cost_usd: 0.09}
   NAT_window: {on_utc: "2026-11-26T01:58:55Z", off_utc: "2026-11-27 between 04:19:42Z and 04:26:32Z (plan 6 partial apply, verified by plan 7)", estimated_cost_usd: 1.30}
 
 extension_2026_11_27:   # human gate: full coverage of A-F, additional bound USD 12 (estimated 6-10), checkpoint 2026-11-28 evening
   approval: docs/agent-runs/phase-15/human-gate.md (commit c0a35cf), last entry
   new_manifests:   # FILL-AFTER-RUN values are refused by run-experiment.sh until filled from the record (window = start - 10 min to end + 10 min)
-    A_real: [A-baseline/manifest-hadoop-real.json, A-baseline/manifest-spark-part-a-real.json, A-baseline/manifest-spark-part-b-real.json]
-    B_real: B-burst/manifest-hadoop-burst-real.json
+    A_real: [A-baseline/manifest-hadoop-real.json, A-baseline/manifest-spark-part-a-real.json, A-baseline/manifest-spark-part-b-real.json, A-baseline/manifest-spark-part-b-real-attempt2.json]   # part-b attempt 1 (FAILED) keeps the original manifest; attempt 2 (repair 6, kcore 200) is a new configuration with its own manifest
+    B_real: [B-burst/manifest-hadoop-burst-real.json, B-burst/manifest-hadoop-burst-real-attempt2.json]   # attempt 1 (FAILED) keeps the original manifest; attempt 2 is a rerun with its own manifest (plan rule record_paths)
     D_c3: D-query-load/manifest-c3.json   # 4th level (clients 3)
     F: [F-failure/manifest-f1-rerun-scala213.json, F-failure/manifest-f-idempotency.json, F-failure/manifest-f-recovery-task-stop.json, F-failure/manifest-f-idempotency-after-restart.json]
   proposed_cost_shares_usd_estimated: {A_real: 2.40, B_real: 1.50, F1_rerun: 0.40, D_c3: 0.17, F3_F4: 0.15, total: 4.62}   # of USD 12; the human confirms; aws mode is not built in Phase 15 (human decision), so no share is reserved for it
+  observed_status_2026_11_28:   # filled offline from committed evidence; details, counts, and costs in results-summary.md; NOT_OBSERVED = no evidence exists
+    A_real_hadoop: COMPLETED (run:v1:085b7b1f...73db)
+    A_real_er_off_cluster: COMPLETED by the human (run:v1:80a77099...f8e0)
+    A_real_spark_part_a: COMPLETED (run:v1:fba48062...77db; Part A run:v1:85b2b088...47aa)
+    A_real_spark_part_b_attempt1: FAILED (run:v1:e2a6447d...6d2c; k-core peeling did not finish within 20 rounds)
+    A_real_spark_part_b_attempt2: COMPLETED (run:v1:a952896a...1f99; Part B run:v1:5d75852e...239e; kcoreRounds 44)
+    B_real_attempt1: FAILED (run:v1:6646ad4e...32bc; job 5 AM exit 154; scale-out observed, scale-in NOT_OBSERVED)
+    B_real_attempt2: COMPLETED (run:v1:ee3721ae...515e; scale-out and scale-in observed)
+    F1_rerun: FAILED safely (run:v1:2eb32689...f250); alarm state for this run NOT_OBSERVED (no alarm capture in its evidence)
+    D_c3: COMPLETED (p15-d-query-load-c3-20261128T031023Z-252ff067a1ce)
+    F3: ALL_MATCH (p15-f-idempotency-20261128T031713Z-135dafb11f34)
+    F4: RECOVERED_STABLE (p15-f-recovery-task-stop-20261128T031801Z-058da0ecdd61)
+    F3b: attempt 1 FAILED (p15-f-idempotency-after-restart-20261128T034326Z-1a37b69fd086), attempt 2 ALL_MATCH (...-20261128T034411Z-1a37b69fd086)
+    run_experiment_collection_for_pipeline_runs: NOT_OBSERVED (no run-experiment.sh metrics collection was made for any EMR run)
+    nat_off_time: NOT_OBSERVED (NAT still on at the last evidence)
   not_run_in_phase_15:   # human decision after the extension approval: aws mode will NOT be built in Phase 15
     reason: >-
       The application code that aws mode needs does not exist. Evidence: infra-engineer's inventory,

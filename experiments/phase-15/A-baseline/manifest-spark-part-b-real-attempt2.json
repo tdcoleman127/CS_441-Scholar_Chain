@@ -1,0 +1,17 @@
+{
+  "schema": "scholarchain-experiment/v1",
+  "id": "p15-a-real-spark-part-b-attempt2",
+  "description": "Phase 15 A real data: spark-part-b attempt 2 on EMR over A-real Part A run:v1:85b2b088 with repair 6 (kcore_max_rounds 200, step timeout 3600 s), a new configuration; COMPLETED (44 k-core rounds); run ID and window filled after the run; shares the 0.80 part-b cost share",
+  "kind": "pipeline-baseline",
+  "environment": "dev",
+  "command": "none",
+  "max_duration_seconds": 600,
+  "max_concurrency": 1,
+  "max_cost_usd": 0.8,
+  "aws_access": "read-only",
+  "metric_queries": "experiments/phase-15/metrics/emr-pipeline.json",
+  "metrics_start_utc": "2026-11-28T07:38:30Z",
+  "metrics_end_utc": "2026-11-28T08:09:01Z",
+  "dataset_snapshot": "dblp-2026-10-03-tcs-v1",
+  "pipeline_run_id": "run:v1:a952896ae1030804aaf2256c0096807ec2f7adf5335253632a1a872985031f99"
+}

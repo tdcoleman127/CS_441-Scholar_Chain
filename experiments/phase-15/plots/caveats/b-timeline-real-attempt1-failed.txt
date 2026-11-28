@@ -1,0 +1,6 @@
+# Written by experiment-engineer from the committed evidence (results-summary.md section "B-real"). Appended to the caption.
+- FAILED RUN, kept as a negative result. Same input (dblp-real-10k) and burst configuration as attempt 2; jar 89e77b4de751 (attempt 2 used ce6209f229ef, with no change under modules/, build.sbt, or project/ between the two).
+- Scale-out: ContainerPending max 21, 42, 70 in the 04:00, 04:05, 04:10 buckets; requested 3 at 04:07:07Z; core running 2 at 04:09:54Z and 3 at 04:11:09Z, after a 3 -> 2 -> 3 change in the requested count (04:07:07Z to 04:12:24Z).
+- Failure: step source-jobs-2-3-45-7 FAILED (04:09:05Z to 04:14:39Z). step2-syslog-redacted.txt: job 5 (blocking-candidates) "failed 2 times due to AM Container for appattempt_..._000002 exited with exitCode: 154" at 04:14:37Z. That the AM was lost to the managed-scaling resize is an attribution from the timing (instance group RESIZING from 04:08:22Z to 04:12:24Z), not a logged cause.
+- No scale-in is marked: the next change in running nodes came with TerminateCluster (TERMINATING at 04:15:18Z), which is not scaling. The burst-cooldown step never ran.
+- Partial output from this attempt remains under its curated run prefix (Phase 17 cleanup).

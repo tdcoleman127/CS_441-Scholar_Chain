@@ -54,7 +54,20 @@ commands:
     aws emr list-steps --cluster-id <id> --profile scholarchain-readonly --region us-east-1   # cooldown step timing
 
 second_run_real_extract:   # approved in human-gate.md and in the 2026-11-27 extension
-  status: NOT RUN YET (manifest written 2026-11-27)
+  status: >-
+    RUN 2026-11-28, two attempts. Attempt 1 (run:v1:6646ad4e...32bc, manifest-hadoop-burst-real.json) FAILED:
+    job 5 (blocking-candidates) AM container exited with code 154 at 04:14:37Z, after a 3 -> 2 -> 3 resize of the
+    requested core count; scale-out observed (core running 3 by 04:11:09Z), scale-in NOT_OBSERVED (terminated).
+    Attempt 2 (run:v1:ee3721ae...515e, manifest-hadoop-burst-real-attempt2.json; same configuration, jar ce6209f with
+    no module change) COMPLETED: scale-out (core running 3 by 08:14:18Z) and scale-in (running 2 by 08:32:21Z),
+    both before the cooldown step (08:31:59Z); the exit-154 failure did not recur through the same churn.
+    Details: ../results-summary.md section "B-real".
+  observed_records: [reports/deployments/phase-15/B-hadoop-burst-real-attempt1.record, reports/deployments/phase-15/B-hadoop-burst-real-attempt2.record]
+  not_observed:
+    yarn_memory_available_and_core_nodes_running_series: NOT_OBSERVED (only cw-ContainerPending.json was captured for both attempts)
+    node_level_times: NOT_OBSERVED in committed raw files (deploy-engineer reports 08:10:44Z created, 08:12:49Z ready, 08:30:26Z removed from list-instances; the listing itself was not committed)
+    b0_null_control: NOT RUN (human decision)
+  planned_status_before_runs: NOT RUN YET (manifest written 2026-11-27)
   input: >-
     SCHOLARCHAIN_PIPELINE_INPUT_SET=dblp-real-10k (datasets/input-sets/dblp-real-10k.tsv, status ready; it must be
     committed before the run, because HEAD c0a35cf still had PENDING size and sha256): 9520 real DBLP inproceedings
@@ -79,10 +92,9 @@ second_run_real_extract:   # approved in human-gate.md and in the 2026-11-27 ext
     candidates, B-real shows whether real data volume plus the burst profile produces pending containers. Any
     outcome is reported; a null scale result is not retuned in place.
   plots: >-
-    Add a b_timeline row (figure real-attempt1) for the B-real evidence directory and record to
-    experiments/phase-15/plots/inputs.tsv, then run experiments/phase-15/tools/make-plots.sh. The timeline needs
-    deploy-engineer's timeseries-instance-groups.txt and cw-*.json captures, as in attempt 1; missing files are
-    named in the caption.
+    DONE 2026-11-28: b-timeline-real-attempt2 and b-timeline-real-attempt1-failed (experiments/phase-15/plots/),
+    with scale-out and scale-in marks derived from the instance-group samples; missing cw files are named in
+    each caption. make-plots.sh --check REPRODUCED.
   rule: a separate experiment run, reported separately from the sample-v1 burst
 
 optional_null_control_B0:

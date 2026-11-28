@@ -1,7 +1,7 @@
 {
   "schema": "scholarchain-experiment/v1",
   "id": "p15-f1-rerun-scala213",
-  "description": "Phase 15 F1 rerun: spark-part-a on EMR via the Scala 2.13 Spark bootstrap with the same invalid config, A-real inputs (snapshot dblp-2026-10-03-tcs-v1); expect ConfigLoader rejection, step FAILED, cluster terminated, alarm; run ID and window FILLED AFTER the run; cost 0.40",
+  "description": "Phase 15 F1 rerun: spark-part-a on EMR via the Scala 2.13 bootstrap with the invalid config, A-real inputs; FAILED safely: ConfigLoader rejected the file (MissingFileSchemaVersion), step FAILED in 24.5 s, cluster terminated, no output; run ID and window filled after the run; cost 0.40",
   "kind": "failure-recovery",
   "environment": "dev",
   "command": "none",
@@ -10,8 +10,8 @@
   "max_cost_usd": 0.4,
   "aws_access": "read-only",
   "metric_queries": "experiments/phase-15/metrics/states-pipeline.json",
-  "metrics_start_utc": "FILL-AFTER-RUN",
-  "metrics_end_utc": "FILL-AFTER-RUN",
+  "metrics_start_utc": "2026-11-28T03:33:43Z",
+  "metrics_end_utc": "2026-11-28T04:02:18Z",
   "dataset_snapshot": "dblp-2026-10-03-tcs-v1",
-  "pipeline_run_id": "run:v1:FILL-AFTER-RUN"
+  "pipeline_run_id": "run:v1:2eb326899a537d9dc3be7a469559ef1ec80de210a10e6af0c591b0ca375af250"
 }

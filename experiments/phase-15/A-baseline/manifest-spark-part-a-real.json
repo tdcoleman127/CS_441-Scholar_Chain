@@ -1,7 +1,7 @@
 {
   "schema": "scholarchain-experiment/v1",
   "id": "p15-a-real-spark-part-a",
-  "description": "Phase 15 A real data: spark-part-a on EMR (Scala 2.13 Spark bootstrap) over the A-real hadoop output (dblp-real-10k) and its ER decisions, bounded-dev.conf, 1 primary plus 2 core; also the F2 recovery; run ID and window FILLED AFTER the run; cost share 0.80",
+  "description": "Phase 15 A real data: spark-part-a on EMR (Scala 2.13 bootstrap) over the A-real hadoop output and ER run:v1:80a77099, bounded-dev.conf, 1 primary plus 2 core; COMPLETED; ran BEFORE the F1 rerun, so not an F2 recovery; run ID and window filled after the run; cost share 0.80",
   "kind": "pipeline-baseline",
   "environment": "dev",
   "command": "none",
@@ -10,8 +10,8 @@
   "max_cost_usd": 0.8,
   "aws_access": "read-only",
   "metric_queries": "experiments/phase-15/metrics/emr-pipeline.json",
-  "metrics_start_utc": "FILL-AFTER-RUN",
-  "metrics_end_utc": "FILL-AFTER-RUN",
+  "metrics_start_utc": "2026-11-28T02:57:40Z",
+  "metrics_end_utc": "2026-11-28T03:30:56Z",
   "dataset_snapshot": "dblp-2026-10-03-tcs-v1",
-  "pipeline_run_id": "run:v1:FILL-AFTER-RUN"
+  "pipeline_run_id": "run:v1:fba48062f9f26837e3f92b537365ed949c9ce3add26219b31d31460db35577db"
 }

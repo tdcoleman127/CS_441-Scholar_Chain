@@ -1,0 +1,126 @@
+label	run_id	profile	config_reducers	kind	name	value
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	step_seconds	dblp-jobs-1-6	76.6
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	step_seconds	source-jobs-2-3-45-7	200.1
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	reduce_lower_bound	blocking-candidates	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	mapside_files_lower_bound	blocking-candidates	0
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	reduce_lower_bound	dblp-extract	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	mapside_files_lower_bound	dblp-extract	0
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	reduce_lower_bound	exact-ids	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	mapside_files_lower_bound	exact-ids	0
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	reduce_lower_bound	graph-export	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	mapside_files_lower_bound	graph-export	0
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	reduce_lower_bound	source-normalize	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	mapside_files_lower_bound	source-normalize	4
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	reduce_lower_bound	team-extract	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	mapside_files_lower_bound	team-extract	0
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	job_ok	dblp-extract	true
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	launched_reduces	dblp-extract	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	launched_maps	dblp-extract	1
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	reduce_shuffle_bytes	dblp-extract	2746373
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	dblp-extract:ACCEPTED	9520
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	dblp-extract:INPUT	9520
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	job_ok	team-extract	true
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	launched_reduces	team-extract	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	launched_maps	team-extract	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	reduce_shuffle_bytes	team-extract	2746401
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	team-extract:ACCEPTED	9520
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	team-extract:AUTHOR_PAPERS	28414
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	team-extract:EMITTED_PAIR	37436
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	team-extract:INPUT	9520
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	team-extract:TEAMS	9520
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	job_ok	source-normalize	true
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	launched_reduces	source-normalize	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	launched_maps	source-normalize	4
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	reduce_shuffle_bytes	source-normalize	6899
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	source-normalize:ACCEPTED	11
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	source-normalize:CITATIONS	4
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	source-normalize:HEADER_SKIPPED	1
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	source-normalize:INPUT	17
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	source-normalize:REJECTED	6
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	source-normalize:SCHEMA_FAILURE	4
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	source-normalize:UNSUPPORTED_TYPE	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	job_ok	exact-ids	true
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	launched_reduces	exact-ids	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	launched_maps	exact-ids	4
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	reduce_shuffle_bytes	exact-ids	941027
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	exact-ids:DUPLICATE	8
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	exact-ids:EXACT_ID_KEY	21899
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	exact-ids:INPUT	9531
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	exact-ids:LINKED_KEY	1308
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	exact-ids:MISSING_KEY	1
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	job_ok	blocking-candidates	true
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	launched_reduces	blocking-candidates	2
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	launched_maps	blocking-candidates	4
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	reduce_shuffle_bytes	blocking-candidates	4213156
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	blocking-candidates:BLOCKS	15554
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	blocking-candidates:CANDIDATES	215511
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	blocking-candidates:INPUT	9531
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	job_ok	graph-export	true
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	launched_reduces	graph-export	3
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	launched_maps	graph-export	28
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	reduce_shuffle_bytes	graph-export	24907991
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	graph-export:EXPORTED	350816
+A-real (default)	run:v1:085b7b1fb54dbcef386f081d1e5c55f9f172810d1a7c4099d49d51acbb4773db	default	2 oversize=50 export_partitions=2 max_block=500	app_counter	graph-export:INPUT	350816
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	step_seconds	dblp-jobs-1-6	252.5
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	step_seconds	source-jobs-2-3-45-7	840.1
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	step_seconds	burst-cooldown	602.1
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	reduce_lower_bound	blocking-candidates	24
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	mapside_files_lower_bound	blocking-candidates	0
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	reduce_lower_bound	dblp-extract	24
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	mapside_files_lower_bound	dblp-extract	0
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	reduce_lower_bound	exact-ids	24
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	mapside_files_lower_bound	exact-ids	0
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	reduce_lower_bound	graph-export	8
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	mapside_files_lower_bound	graph-export	0
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	reduce_lower_bound	source-normalize	24
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	mapside_files_lower_bound	source-normalize	4
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	reduce_lower_bound	team-extract	24
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	mapside_files_lower_bound	team-extract	0
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	job_ok	dblp-extract	true
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	launched_reduces	dblp-extract	24
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	launched_maps	dblp-extract	1
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	reduce_shuffle_bytes	dblp-extract	2852190
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	dblp-extract:ACCEPTED	9520
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	dblp-extract:INPUT	9520
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	job_ok	team-extract	true
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	launched_reduces	team-extract	24
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	launched_maps	team-extract	24
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	reduce_shuffle_bytes	team-extract	2859918
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	team-extract:ACCEPTED	9520
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	team-extract:AUTHOR_PAPERS	28414
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	team-extract:EMITTED_PAIR	37436
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	team-extract:INPUT	9520
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	team-extract:TEAMS	9520
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	job_ok	source-normalize	true
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	launched_reduces	source-normalize	24
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	launched_maps	source-normalize	4
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	reduce_shuffle_bytes	source-normalize	9468
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	source-normalize:ACCEPTED	11
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	source-normalize:CITATIONS	4
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	source-normalize:HEADER_SKIPPED	1
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	source-normalize:INPUT	17
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	source-normalize:REJECTED	6
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	source-normalize:SCHEMA_FAILURE	4
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	source-normalize:UNSUPPORTED_TYPE	2
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	job_ok	exact-ids	true
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	launched_reduces	exact-ids	29
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	launched_maps	exact-ids	64
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	reduce_shuffle_bytes	exact-ids	1316435
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	exact-ids:DUPLICATE	8
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	exact-ids:EXACT_ID_KEY	21899
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	exact-ids:INPUT	9531
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	exact-ids:LINKED_KEY	1308
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	exact-ids:MISSING_KEY	1
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	job_ok	blocking-candidates	true
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	launched_reduces	blocking-candidates	24
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	launched_maps	blocking-candidates	48
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	reduce_shuffle_bytes	blocking-candidates	5023344
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	blocking-candidates:BLOCKS	15554
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	blocking-candidates:CANDIDATES	215511
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	blocking-candidates:INPUT	9531
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	job_ok	graph-export	true
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	launched_reduces	graph-export	8
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	launched_maps	graph-export	199
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	reduce_shuffle_bytes	graph-export	25733180
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	graph-export:EXPORTED	350816
+B-real attempt 2 (burst)	run:v1:ee3721ae3562e68fefdf79648a3cd7df3f86f686faab58f781ed5f41dfe1515e	burst	24 oversize=50 export_partitions=8 max_block=500	app_counter	graph-export:INPUT	350816

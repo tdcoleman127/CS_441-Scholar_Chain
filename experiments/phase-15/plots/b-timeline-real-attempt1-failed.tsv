@@ -1,0 +1,27 @@
+source	utc	series	value
+instance-groups	2026-11-28T04:05:46Z	core_requested	2
+instance-groups	2026-11-28T04:07:07Z	core_requested	3
+instance-groups	2026-11-28T04:08:22Z	core_requested	3
+instance-groups	2026-11-28T04:09:54Z	core_requested	2
+instance-groups	2026-11-28T04:11:09Z	core_requested	2
+instance-groups	2026-11-28T04:12:24Z	core_requested	3
+instance-groups	2026-11-28T04:14:03Z	core_requested	3
+instance-groups	2026-11-28T04:15:18Z	core_requested	2
+instance-groups	2026-11-28T04:16:34Z	core_requested	2
+instance-groups	2026-11-28T04:05:46Z	core_running	2
+instance-groups	2026-11-28T04:07:07Z	core_running	2
+instance-groups	2026-11-28T04:08:22Z	core_running	2
+instance-groups	2026-11-28T04:09:54Z	core_running	2
+instance-groups	2026-11-28T04:11:09Z	core_running	3
+instance-groups	2026-11-28T04:12:24Z	core_running	3
+instance-groups	2026-11-28T04:14:03Z	core_running	3
+instance-groups	2026-11-28T04:15:18Z	core_running	3
+instance-groups	2026-11-28T04:16:34Z	core_running	0
+cloudwatch	2026-11-28T04:00:00Z	ContainerPending_max_avg	21/n/a
+cloudwatch	2026-11-28T04:05:00Z	ContainerPending_max_avg	42/n/a
+cloudwatch	2026-11-28T04:10:00Z	ContainerPending_max_avg	70/n/a
+emr-step	2026-11-28T04:04:05Z	dblp-jobs-1-6_start	COMPLETED
+emr-step	2026-11-28T04:08:16Z	dblp-jobs-1-6_end	250.6 s
+emr-step	2026-11-28T04:09:05Z	source-jobs-2-3-45-7_start	FAILED
+emr-step	2026-11-28T04:14:39Z	source-jobs-2-3-45-7_end	334.2 s
+instance-groups	2026-11-28T04:11:09Z	scale_out	core running 2->3 (after sample 2026-11-28T04:09:54Z)

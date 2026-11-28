@@ -3,9 +3,17 @@
 #   b_timeline    figure = output name suffix; path1 = deploy evidence directory; path2 = pipeline .record
 #   step_compare  rows sharing a figure name form one figure; path1 = evidence directory; path2 = .record
 #   d_levels      path1 = results root; path2 = experiment-id prefix (every <prefix>*/<run-id>/summary.txt is plotted)
-# Tonight's real-data runs: add rows (for example b_timeline real-attempt1 and step_compare a-vs-b-real) pointing at
-# their deploy-engineer evidence directories and records. No code change is needed.
+# Dataset of each figure: every figure prints it from the raw files (record input_set and snapshot, or run.json
+# dataset_snapshot). sample-* figures use the SYNTHETIC sample-v1 corpus; real-* and a-real-* figures use REAL DBLP
+# (dblp-real-10k); d-query-load uses the runtime FIXTURE. Failed runs are plotted and labelled, never dropped.
+# --- synthetic sample-v1 (2026-11-26) ---
 b_timeline	sample-attempt1	B sample-v1 attempt 1	reports/deployments/phase-15/B-hadoop-burst-attempt1-evidence	reports/deployments/phase-15/B-hadoop-burst-attempt1.record
 step_compare	a5-vs-b-sample	A attempt 5 (default)	reports/deployments/phase-15/A-hadoop-attempt5-evidence	reports/deployments/phase-15/A-hadoop-attempt5.record
 step_compare	a5-vs-b-sample	B attempt 1 (burst)	reports/deployments/phase-15/B-hadoop-burst-attempt1-evidence	reports/deployments/phase-15/B-hadoop-burst-attempt1.record
+# --- real DBLP dblp-real-10k (2026-11-28) ---
+b_timeline	real-attempt2	B-real dblp-real-10k attempt 2 (COMPLETED)	reports/deployments/phase-15/B-hadoop-burst-real-attempt2-evidence	reports/deployments/phase-15/B-hadoop-burst-real-attempt2.record
+b_timeline	real-attempt1-failed	B-real dblp-real-10k attempt 1 (FAILED in job 5)	reports/deployments/phase-15/B-hadoop-burst-real-attempt1-evidence	reports/deployments/phase-15/B-hadoop-burst-real-attempt1.record
+step_compare	a-real-vs-b-real	A-real (default)	reports/deployments/phase-15/A-real-hadoop-attempt1-evidence	reports/deployments/phase-15/A-real-hadoop-attempt1.record
+step_compare	a-real-vs-b-real	B-real attempt 2 (burst)	reports/deployments/phase-15/B-hadoop-burst-real-attempt2-evidence	reports/deployments/phase-15/B-hadoop-burst-real-attempt2.record
+# --- runtime fixture (2026-11-27 and 2026-11-28) ---
 d_levels	query-load	D fixture mode	experiments/results	p15-d-query-load-c

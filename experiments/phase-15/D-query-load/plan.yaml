@@ -3,6 +3,7 @@
 experiment: D
 kind: query-load
 status: >-
+  4th level c3 COMPLETED 2026-11-28 (see fourth_level_c3). First three levels:
   COMPLETED 2026-11-27, run by the human outside Claude through scripts/run-experiment.sh at git_sha
   8ae0b7866258ab99d8723593deced506c3a9426d. Three runs, each COMPLETED with command_exit 0 and metrics
   EXPORTED: p15-d-query-load-c1-20261127T070315Z-8ae0b7866258 (07:03:15Z to 07:05:47Z),
@@ -26,7 +27,13 @@ manifests:
   c10: experiments/phase-15/D-query-load/manifest-c10.json
 
 fourth_level_c3:   # Phase 15 extension (human gate 2026-11-27, commit c0a35cf): the specification asks for at least four levels
-  status: NOT RUN YET (manifest written 2026-11-27; the human runs it outside Claude after it is committed)
+  status: >-
+    COMPLETED 2026-11-28 by the human: experiments/results/p15-d-query-load-c3/p15-d-query-load-c3-20261128T031023Z-252ff067a1ce
+    (run.json COMPLETED, command_exit 0, metrics EXPORTED; SHA256SUMS 8/8 OK; summary re-derived byte for byte).
+    git_sha 252ff067a1ce: no change under modules/services, modules/rag, modules/core, docker/, or
+    load-tests/query-load.sh since 8ae0b786, but Terraform plan 8 was applied in between (Container Insights on);
+    whether the deployed API image is unchanged is NOT_OBSERVED. It ran a day after c1/c5/c10 and while the A-real
+    spark-part-a cluster was up (unrelated subsystem). The manifest is unchanged and equals the sealed copy.
   manifest: experiments/phase-15/D-query-load/manifest-c3.json   # clients 3, warm-up 30 s, duration 120 s, max_duration 300, max_concurrency 3
   cost_share_usd: 0.17   # ESTIMATED; charged to the extension bound (USD 12), because the D bound 0.50 is fully allocated to c1/c5/c10
   configuration: identical to c1/c5/c10 (same load generator, body, question, rate limit, one API task, fixture mode); a run at a different git_sha is still the same configuration only if modules/services, load-tests/query-load.sh, and the dev runtime are unchanged, which the report states from run.json git_sha

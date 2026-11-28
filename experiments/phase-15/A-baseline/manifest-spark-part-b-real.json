@@ -1,7 +1,7 @@
 {
   "schema": "scholarchain-experiment/v1",
   "id": "p15-a-real-spark-part-b",
-  "description": "Phase 15 A real data: spark-part-b on EMR (Scala 2.13 Spark bootstrap) over the A-real Part A run (dblp-real-10k), bounded-dev.conf and path pairs, 1 primary plus 2 core; run ID and window FILLED AFTER the run from the record; cost share 0.80 of the extension bound",
+  "description": "Phase 15 A real data: spark-part-b on EMR (Scala 2.13 bootstrap) over A-real Part A run:v1:85b2b088, kcore_max_rounds 20; attempt 1 FAILED (k-core did not finish in 20 rounds), kept as a negative result; attempt 2 has its own manifest; window filled after the run; cost share 0.80",
   "kind": "pipeline-baseline",
   "environment": "dev",
   "command": "none",
@@ -10,8 +10,8 @@
   "max_cost_usd": 0.8,
   "aws_access": "read-only",
   "metric_queries": "experiments/phase-15/metrics/emr-pipeline.json",
-  "metrics_start_utc": "FILL-AFTER-RUN",
-  "metrics_end_utc": "FILL-AFTER-RUN",
+  "metrics_start_utc": "2026-11-28T03:13:37Z",
+  "metrics_end_utc": "2026-11-28T03:46:20Z",
   "dataset_snapshot": "dblp-2026-10-03-tcs-v1",
-  "pipeline_run_id": "run:v1:FILL-AFTER-RUN"
+  "pipeline_run_id": "run:v1:e2a6447d496104696dbb6b5fca292d27ad961f7d91ac4adbc8da98a6b4116d2c"
 }
