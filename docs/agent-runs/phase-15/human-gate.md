@@ -67,3 +67,5 @@ AI code has worked well for handling errors quickly, improving skills with promp
 - Phase 15 NAT decision (2026-11-28): NAT gateway stays on until the Phase 16 real-data part-b rerun completes, then is turned off in one plan cycle that also carries the review-16 comment fix. Container Insights stays on until then.
 
 - Phase 15 closed (2026-11-28): review 17 APPROVE (closing review of 9f174de..ab5ca5b; minors 1-4 fixed in the closing change set). Experiments A (real DBLP 10k, hadoop + ER + Spark part-a/part-b on EMR), B (real burst: scale-out and scale-in observed), D (1/3/5/10 clients) and F1/F3/F3b/F4 completed; C, live E and F5 documented as NOT RUN. Negative results kept. Estimated extension spend about USD 2.7-4.0 of 12. Carried to Phase 16: real-data path pairs and part-b rerun, then NAT off.
+
+Accepted commit: 3f85a64a1d493f56bc0b00fdf06f088a436e1e6a
