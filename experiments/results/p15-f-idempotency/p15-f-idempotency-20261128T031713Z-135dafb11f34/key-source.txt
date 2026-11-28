@@ -1,0 +1,5 @@
+schema=scholarchain-idempotency-key-source/v1
+mode=auto
+key=f3-p15-f-idempotency-20261128T031713Z-135dafb11f34
+source_run_dir=none
+run_id=p15-f-idempotency-20261128T031713Z-135dafb11f34

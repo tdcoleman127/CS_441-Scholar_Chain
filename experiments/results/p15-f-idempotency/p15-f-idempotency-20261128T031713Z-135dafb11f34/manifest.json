@@ -1,0 +1,16 @@
+{
+  "schema": "scholarchain-experiment/v1",
+  "id": "p15-f-idempotency",
+  "description": "Phase 15 F idempotency: three POST /v1/query with one Idempotency-Key unique to this run (f3-<run id>): body A, body A again, body B, against the dev API in fixture mode; status, Idempotent-Replayed header, queryId per response; cost share 0.05",
+  "kind": "failure-recovery",
+  "environment": "dev",
+  "command": "load-tests/idempotency-probe.sh",
+  "args": ["--key=auto"],
+  "max_duration_seconds": 120,
+  "max_concurrency": 1,
+  "max_cost_usd": 0.05,
+  "outputs": ["probe.csv", "summary.txt", "key-source.txt", "response-r1.json", "response-r2.json", "response-r3.json", "headers-r1.txt", "headers-r2.txt", "headers-r3.txt"],
+  "aws_access": "read-only",
+  "metric_queries": "experiments/phase-15/metrics/query-load.json",
+  "dataset_snapshot": "fixture-localfixture"
+}

@@ -1,0 +1,25 @@
+schema=scholarchain-idempotency-probe-summary/v1
+derivation=load-tests/idempotency-probe.sh summarize (from probe.csv only)
+rows_total=3
+rows_malformed=0
+key=f3-p15-f-idempotency-20261128T031713Z-135dafb11f34
+r1=body:A status:200 replayed:absent query_id:qry-29a69c8fdc509ff90c622c31e9584f76 answer_status:ANSWERED error:none body_sha256:b90d7346434eb15205a2bdeeb95fa715f866e26c3bb048b6b6468cd62b8aef56
+r2=body:A status:200 replayed:true query_id:qry-29a69c8fdc509ff90c622c31e9584f76 answer_status:ANSWERED error:none body_sha256:b90d7346434eb15205a2bdeeb95fa715f866e26c3bb048b6b6468cd62b8aef56
+r3=body:B status:409 replayed:absent query_id:none answer_status:n/a error:IDEMPOTENCY_CONFLICT body_sha256:e6977605b8e7efe3c6f5bda73bc6497df6ffe0d61ca4c0aab62f96be42dcf62c
+check_same_key_all_three=MATCH observed=yes expected=yes
+check_r1_status=MATCH observed=200 expected=200
+check_r1_not_replayed=MATCH observed=absent expected=absent
+check_r2_status=MATCH observed=200 expected=200
+check_r2_replayed_header=MATCH observed=true expected=true
+check_r2_same_query_id_as_r1=MATCH observed=yes expected=yes
+check_r2_same_body_as_r1=MATCH observed=yes expected=yes
+check_r3_status=MATCH observed=409 expected=409
+check_r3_error=MATCH observed=IDEMPOTENCY_CONFLICT expected=IDEMPOTENCY_CONFLICT
+checks_match=9
+checks_differ=0
+checks_not_observed=0
+requests_missing=0
+requests_transport_failed=0
+requests_rate_limited=0
+verdict=ALL_MATCH
+expected_from=Router.scala:100-113 QueryService.scala:139-159 ApiError.scala:32 QueryRequest.scala:36-49 QueryApiSuite.scala:152-169
