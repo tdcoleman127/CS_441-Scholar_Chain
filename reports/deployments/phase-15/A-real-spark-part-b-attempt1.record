@@ -1,0 +1,28 @@
+status=FAILED
+environment=dev
+region=us-east-1
+stage=spark-part-b
+git_sha=ec407ab94a0a79e664a677b1c13fe39e77962a05
+jar_git_sha=89e77b4de751da8c445c7cebbe63f11085169472
+profile=default
+spark_runtime=scala213 spark_bootstrap=true
+spark_dist_uri=s3://scholarchain-dev-artifacts-xxxxxxxx9340/artifacts/spark-dist/spark-3.5.8-bin-hadoop3-scala2.13.tgz
+config_profile_reducers=2 export_partitions=2 shuffle_partitions=4 cooldown_seconds=0
+input_set=sample-v1
+execution=dev-spark-part-b-ec407ab94a0a-e2a6447d49610469
+cluster_id=j-06140133K1EGLXFGU843
+jar_uri=s3://scholarchain-dev-artifacts-xxxxxxxx9340/artifacts/spark/89e77b4de751da8c445c7cebbe63f11085169472/scholarchain-spark-jobs-89e77b4de751da8c445c7cebbe63f11085169472.jar
+run_id=run:v1:e2a6447d496104696dbb6b5fca292d27ad961f7d91ac4adbc8da98a6b4116d2c
+snapshot=dblp-2026-10-03-tcs-v1
+output=s3://scholarchain-dev-curated-xxxxxxxx9340/bounded-smoke/spark/env=dev/part-b
+steps=s-06414993NLVFBMQJFCX8
+step_names=spark-part-b
+started_utc=2026-11-28T03:23:37Z
+ended_utc=2026-11-28T03:36:20Z
+execution_input_sha256=5d64f4e65b52cc29fcf647d4f3744ae934988467b22585fd709e16650674b189
+config_step_timeout_seconds=1800
+config_max_steps=1
+config_shuffle_partitions=4 cc_max_iterations=20 lp_iterations=10 max_path_depth=4 kcore_max_rounds=20
+config_uri=s3://scholarchain-dev-artifacts-xxxxxxxx9340/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev.conf
+input=s3://scholarchain-dev-curated-xxxxxxxx9340/bounded-smoke/spark/env=dev/part-a/run=run-v1-85b2b088c3a7fa40c10582b4a62a8256055640768054ef24fbab5b00a8b547aa
+input=s3://scholarchain-dev-artifacts-xxxxxxxx9340/artifacts/spark-conf/c646e9f99e36c912814fe7d4229247be2bedbf10/bounded-dev-path-pairs.txt
