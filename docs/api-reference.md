@@ -1,7 +1,6 @@
 # ScholarChain REST API reference
 
-Draft for Phase 17, read from `modules/services/src/main/scala/edu/uic/cs441/scholarchain/services/`
-at commit `0c82710`:
+Read from `modules/services/src/main/scala/edu/uic/cs441/scholarchain/services/` at commit `0c82710`:
 
 - routes: `api/Router.scala`
 - request decoding: `api/QueryRequest.scala`, `app/ReadServices.scala` (`NeighborQuery`)
@@ -9,9 +8,29 @@ at commit `0c82710`:
 - errors: `api/ApiError.scala`
 - authentication and rate limiting: `security/Auth.scala`
 
-No request in this document was sent in this draft. Example responses from a live deployment:
-PENDING (Phase 15). The API contract tests are `tests/contracts/.../contracts/ApiContractSuite.scala`
-and `tests/contracts/.../adversarial/ApiAdversarialSuite.scala`.
+`modules/services` is unchanged between `0c82710` and HEAD `135c703`, and the deployed image is built
+from `0c82710` ([release manifest](../reports/releases/phase-17-final/manifest.md), section 1), so this
+reference describes the deployed API. documentation-engineer sent no request. The API contract tests
+are `tests/contracts/.../contracts/ApiContractSuite.scala` and
+`tests/contracts/.../adversarial/ApiAdversarialSuite.scala`.
+
+Live observations against dev in fixture mode (the human's Phase 17 run,
+[smoke-record-dev.md](../reports/deployments/phase-17/smoke-record-dev.md)):
+
+| Request | Observed |
+|---|---|
+| `GET /healthz`, `GET /readyz` | 200, 200 |
+| `POST /v1/query` without a key | 401 `UNAUTHENTICATED` |
+| `POST /v1/query` "Who are the coauthors of Alice Adams?" | 200, status ANSWERED, `qry-f4dd26baf3aa83313e19ac9a27b95adc` |
+| same request and `Idempotency-Key` again | 200, `Idempotent-Replayed: true`, same `queryId` |
+| same key, different body | 409 `IDEMPOTENCY_CONFLICT` |
+| unknown field | 400 `INVALID_FIELD` |
+| `GET /v1/evidence/{evidenceId}` | 200 |
+| `GET /v1/queries/{queryId}/evidence` | 200, 3 graph items with `sha256:` content hashes ([copy](../reports/deployments/phase-17/query-evidence-redacted.json)) |
+| `GET /v1/explain/{queryId}` | 403 `FORBIDDEN`, "lacks the 'query:read' permission": the smoke key holds `query:write` and `evidence:read` only ([copy](../reports/deployments/phase-17/explain-redacted.json)). An `ExplainView` was not observed live |
+
+The query load test (experiment D) observed 429 `RATE_LIMITED` above 2 req/s per key
+([evaluation.md section 5](evaluation.md#5-performance-and-elasticity)).
 
 ## Conventions
 

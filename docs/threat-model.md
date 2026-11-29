@@ -1,10 +1,17 @@
 # ScholarChain threat model
 
-Draft for Phase 17, written from repository state at commit `0c82710`. Each control cites the file
-that implements it. A control listed here was read in source; whether it held under attack is the
-business of the tests named beside it, whose counts are in the test-engineer reports under
-`docs/agent-runs/phase-11/` and the Phase 17 final test run (PENDING). Residual risks are stated, not
-hidden.
+Written from repository state at commit `0c82710` and re-checked on 2026-11-29 at HEAD `135c703`
+against the Phase 15 to 17 evidence. Each control cites the file that implements it. A control listed
+here was read in source; whether it held under attack is the business of the tests named beside it,
+whose counts are in the test-engineer reports under `docs/agent-runs/phase-11/`. All of them ran inside
+documentation-engineer's 2026-11-29 replay of `sbt check` (793 tests, 0 failed, 2 skipped; README
+replay record). The Phase 17 `sbt clean check` from a fresh clone is test-engineer's gate. Residual
+risks are stated, not hidden.
+
+Deployed posture at `135c703`: the dev runtime runs in `fixture` mode, so the model-side and store-side
+paths below are not live (release manifest section 2). Infrastructure security scan: checkov 3.4.11,
+594 passed, 0 failed, 48 skipped ([checkov-phase17.txt](agent-runs/phase-17/checkov-phase17.txt),
+[step 2 report](agent-runs/phase-17/step2-final-infra-infra-engineer.md)).
 
 ## Assets and trust boundaries
 
@@ -55,7 +62,9 @@ skews metrics.
 | Tests | `tests/contracts/.../adversarial/EntityResolutionAdversarialSuite.scala`, `ErStrictCrossPathSuite.scala`, `IdentityVetoEndToEndSuite.scala`, `GraphAnalyticsSuite.scala`, `VectorIngestionSuite.scala`; `tests/contracts/.../hadoop/HadoopMalformedInputSuite.scala` |
 
 Residual: poisoning that is internally consistent across sources is not detectable by these rules.
-Measured precision and recall: PENDING (Phase 16).
+Measured on the gold set (n=48): precision 0.889, recall 0.348, 1 false positive
+([evaluation.md section 1](evaluation.md#1-entity-resolution)). Real-data edges have 0 dangling
+endpoints and 0 duplicates in 36594 ([evaluation.md section 2](evaluation.md#2-graph-correctness)).
 
 ### T3. Credential exposure
 
@@ -90,6 +99,11 @@ Residual: Bash writes are not checked against the ownership map except for prote
 (`docs/agents.md` section 4, "Enforcement limits"; residuals RR-01 to RR-12). The deployment role is
 trusted to an administrator SSO role (`docs/agent-runs/phase-14/human-gate.md`).
 
+Observed (Phase 17): a stray empty bucket from the 2026-11-09 IAM read-only test had been created by
+the admin role. CloudTrail showed the four CreateBucket attempts under ScholarChainReadOnly were all
+AccessDenied, so the read-only boundary held. The human deleted the bucket
+([Phase 17 human gate](agent-runs/phase-17/human-gate.md)).
+
 ### T5. Denial of service
 
 | Control | Evidence |
@@ -105,7 +119,11 @@ trusted to an administrator SSO role (`docs/agent-runs/phase-14/human-gate.md`).
 Residual: the ALB listener is public HTTP (port 80) for short fixture sessions (human decision in
 `docs/agent-runs/phase-14/human-gate.md`). No WAF is defined: `infra/terraform/modules/runtime/main.tf`
 records a `checkov:skip=CKV2_AWS_28` for cost, relying on API-key auth and service rate limiting.
-Load-test evidence: PENDING (Phase 15).
+Load-test evidence (experiment D, fixture API, one key): at 1, 3, 5, and 10 clients the limiter held 2xx
+throughput at 2.0 req/s and answered the excess with 429; 0 5xx and 0 transport errors
+([evaluation.md section 5](evaluation.md#5-performance-and-elasticity)). This shows the per-principal
+limiter working. It is not a distributed denial-of-service test: many keys or unauthenticated floods
+were not tested.
 
 ### T6. Destructive commands
 

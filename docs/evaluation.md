@@ -307,9 +307,10 @@ clarity: B12 uses the same format and was rated clarity 4, there are only 4 abst
 - Supporting-publication validity (NOT_MEASURED).
 - LLM answer quality (the runtime has no LLM path in fixture mode).
 - A second rater.
-- The filled ratings file's sha256 is not in `raw/SHA256SUMS` (8 entries, none for the ratings file).
-  [human-commands.md](../experiments/phase-16/eval/human-commands.md) section 1b says the experiment owner
-  appends it.
+- Resolved in Phase 17 (update of 2026-11-29): the filled ratings file's sha256 is now recorded in
+  [human-inputs.SHA256SUMS](../experiments/phase-16/eval/human-inputs.SHA256SUMS), kept apart from the
+  frozen `raw/SHA256SUMS` ([step 1 report](agent-runs/phase-17/step1-carryovers-experiment-engineer.md)).
+  Replayed: `sha256sum -c human-inputs.SHA256SUMS` gives `g4-human-ratings-v1-filled.csv: OK`.
 
 ---
 

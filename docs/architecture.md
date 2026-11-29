@@ -1,8 +1,13 @@
 # ScholarChain architecture
 
-Draft for Phase 17, written from repository state at commit `0c82710`. Every box below names the
-source file or Terraform module it comes from. Measured behavior (latency, scaling, counts) is not
-part of this document: PENDING (Phase 15) and PENDING (Phase 16).
+Written for Phase 17 from repository state at commit `0c82710` and re-checked on 2026-11-29 at HEAD
+`135c703` against the Phase 15 and 16 changes (Scala 2.13 Spark bootstrap, NAT toggle, real DBLP
+input set, real-data path pairs). Every box below names the source file or Terraform module it comes
+from. The deployed runtime image is still built from `0c82710`; between `0c82710` and HEAD nothing
+under `modules/services`, `modules/core`, `modules/storage`, `docker`, `build.sbt`, `project`, or
+`prompts` changed ([release manifest](../reports/releases/phase-17-final/manifest.md), section 1).
+Measured behavior is not part of this document: see [evaluation.md](evaluation.md) and
+[experiments/phase-15/results-summary.md](../experiments/phase-15/results-summary.md).
 
 ## 1. Module graph (build.sbt)
 
@@ -138,7 +143,22 @@ Stage order as encoded in `scripts/run-bounded-pipeline.sh` (header lines 19-27)
 `spark-part-a` (`PartAMain`), then `spark-part-b` (`PartBMain`). These three are the only stages.
 One stage runs per Step Functions execution, on its own transient cluster.
 
-What is not automated at `0c82710` (verified in source):
+Phase 15 and 16 additions (verified in Terraform and in the run records):
+
+| Addition | What it does | Evidence |
+|---|---|---|
+| Spark Scala 2.13 bootstrap | The Spark stages ask the state machine for the `CreateClusterSparkScala213` path, whose bootstrap action installs Apache Spark 3.5.8 for Scala 2.13 from the artifacts bucket after checking its SHA-512. Without it the Scala 3 jars fail on the EMR 7.14 Scala 2.12 runtime (experiment F1). Disabled while `spark_scala213_dist_sha512` is empty | `infra/terraform/modules/workflow/main.tf` (lines 30, 206-249), `infra/terraform/modules/workflow/files/bootstrap-spark-scala213.sh`, `infra/terraform/envs/dev/variables.tf:280-305`; record field `spark_runtime=scala213 spark_bootstrap=true` in [P16-spark-part-b-real-pairs.record](../reports/deployments/phase-16/P16-spark-part-b-real-pairs.record) |
+| Managed scaling | A ManagedScalingPolicy is attached only when `emr_core_max_instance_count` is above `emr_core_instance_count` (dev cap 3) | `infra/terraform/modules/workflow/main.tf:152-161`; [service-limits.md](service-limits.md#2-emr-batch-pipeline) |
+| NAT toggle | `enable_nat_gateway` adds one NAT gateway and a default route for the data subnets only, so the managed-scaling metrics collector can reach its endpoint. It was on during the Phase 15 experiment windows and turned off in Phase 16 (NAT deleted 2026-11-29T01:13:34Z); the final inventory shows 0 NAT gateways | `infra/terraform/envs/dev/variables.tf:267-276`; [Phase 16 human gate](agent-runs/phase-16/human-gate.md); [inventory](agent-runs/phase-17/inventory-before-cleanup-dev.txt) section 3 |
+| Real DBLP input set | `dblp-real-10k`: 9520 records from the dblp 2026-10-03 release, selected venues, 2015-2025, passed to the `hadoop` stage as an input-set manifest | [datasets/input-sets/dblp-real-10k.tsv](../datasets/input-sets/dblp-real-10k.tsv); [results-summary, A-real](../experiments/phase-15/results-summary.md#a-real-end-to-end-on-emr-on-real-dblp-data-dblp-real-10k) |
+| Real-data path pairs | Part B reads a versioned pairs file of 8 real researcher pairs for its bounded shortest-path evidence | `modules/spark/conf/real-10k-path-pairs-v1.txt`; [step 1 report](agent-runs/phase-16/step1-path-pairs-spark-engineer.md) |
+| k-core round cap | raised from 20 to 200 after the real graph needed 44 rounds | `scripts/run-bounded-pipeline.sh:179`; [repair 6](agent-runs/phase-15/repair-06-infra-engineer.md) |
+
+The enrichment side of every EMR run (OpenAlex, Crossref, arXiv, OpenCitations) used the committed
+synthetic samples, not real records (`datasets/dataset-manifest.yaml`, `sample_policy`).
+
+What is not automated (verified in source at `0c82710`, unchanged at `135c703`; Phase 15 confirmed
+the missing entrypoints in [ext-plan8-infra-engineer.md](agent-runs/phase-15/ext-plan8-infra-engineer.md), "PART 0 inventory"):
 
 | Step | State | Evidence |
 |---|---|---|
@@ -147,7 +167,7 @@ What is not automated at `0c82710` (verified in source):
 | DynamoDB loads and Neptune bulk-load files | Not automated. The loaders and `NeptuneBulkLoad` exist as library code; `modules/storage/src/main` has no `main` method, `extends App`, or `@main` entrypoint, and no pipeline stage calls them | search of `modules/storage/src/main` for `def main`, `extends App`, `@main` (no matches); `storage/graph/NeptuneBulkLoad.scala`, `storage/vectors/EmbeddingIngestion.scala` |
 
 The related hand-off gaps (export layout, Neptune not queried at runtime, semantic context not
-composed) are listed in [data-lineage.md](data-lineage.md#gaps-observed-while-tracing-not-resolved-by-this-draft).
+composed) are listed in [data-lineage.md](data-lineage.md#gaps).
 
 ## 4. Runtime architecture
 
@@ -194,7 +214,9 @@ flowchart LR
   worker --> cw
 ```
 
-What is and is not wired at `0c82710` (verified in source):
+What is and is not wired at `0c82710` (verified in source; `modules/services` is unchanged at
+`135c703`). The deployed dev runtime runs in `fixture` mode (release manifest section 2), so in
+practice none of the `aws`-mode paths below has run in AWS:
 
 | Component | State | Evidence |
 |---|---|---|
@@ -203,7 +225,7 @@ What is and is not wired at `0c82710` (verified in source):
 | Live Neptune queries | not wired; `UnavailableGraphStore` fails every call and readiness reports it | `Main.scala`, `object UnavailableGraphStore` |
 | S3 Vectors semantic retrieval | code exists in `modules/rag` and `modules/storage`; not passed by `AwsComposition` (`semantic = None`) | `ServicesApp.scala` `Dependencies` defaults |
 | Model-based synthesis | not wired; default `TemplateSynthesizer` | `ServicesApp.scala` `Dependencies` defaults; prompt files in `prompts/answer-synthesis/v1/` |
-| Fixture mode | `SCHOLARCHAIN_RUNTIME_MODE=fixture` serves the synthetic `LocalFixture` release | `Main.scala`; Terraform `runtime_mode` (`infra/terraform/envs/dev/variables.tf`) |
+| Fixture mode | `SCHOLARCHAIN_RUNTIME_MODE=fixture` serves the synthetic `LocalFixture` release (7 researchers). This is the deployed mode: final smoke test PASSED 9 of 9 on 2026-11-29 | `Main.scala`; Terraform `runtime_mode` (`infra/terraform/envs/dev/variables.tf`); [smoke record](../reports/deployments/phase-17/smoke-record-dev.md) |
 | SQS consumer in services | none found in `modules/services/src/main` (no SQS reference); async jobs run in the in-process `workflow` worker pool | `ServicesApp.scala` (`WorkerPool("workflow", ...)`) |
 | Optional OpenSearch tier | not implemented | no OpenSearch reference under `modules/` or `infra/` |
 
@@ -231,10 +253,12 @@ sequenceDiagram
 
 Phase 14 deviation (recorded in `docs/agent-runs/phase-14/human-gate.md`): the human ran `deploy.sh`
 and `smoke-test.sh` personally, and deploy-engineer verifies read-only and writes the report. That
-report is [reports/deployments/2026-11-24-dev-phase-14.md](../reports/deployments/2026-11-24-dev-phase-14.md)
-(written after `0c82710`, not yet committed).
+report is [reports/deployments/2026-11-24-dev-phase-14.md](../reports/deployments/2026-11-24-dev-phase-14.md).
+The Phase 17 final smoke test followed the same pattern (the human ran it; deploy-engineer wrote
+[smoke-record-dev.md](../reports/deployments/phase-17/smoke-record-dev.md)), and the release is
+described in [reports/releases/phase-17-final/manifest.md](../reports/releases/phase-17-final/manifest.md).
 
 ## 6. Threats and limits
 
 See [threat-model.md](threat-model.md). Verified service limits and Region availability:
-`docs/service-limits.md`, PENDING (not written in this draft).
+[service-limits.md](service-limits.md).
