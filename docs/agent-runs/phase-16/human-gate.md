@@ -1,3 +1,5 @@
  Phase 16 step 1 accepted (2026-11-28): real-data path pairs v1 (sha256 7c5e0daa...0724), review 1 APPROVE (2 minor deferred to closing pass). Approves one spark-part-b rerun on EMR (about USD 0.12) with jars and pairs at <new sha>, Part A run run-v1-85b2b088...
 
 - Phase 16 NAT off (2026-11-28): plan dev-e3ddaef8c88a-20261129T010042Z.tfplan sha256 fea2afef4aa9bedadb021b92d90a86746947940090a0997222c09ba634c385ca (0 add / 5 change / 4 destroy: NAT gateway, EIP, data default route, data route table; Container Insights disabled; no stateful or IAM changes) applied by the human with scholarchain-admin; NAT deleted 2026-11-29T01:13:34Z. Retry refused as stale; re-plan dev-e3ddaef8c88a-20261129T013411Z.tfplan sha256 408bee22609865ff759c2fef55a5b2a8cefcbdb2b1bb8e39724e3bd11dda71bd: No changes.
+
+- Phase 16 G4 answer capture approved (2026-11-29): 10 sequential POST /v1/query to the dev fixture API via run-experiment.sh (manifest-g4-answer-capture.json), cost bound USD 0.05; ratings by the human in rating-editor.html.
