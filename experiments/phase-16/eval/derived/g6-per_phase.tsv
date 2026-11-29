@@ -1,0 +1,13 @@
+phase	review_files	approve	request_changes	repair_iterations	cycles	first_pass_accepted	blocked_on	guard_blocks	manual_interventions	tests_caught	human_rewrite
+00	0	0	0	0	0	0	0	0	1	0	0
+01	4	0	4	4	1	0	1	40	12	0	0
+03	0	0	0	0	0	0	0	4	0	0	0
+04	11	6	5	5	6	3	1	14	6	0	0
+07	0	0	0	0	0	0	0	1	0	0	0
+10	3	2	1	1	2	1	0	0	0	0	0
+11	3	1	2	2	1	0	1	0	0	0	0
+12	5	4	1	1	4	3	2	2	2	0	0
+13	4	1	3	3	1	0	1	0	0	0	0
+14	3	1	2	2	1	0	0	0	1	0	0
+15	16	11	5	5	11	6	4	0	0	0	0
+16	1	1	0	0	1	1	2	0	2	0	0

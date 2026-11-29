@@ -1,0 +1,11 @@
+case,question,expected_outcome_from_fixture,answer_text_as_returned (paste),usefulness_1to5,clarity_1to5,rater_initials,rated_utc,notes
+B01,Who are the coauthors of Alice Adams?,answer: Alice Adams coauthored with Bob Brown (3 works),,,,,,
+B02,What is the shortest path between Alice Adams and Dave Diaz?,answer: path Alice-Bob-Carol-Dave,,,,,,
+B03,How is Alice Adams connected to Gina Green?,abstain: no path within depth 4,,,,,,
+B05,What is the degree of Bob Brown?,answer: degree 2,,,,,,
+B06,Top 3 researchers by weighted degree,answer: Dave 11; Erin 10; Carol 9,,,,,,
+B07,Who has the highest betweenness centrality?,abstain: metric unavailable,,,,,,
+B08,Which community is Carol Chen in?,answer: community A,,,,,,
+B09,Who are the bridge researchers?,answer: Carol and Dave,,,,,,
+B10,Did Alice Adams collaborate with Dave Diaz between 2010 and 2014?,answer: yes (2 works in the early window),,,,,,
+B12,Who are the coauthors of Wei Zhang?,abstain: ambiguous name; both candidates listed,,,,,,

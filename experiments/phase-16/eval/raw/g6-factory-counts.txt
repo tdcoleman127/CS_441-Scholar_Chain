@@ -1,0 +1,137 @@
+schema=p16-g6-factory-counts/v1
+files_scanned=191
+review_files=50
+review 01 docs/agent-runs/phase-01/review-report-02.md verdict=REQUEST_CHANGES attributed_agent=factory-engineer
+review 01 docs/agent-runs/phase-01/review-report-03.md verdict=REQUEST_CHANGES attributed_agent=factory-engineer
+review 01 docs/agent-runs/phase-01/review-report-04.md verdict=REQUEST_CHANGES attributed_agent=factory-engineer
+review 01 docs/agent-runs/phase-01/review-report.md verdict=REQUEST_CHANGES attributed_agent=factory-engineer
+review 04 docs/agent-runs/phase-04/code-reviewer-report-amendment-round1.md verdict=REQUEST_CHANGES attributed_agent=factory-engineer
+review 04 docs/agent-runs/phase-04/code-reviewer-report-amendment-round2.md verdict=REQUEST_CHANGES attributed_agent=factory-engineer
+review 04 docs/agent-runs/phase-04/code-reviewer-report-closeout-round2.md verdict=APPROVE attributed_agent=test-engineer
+review 04 docs/agent-runs/phase-04/code-reviewer-report-closeout.md verdict=APPROVE attributed_agent=hadoop-engineer
+review 04 docs/agent-runs/phase-04/code-reviewer-report-partb-round1.md verdict=REQUEST_CHANGES attributed_agent=hadoop-engineer
+review 04 docs/agent-runs/phase-04/code-reviewer-report-partb-round2.md verdict=APPROVE attributed_agent=hadoop-engineer
+review 04 docs/agent-runs/phase-04/code-reviewer-report-round1.md verdict=REQUEST_CHANGES attributed_agent=hadoop-engineer
+review 04 docs/agent-runs/phase-04/code-reviewer-report-round2.md verdict=REQUEST_CHANGES attributed_agent=hadoop-engineer
+review 04 docs/agent-runs/phase-04/code-reviewer-report-round3.md verdict=APPROVE attributed_agent=unattributed
+review 04 docs/agent-runs/phase-04/code-reviewer-report-round4.md verdict=APPROVE attributed_agent=hadoop-engineer
+review 04 docs/agent-runs/phase-04/code-reviewer-report-round5.md verdict=APPROVE attributed_agent=hadoop-engineer
+review 10 docs/agent-runs/phase-10/review-01.md verdict=REQUEST_CHANGES attributed_agent=service-engineer
+review 10 docs/agent-runs/phase-10/review-02.md verdict=APPROVE attributed_agent=service-engineer
+review 10 docs/agent-runs/phase-10/review-03.md verdict=APPROVE attributed_agent=storage-engineer
+review 11 docs/agent-runs/phase-11/review-01.md verdict=REQUEST_CHANGES attributed_agent=test-engineer
+review 11 docs/agent-runs/phase-11/review-02.md verdict=REQUEST_CHANGES attributed_agent=entity-resolution-engineer
+review 11 docs/agent-runs/phase-11/review-03.md verdict=APPROVE attributed_agent=hadoop-engineer
+review 12 docs/agent-runs/phase-12/review-01-code-reviewer.md verdict=REQUEST_CHANGES attributed_agent=infra-engineer
+review 12 docs/agent-runs/phase-12/review-02-code-reviewer.md verdict=APPROVE attributed_agent=infra-engineer
+review 12 docs/agent-runs/phase-12/review-03-code-reviewer.md verdict=APPROVE attributed_agent=infra-engineer
+review 12 docs/agent-runs/phase-12/review-04-code-reviewer.md verdict=APPROVE attributed_agent=infra-engineer
+review 12 docs/agent-runs/phase-12/review-05-code-reviewer.md verdict=APPROVE attributed_agent=unattributed
+review 13 docs/agent-runs/phase-13/review-01-code-reviewer.md verdict=REQUEST_CHANGES attributed_agent=unattributed
+review 13 docs/agent-runs/phase-13/review-02-code-reviewer.md verdict=REQUEST_CHANGES attributed_agent=unattributed
+review 13 docs/agent-runs/phase-13/review-03-code-reviewer.md verdict=REQUEST_CHANGES attributed_agent=unattributed
+review 13 docs/agent-runs/phase-13/review-04-code-reviewer.md verdict=APPROVE attributed_agent=infra-engineer
+review 14 docs/agent-runs/phase-14/review-01.md verdict=REQUEST_CHANGES attributed_agent=deploy-engineer
+review 14 docs/agent-runs/phase-14/review-02.md verdict=REQUEST_CHANGES attributed_agent=deploy-engineer
+review 14 docs/agent-runs/phase-14/review-03.md verdict=APPROVE attributed_agent=unattributed
+review 15 docs/agent-runs/phase-15/review-01.md verdict=REQUEST_CHANGES attributed_agent=infra-engineer
+review 15 docs/agent-runs/phase-15/review-02.md verdict=APPROVE attributed_agent=infra-engineer
+review 15 docs/agent-runs/phase-15/review-03.md verdict=REQUEST_CHANGES attributed_agent=experiment-engineer
+review 15 docs/agent-runs/phase-15/review-04.md verdict=APPROVE attributed_agent=experiment-engineer
+review 15 docs/agent-runs/phase-15/review-05.md verdict=REQUEST_CHANGES attributed_agent=infra-engineer
+review 15 docs/agent-runs/phase-15/review-06.md verdict=APPROVE attributed_agent=infra-engineer
+review 15 docs/agent-runs/phase-15/review-07.md verdict=APPROVE attributed_agent=infra-engineer
+review 15 docs/agent-runs/phase-15/review-08.md verdict=APPROVE attributed_agent=infra-engineer
+review 15 docs/agent-runs/phase-15/review-09.md verdict=APPROVE attributed_agent=unattributed
+review 15 docs/agent-runs/phase-15/review-10.md verdict=REQUEST_CHANGES attributed_agent=experiment-engineer
+review 15 docs/agent-runs/phase-15/review-11.md verdict=APPROVE attributed_agent=unattributed
+review 15 docs/agent-runs/phase-15/review-12.md verdict=APPROVE attributed_agent=unattributed
+review 15 docs/agent-runs/phase-15/review-14.md verdict=REQUEST_CHANGES attributed_agent=build-engineer
+review 15 docs/agent-runs/phase-15/review-15.md verdict=APPROVE attributed_agent=unattributed
+review 15 docs/agent-runs/phase-15/review-16.md verdict=APPROVE attributed_agent=infra-engineer
+review 15 docs/agent-runs/phase-15/review-17.md verdict=APPROVE attributed_agent=experiment-engineer
+review 16 docs/agent-runs/phase-16/review-01.md verdict=APPROVE attributed_agent=deploy-engineer
+cycle phase=01 first=docs/agent-runs/phase-01/review-report-02.md agent=factory-engineer first_verdict=REQUEST_CHANGES rounds=4 closed=no
+cycle phase=04 first=docs/agent-runs/phase-04/code-reviewer-report-amendment-round1.md agent=factory-engineer first_verdict=REQUEST_CHANGES rounds=3 closed=yes
+cycle phase=04 first=docs/agent-runs/phase-04/code-reviewer-report-closeout.md agent=hadoop-engineer first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=04 first=docs/agent-runs/phase-04/code-reviewer-report-partb-round1.md agent=hadoop-engineer first_verdict=REQUEST_CHANGES rounds=2 closed=yes
+cycle phase=04 first=docs/agent-runs/phase-04/code-reviewer-report-round1.md agent=hadoop-engineer first_verdict=REQUEST_CHANGES rounds=3 closed=yes
+cycle phase=04 first=docs/agent-runs/phase-04/code-reviewer-report-round4.md agent=hadoop-engineer first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=04 first=docs/agent-runs/phase-04/code-reviewer-report-round5.md agent=hadoop-engineer first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=10 first=docs/agent-runs/phase-10/review-01.md agent=service-engineer first_verdict=REQUEST_CHANGES rounds=2 closed=yes
+cycle phase=10 first=docs/agent-runs/phase-10/review-03.md agent=storage-engineer first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=11 first=docs/agent-runs/phase-11/review-01.md agent=test-engineer first_verdict=REQUEST_CHANGES rounds=3 closed=yes
+cycle phase=12 first=docs/agent-runs/phase-12/review-01-code-reviewer.md agent=infra-engineer first_verdict=REQUEST_CHANGES rounds=2 closed=yes
+cycle phase=12 first=docs/agent-runs/phase-12/review-03-code-reviewer.md agent=infra-engineer first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=12 first=docs/agent-runs/phase-12/review-04-code-reviewer.md agent=infra-engineer first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=12 first=docs/agent-runs/phase-12/review-05-code-reviewer.md agent=unattributed first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=13 first=docs/agent-runs/phase-13/review-01-code-reviewer.md agent=unattributed first_verdict=REQUEST_CHANGES rounds=4 closed=yes
+cycle phase=14 first=docs/agent-runs/phase-14/review-01.md agent=deploy-engineer first_verdict=REQUEST_CHANGES rounds=3 closed=yes
+cycle phase=15 first=docs/agent-runs/phase-15/review-01.md agent=infra-engineer first_verdict=REQUEST_CHANGES rounds=2 closed=yes
+cycle phase=15 first=docs/agent-runs/phase-15/review-03.md agent=experiment-engineer first_verdict=REQUEST_CHANGES rounds=2 closed=yes
+cycle phase=15 first=docs/agent-runs/phase-15/review-05.md agent=infra-engineer first_verdict=REQUEST_CHANGES rounds=2 closed=yes
+cycle phase=15 first=docs/agent-runs/phase-15/review-07.md agent=infra-engineer first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=15 first=docs/agent-runs/phase-15/review-08.md agent=infra-engineer first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=15 first=docs/agent-runs/phase-15/review-09.md agent=unattributed first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=15 first=docs/agent-runs/phase-15/review-10.md agent=experiment-engineer first_verdict=REQUEST_CHANGES rounds=2 closed=yes
+cycle phase=15 first=docs/agent-runs/phase-15/review-12.md agent=unattributed first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=15 first=docs/agent-runs/phase-15/review-14.md agent=build-engineer first_verdict=REQUEST_CHANGES rounds=2 closed=yes
+cycle phase=15 first=docs/agent-runs/phase-15/review-16.md agent=infra-engineer first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=15 first=docs/agent-runs/phase-15/review-17.md agent=experiment-engineer first_verdict=APPROVE rounds=1 closed=yes
+cycle phase=16 first=docs/agent-runs/phase-16/review-01.md agent=deploy-engineer first_verdict=APPROVE rounds=1 closed=yes
+TABLE per_phase phase review_files approve request_changes repair_iterations cycles first_pass_accepted blocked_on guard_blocks manual_interventions tests_caught human_rewrite
+ROW per_phase 00 0 0 0 0 0 0 0 0 1 0 0
+ROW per_phase 01 4 0 4 4 1 0 1 40 12 0 0
+ROW per_phase 03 0 0 0 0 0 0 0 4 0 0 0
+ROW per_phase 04 11 6 5 5 6 3 1 14 6 0 0
+ROW per_phase 07 0 0 0 0 0 0 0 1 0 0 0
+ROW per_phase 10 3 2 1 1 2 1 0 0 0 0 0
+ROW per_phase 11 3 1 2 2 1 0 1 0 0 0 0
+ROW per_phase 12 5 4 1 1 4 3 2 2 2 0 0
+ROW per_phase 13 4 1 3 3 1 0 1 0 0 0 0
+ROW per_phase 14 3 1 2 2 1 0 0 0 1 0 0
+ROW per_phase 15 16 11 5 5 11 6 4 0 0 0 0
+ROW per_phase 16 1 1 0 0 1 1 2 0 2 0 0
+TABLE per_agent agent cycles first_pass_accepted rate
+ROW per_agent build-engineer 1 0 0.000
+ROW per_agent deploy-engineer 2 1 0.500
+ROW per_agent experiment-engineer 3 1 0.333
+ROW per_agent factory-engineer 2 0 0.000
+ROW per_agent hadoop-engineer 5 3 0.600
+ROW per_agent infra-engineer 8 5 0.625
+ROW per_agent service-engineer 1 0 0.000
+ROW per_agent storage-engineer 1 1 1.000
+ROW per_agent test-engineer 1 0 0.000
+ROW per_agent unattributed 4 3 0.750
+TABLE severity class lines
+ROW severity critical 23
+ROW severity major 38
+ROW severity medium 5
+ROW severity minor 124
+git_commits_total=101
+TABLE git phase commits subjects_with_repair subjects_with_review
+ROW git 00 5 5 3
+ROW git 01 2 0 0
+ROW git 02 2 0 0
+ROW git 03 3 0 0
+ROW git 04 4 0 0
+ROW git 05 3 1 0
+ROW git 06 3 1 0
+ROW git 07 2 1 0
+ROW git 08 4 0 0
+ROW git 09 2 1 0
+ROW git 10 2 1 0
+ROW git 11 2 1 0
+ROW git 12 2 1 1
+ROW git 13 2 1 1
+ROW git 14 5 0 1
+ROW git 15 41 4 13
+ROW git 16 6 0 2
+ROW git none 11 0 0
+total blocked_on=12
+total guard_blocks=61
+total manual_interventions=24
+total tests_caught=0
+total human_rewrite=0
+total review_cycles=28 first_pass_accepted=14
+total repair_iterations=23

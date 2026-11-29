@@ -1,0 +1,12 @@
+# G1 real run (no labels; coverage only). source=reports/deployments/phase-15/A-real-spark-part-a-attempt1-evidence/am-stdout-PART-lines-redacted.txt
+decision	records	share
+accepted	30500	0.1415
+conflict	1603	0.0074
+rejected	25881	0.1201
+unresolved	157527	0.7309
+total	215511	1.0000
+decided (accepted+rejected)	56381	0.2616
+accepted mention links applied	30206	of 30207 links
+accepted mention links dangling	1	0.000033
+accepted work links not applied	293	of 30500 records
+researchers merged	1305	of 23150 researchers

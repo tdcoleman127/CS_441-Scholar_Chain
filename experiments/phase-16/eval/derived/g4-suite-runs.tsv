@@ -1,0 +1,4 @@
+suite	failed	ignored	total
+edu.uic.cs441.scholarchain.rag.GraphRagBenchmarkSuite	0	0	23
+edu.uic.cs441.scholarchain.tests.adversarial.RagGroundingSuite	0	0	16
+edu.uic.cs441.scholarchain.tests.adversarial.PromptInjectionSuite	0	0	7

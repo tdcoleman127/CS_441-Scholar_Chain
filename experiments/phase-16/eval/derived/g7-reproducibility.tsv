@@ -1,0 +1,4 @@
+check	result	source
+phase-15 make-plots --check	REPRODUCED	experiments/phase-16/eval/raw/g7-make-plots-check.txt
+sealed runs and evidence SHA256SUMS	ok=23 failed=0	experiments/phase-16/eval/raw/g7-checksum-verify.txt
+sbt check at HEAD	exit=0 test_runs=8 total=780 failed=0 errors=0 passed=778 skipped=2 markTestRun=updated	experiments/phase-16/eval/raw/g7-sbt-check.txt.gz

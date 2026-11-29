@@ -1,0 +1,11 @@
+# source experiments/results/p15-f-recovery-task-stop\p15-f-recovery-task-stop-20261128T031801Z-058da0ecdd61\summary.txt
+key	value
+end_reason	RECOVERED_STABLE
+client_downtime_ms	38007
+client_downtime_upper_bound_ms	39013
+stop_to_first_non200_ms	3771
+ecs_stop_to_new_task_started_ms	41129
+new_task_started_to_healthz_200_ms	649
+ecs_stop_to_healthz_200_ms	41778
+outage_statuses	503:38
+non200_after_recovery	0

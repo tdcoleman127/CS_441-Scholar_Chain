@@ -1,0 +1,101 @@
+f9106c2587dd8e8aad60dfd375e6458a9f5f6a49	Phase 16: NAT off applied (NAT deleted 01:13:34Z; re-plan no changes) and review-16 k-core comment fix
+e3ddaef8c88a2ecac4428caa9aa9547a97fb51d3	Phase 16: part-b rerun with real pairs - record and evidence
+e7c75a0525222971b9a041e8f5dbc6ca6271260d	Phase 16: part-b rerun with real pairs COMPLETED (paths 4/1/2/1 as expected; all other counts identical)~
+dbaecd300d6c10e85ad76a377d17edf02e0409b7	Phase 16: Committing the Step 1 for the phase, real-data path pairs v1
+c24afa66ad405e2327b6381259dfa2677971072f	Phase 16: real-data path pairs v1 (8 pairs) and deterministic selector; review 1 APPROVE
+27cea7ca7f0bdaba08f0c3f8ffe77bb0cf00c2c4	Phase 16: beginning phase with modified work order based on Phase 15 leftover work
+c8ac4759660fadf234fce16cffe0a0ebf6053717	Phase 15: record accepted commit 3f85a64a1d493f56bc0b00fdf06f088a436e1e6a
+3f85a64a1d493f56bc0b00fdf06f088a436e1e6a	Phase 15: closing - review 17 APPROVE, minors fixed, NAT decision and closing gate recorded
+ab5ca5b656dbf42ee46ef8393f427a7187924030	Phase 15: real-data results recorded (A-real, B-real attempt 2, F1 rerun); plots refreshed; limitations 17-23
+889493497fb7441aba32c4164000d47fc9fa506d	Phase 15: A-real part-b attempt 2 COMPLETED (k-core 44 rounds); B-real attempt 2 COMPLETED (scale-out and scale-in observed)
+9f174de886cf5a0ddd5620591984ef071edc951c	Phase 15: review 16 APPROVE (repair 6, k-core 200); human accepts repair 6
+ce6209f229ef5e6c23bf19a579f85a26dcbb2f2a	Phase 15: repair 6 - k-core max rounds 20 -> 200 for real-data Part B
+b1ad42ea81e06c037753a1a940f7a46db619302f	Phase 15: F1 rerun failed safely on ConfigLoader path (scala213); B-real FAILED in job 5 (AM killed during managed-scaling resize; scale-out observed)
+992a935b828d73b4a4c2f684f1ebd13403587aed	Phase 15: F3b idempotency after restart ALL_MATCH (key store per task); F3b attempt 1 failed (key unset, nothing sent)
+1a37b69fd08647e9a52451c4a5f6ef19b9cf1c10	Phase 15: F4 recovery human capture (after)
+7c1695a3472aadbe707289c4148352fb97fb42d1	Phase 15: A-real spark-part-a COMPLETED on EMR (scala213); spark-part-b FAILED (k-core 20-round bound)
+ec407ab94a0a79e664a677b1c13fe39e77962a05	Phase 15: working to complete F3b of experiment F
+058da0ecdd61022ea8dae6ba06bd2a65f14a0115	Phase 15: need recovery probe ARMED
+135dafb11f3488e1b8c6345f4e77b8c251f991d7	Phase 15: Progress on D and F terminal experiments while A runs concurrently
+252ff067a1ce0f3160ad865891aaa25274180edf	Phase 15: A-real hadoop COMPLETED (9520 works, 215511 candidates); human ER run:v1:80a77099
+89e77b4de751da8c445c7cebbe63f11085169472	Phase 15: extension Track 1 - plots, limitations, D c3 and F idempotency/recovery probes, real-data manifests; review 15
+9fc0924f4bcce9d63b97df60d50b70fc49a155e7	Phase 15: approve plan 8 (9285279a)
+a49e6768c52433947aaf50fe9b333cb390dc6fae	Phase 15: extension - Spark-on-EMR Scala 2.13 bootstrap, NAT toggle fix, aws-mode infra (off), real DBLP 10k input set; reviews 13-14
+c0a35cf6a627fc4d16da26af3ac638cd478654eb	Phase 15: extension approved to fully cover experiments A-f, will run agents in parallel
+207ee674a6d8f3ff664d8e2951b492de3763dade	Phase 15: close - D query load results (sealed), results summary, agent report index; review 12
+8ae0b7866258ab99d8723593deced506c3a9426d	Phase 15: D load generator (self-test 101/101), manifests filled from evidence, results summary; reviews 10-11
+90f4a2aec9d8f37dfd43a9f385170ef09b7c4457	Phase 15: approve plan 6 (NAT off, partial apply) and plan 7 (no changes); local Spark results
+1585b1e2a8b3b37ee191e99a53c352cb658a511d	Phase 15: Experiment B burst COMPLETED (managed scaling 2->3->2 core); local Spark instructions
+b383a5f8005a1d8b7cf5a05f45b757b46ae5d693	Phase 15: F1 spark-part-a FAILED safely (Scala 2.12 runtime on EMR; NoSuchMethodError); Spark to run off-cluster
+0e9c79a117a50ff6dfb0f8a4b02183bf52f342c9	Phase 15: record human ER step (ResolveMain run:v1:35c93a61)
+33ae20b12c8c9b94fca53942e9e05a5b496a6b47	Phase 15: run A hadoop attempt 5 COMPLETED (6/6 jobs, 968 ER candidates)
+793b7eb5ebd9a418891c49b56ac63cf7120db895	Phase 15: approve plan 5 (c6760545)
+602d2b1a8a01edef2fbfa64dc2b5c231db2122ba	Phase 15: human gate updated
+ba84596adea01500e12a0320c35b925cec060e17	Phase 15: infra-engineer: EMR primary/core SG egress (repair 5); review 9; live NACL/DNS checks
+4da781c5d4220d56b7e205e753ad47a87463fa86	Phase 15: run A attempt 4 FAILED (BOOTSTRAP_FAILURE); diagnosed: EMR node SGs have no egress
+873acf8e3500a2621a6340a21b2f780952c088f4	Phase 15: record plan 4 approval in human gate (389a50fa)
+ac1dbe6ccc202c60ffdcaaf1f396fc3fc1db3913	Phase 15: approve plan 4 (389a50fa)
+398d5ea79925a9635b531ca05ac1688768a846e8	Phase 15: infra-engineer: EMR v2 managed-policy tag on CreateCluster and VPC; runner describe-cluster actions; review-02/06/07 minors
+cb10514cc252de916089e7a95a69f503a5d3a63c	Phase 15: run A attempt 3 FAILED evidence; repair 4 report; review 8
+8d0fc1190a13276aedee087dd87f277a2b590312	Phase 15: record plan 3 approval in human gate (abef5f4f)
+fc2be01e62c03c614e43ea5a354d96f45ec28135	Phase 15: approve plan 3 (abef5f4f)
+98ad0482c78a3f3ec085785b55be7f0b7fe6a74d	Phase 15: infra-engineer: EMR cleanup service-linked role via Terraform; visible describe-cluster errors; run A attempt 2 FAILED evidence; review 7
+50e3ad3347458d43a5748745c0ec061edc126643	Phase 15: approve plan 2 (816fddd2)
+efcdaac45b9c0728344b345ae3df8bcd71c86c6d	Phase 15: infra-engineer: grant createCluster tagging and policy actions to step-functions role; key-anchored step IDs and account redaction in run records; run A attempt 1 FAILED evidence; reviews 5-6
+c646e9f99e36c912814fe7d4229247be2bedbf10	Phase 15: approve plan b3440cb7
+3ac92ba5dac92aba90c5bc84d677669a71875866	Phase 15: experiment-engineer: experiment designs and manifests A, B, F, D (C, E not run); review 4
+dd119296602b3ffc5117303723fd2ba13c8702df	Phase 15: infra-engineer, spark-engineer: EMR managed-scaling fix, NAT toggle, burst profile, pipeline gates, input-set selector; bounded-dev Spark config and path pairs; reviews 1-3
+8fb66054e14a8183c5bb42cda80ccf5a7303ea18	Phase 14: record accepted commit 5c00b8aa624c5daace5549c1c3685a21f1005f08
+5c00b8aa624c5daace5549c1c3685a21f1005f08	Phase-14: deploy-engineer: deploy 0c82710 to dev (fixture), smoke tests 9/9, verified; Phase 16 offline results and Phase 17 doc drafts; reviews 1-3: ACCEPTED"
+0c827107c5a0d8271619b013f81e5e9fa47b896a	Phase 14: human sign-off for Steps 1a, 1b-0, 1b; approve deploy plan 8ce269bf
+ee863811a7a7db2ba155e1e6e3874f236c22cf5d	Phase 14 Step 1b: runtime plan in fixture mode (not applied)
+ef95a6b5d14a3e911420c5b37112d7a73a2eaf37	Phase 14 Step 1a/1b-0: runtime_mode fixture variable, deployment role plan and reports
+d9f182f4bd28ed26dec8280b6e19052e0efd2890	Phase 13: record accepted commit e269427c4656aaf258557d5c693cddcd94ab573d
+e269427c4656aaf258557d5c693cddcd94ab573d	Phase 13: reproducible automation (check, package, run-experiment, archive-evidence; plan/deploy/smoke-test/pipeline hardening), review rounds 1-4, repairs 01-04: ACCEPTED
+71978f28e92857ea4476fd276dce2a18cc0f93a4	Phase 12: record accepted commit cf4ce53914c2b2208ca8d8736c00385be50725c9
+cf4ce53914c2b2208ca8d8736c00385be50725c9	Phase 12: AWS infrastructure as code (Terraform S3 backend, VPC, KMS, IAM, S3 data lake, DynamoDB, S3 Vectors, transient EMR via Step Functions, gated ECS/ALB and Neptune, budget, observability), plan/deploy/rollback/smoke-test/cleanup/pipeline scripts, dev applied and verified (review rounds 1-5, repairs 01-04): ACCEPTED
+8da451a8460a63a3468eeaf67ba97e17e24bc7d2	Phases 12-17: add empty evidence placeholders (prompt, agent-report, human-gate, commit)
+b2a920ab1c9c9eb18c46168d7ca745e913ad683b	Phase 11: record accepted commit 85067146fc04ef56a07b157c477c784534da696d
+85067146fc04ef56a07b157c477c784534da696d	Phase 11: adversarial testing passed, STRICT ER policy v5, vetoed identity closure, ER decision manifest, API/RAG/Hadoop hardening and repairs: ACCEPTED
+8bb4cbc04e9f8688439f3a8fadf49fdda96d2070	Phase 10: record accepted commit f78fb622cce39973cfb22070ae3809f266500f10
+f78fb622cce39973cfb22070ae3809f266500f10	Phase 10: REST microservices, query/jobs/evidence/graph/explain APIs, API-key auth, storage AWS store factory (service-engineer, storage-engineer, repair-01 F1 F2, F6): ACCEPTED
+67c13e04f719c4f587818077f9b51e788986f89d	Phase 00-09 follow-up: AMD-AWSMCP post-restart verification, IAM read-only profile repair
+49275eb1f27b76cd2e53ec4bad309a39c32a5296	Phase 00-09 follow-up: AMD-AWSMCP, replace aws-api with AWS MCP Server (repair-01): ACCEPTED
+68d287f7d495e59d3980d420fa781f68ebe14874	Phase 00-09 review: repair-03c guard timeout fix (R3), gold-set pilot evaluation: ACCEPTED
+24a5f2075a1115ac66890fa3dfebde2fcf4d2e7f	Phase 00-09 review: repair-03c guard timeout fix (R3), gold-set pilot evaluation: ACCEPTED
+313073f6c5706321a03fa6882e63c61663f72ff6	Phase 00-09 review: repair-02b guard fixes (R1, R2, R4), review and minor-fix docs, ER gold-set worksheet: ACCEPTED
+0166b4b91fb1c6fc099109d30cc4c7f53ba0506a	Phase 09: record accepted commit b9e0c699d28e31e766f0b7b120d31f2bd320a589
+b9e0c699d28e31e766f0b7b120d31f2bd320a589	Phase 09: runtime Graph-RAG, planner, resolver, retrieval, evidence bundle, template synthesis, claim verifier (fast track, repair-01 F1): ACCEPTED
+1c15917d69ea972a2173e3d1d2058bb75d7b430a	Phase 06: record accepted commit 71bb200db5f31c1f08bb4e175112d28dce9c115d
+71bb200db5f31c1f08bb4e175112d28dce9c115d	Phase 06b: Spark part B, communities, bridges, k-core, bounded paths, summary inputs, export manifests (fast track): ACCEPTED
+8843d161c183bc4ac213f9c151f6a13b1fad8704	Phase 08 Extra: record accepted commit 1a3a16905409e3895856aeb2d0ad33bbb093d262
+1a3a16905409e3895856aeb2d0ad33bbb093d262	Phase 08 Extra: core community ID and topic/institution document types, storage routing, rag community ID (fast track): ACCEPTED
+d727f106c20e52d34cf52e3761abb76f2e9051e3	Phase 08: record accepted commit 2da237eb9b14a0b1c131e50405ba14d339b42572
+2da237eb9b14a0b1c131e50405ba14d339b42572	Phase 08: embedding ingestion, storage ingestion path, rag templates, fake embedder, semantic context (fast track): ACCEPTED
+3c8c966a743cddc961a134539289a46fd0100e6e	Phase 07: record accepted commit abdff534db31834d5407f626ab0a24076a1a86a9
+abdff534db31834d5407f626ab0a24076a1a86a9	Phase 07: storage layer, S3, DynamoDB, S3 Vectors, Neptune bulk load, fakes (fast track, repair-01 F1/F2/F3): ACCEPTED
+ab8c7696aeaa9b4d9fd21a55c1819476f902f459	Phase 06a: Spark part A, canonical researchers, coauthorship graph, metrics, components (fast track, repair-01 F1/F2): ACCEPTED
+2f0d1c9e89e68d02e847d9808effb1309a07a850	Phase 05: (REDO) record accepted commit 8e51f5306de84c513a0373f28de42fd72074ec8a
+c214096495988d1bfec44be0317f9438a4eef7bd	Phase 05: record accepted commit 8e51f5306de84c513a0373f28de42fd72074ec8a
+8e51f5306de84c513a0373f28de42fd72074ec8a	Phase 05: entity resolution (fast track, repair-01 F1/F2): ACCEPTED
+2b5768f73b2913235f0c40febde524e335fa8b8b	WO-00: add AWS SDK v2 dependencies for storage and rag (fast track): ACCEPTED
+766be11c8b1ebd738e9f9af73fb48eb1370422eb	Phase 04: record accepted commit 06559d0ccd5cff6837206e50014466a9ba8fe407
+06559d0ccd5cff6837206e50014466a9ba8fe407	Phase 04: Part B and closeout (jobs 2-7, SourcePipelineMain, EMR smoke script, adversarial tests): ACCEPTED
+3c554ace31c2f0bda1415d68a8cd06560f42584c	Phase 04: hadoop-engineer built jobs and adversarial tests were ran, Part B: ACCEPTED
+52ac59b7491840f52f33cb8600038f4bb7322661	Phase 03: Added commit hash in commit.txt
+8364c79e386046d58ca653ee9ecc81f2c65648f9	Phase 04: built first big-data stage for DBLP, Part A: ACCEPTED
+da5c270de08a4cbd0c03d24d5793ed5656a8a1c4	Phase 03: record accepted commit: 58ff073eb5d2c79a07c1ee4e91ebb6dc112e1995
+58ff073eb5d2c79a07c1ee4e91ebb6dc112e1995	Phase 03: dataset-engineer and domain-engineer created data contracts and dataset manifest; factory-engineer amendments ratified, Round 3: ACCEPTED
+99b67945daf2e904e053912538265ebe91951901	Phase 02: record accepted commit: 313bb4bd025bfd86348bbbff19bb9afb9eec42f8
+313bb4bd025bfd86348bbbff19bb9afb9eec42f8	Phase 02: build-engineer agent created Scholar Chain sbt multi-project build and repository skeleton, Scala 3 installed smoothly, Round 1: ACCEPTED
+85de5caef6170a440a318438b9e1f1efde771856	Phase 01: record accepted commit 3d7287e38fb2a479ff5c3c3a05987e781abfeade
+3d7287e38fb2a479ff5c3c3a05987e781abfeade	Phase 01: factory-engineer built ScholarChain factory, supervising agent permissions and revising with probe checkpoints, Round 2: ACCEPTED
+c81d9ef7dfcd9a126cd6635437ca9270488db567	Made a mode change for Phase 01
+f563f3b8d81a8cf095573e55af178461158468fd	Pending probes for Phase 01
+c22842cfc53b8aaf7eb408433d3023973a7aeeb2	chore: align phase-00 evidence names; move course spec out of repo
+6e5b7a03d4248a653a2bcf075a2ae7cf520b4180	Ratified previous commit and clarified narrowing was not done without approval for factory-engineer agents
+97e1d2c7686eb4d9142ca6d7e2904e001d3daf2a	Finished first human-gate report
+33e40ef017945c946bfc1edc461fc0922528fc9d	Ran Phase 0 work order, got factory-engineer.md, did human-gate.md revision
+480b7da3859aa88be1b847ba8798d6ec071a18f8	Committed first work order for Phase 0 in prompt.md
+24ff24d13ac8476a2d66da074f8c60ca7132e077	Fix project title formatting in README
+b19dab8d2a0d4ec31b2b8872a16768261597de11	Initial commit

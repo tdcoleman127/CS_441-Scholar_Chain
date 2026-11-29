@@ -1,0 +1,45 @@
+# Phase 16 step 4: evaluation suite (groups 1-7), offline. Owner: experiment-engineer.
+# Raw files under raw/ are immutable once SHA256SUMS was written (before any interpretation).
+experiment_id: phase-16-eval-suite
+manifest_version: 1
+work_order: docs/agent-runs/phase-16/prompt.md (evaluation suite) and docs/project-description.md "## Phase 16"
+approval:
+  cost_bound_usd: 0
+  recorded_human_approval: >-
+    Relayed by the orchestrator only ("no more AWS spend; no EMR, no load runs, no AWS mutations").
+    Not recorded in docs/agent-runs/phase-16/human-gate.md at f9106c2. The human records or rejects it.
+source:
+  repository_commit: f9106c2 (HEAD, tree clean at start; only experiments/phase-16/eval/** added)
+  module_changes_since_er_gold_run_0c82710: none for entity-resolution, rag, core, storage, services, prompts (git log 0c82710..HEAD empty)
+datasets:
+  er_gold_set: modules/entity-resolution/gold/v1/labeling-worksheet-v1.csv sha256 449c3b82...52e4 (48 human-labeled pairs)
+  er_gold_output: experiments/phase-16/offline/raw/04-er-gold-eval-v5.txt (human run 2026-11-24, committed in 5c00b8a; reused, not rerun)
+  real_graph: dblp-real-10k, snapshot dblp-2026-10-03-tcs-v1; Hadoop run run:v1:085b7b1f...73db; Part A run:v1:85b2b088...47aa; Part B run:v1:743e7897...6177
+  part_a_tables_local_copy: human download for step 1 (outside the repo); per-file sha256 in raw/g2-provenance-audit.txt
+  answer_benchmark: inputs/g4-answer-benchmark-cases-v1.tsv (transcribed from GraphRagBenchmarkSuite.scala sha256 e4849ca9...927d)
+configuration:
+  er_policy: er-policy-v5 (accept 0.85, reject 0.55); spark bounded-dev.conf (max_path_depth 4, lp_iterations 10)
+  runtime: fixture mode; template synthesizer; no LLM call
+machine: {os: Windows 11 Home 10.0.26200, jvm: Corretto 17.0.20.1, sbt: 1.12.15, python: 3.14 (pyarrow 23.0.0 for the audit only), region: none}
+resource_limits: {cloud: none, aws_calls: none, concurrency: one sbt process at a time, time_box_min: 60}
+concurrency_levels: not applicable (no load run)
+duration: collection 2026-11-29T01:45:55Z (sbt check start) to about 02:10Z
+metric_sources:
+  - sbt test-framework summary lines (raw/g7-sbt-check.txt.gz, raw/g4-rag-benchmark-sbt.txt)
+  - committed EMR evidence PART lines (reports/deployments/phase-15/A-real-spark-part-a-attempt1-evidence, reports/deployments/phase-16/P16-spark-part-b-real-pairs-evidence)
+  - Phase 15 sealed runs and derived tables (experiments/results/**, experiments/phase-15/plots, make-plots --check)
+  - docs/agent-runs/** and git log (raw/g6-*)
+runs:
+  - {id: R1-sbt-check, command: "sbt -batch check", exit: 0, raw: raw/g7-sbt-check.txt.gz}
+  - {id: R2-make-plots-check, command: "bash experiments/phase-15/tools/make-plots.sh --check", exit: 0, raw: raw/g7-make-plots-check.txt}
+  - {id: R3-provenance-audit, command: "python -B tools/g2_provenance_audit.py <part-a window dir> run:v1:85b2b088...47aa 20 16 datasets/input-sets/dblp-real-10k.prefixes.txt", exit: 0, raw: raw/g2-provenance-audit.txt, note: "first execution superseded before freeze by adding the venue-prefix check; only the second output is kept"}
+  - {id: R4-rag-benchmark, command: "sbt -batch rag/testOnly ...GraphRagBenchmarkSuite contractTests/testOnly ...RagGroundingSuite ...PromptInjectionSuite", exit: 0, raw: raw/g4-rag-benchmark-sbt.txt}
+  - {id: R5-factory-counts, command: "git log --format=%H%x09%s HEAD; python -I -B tools/g6_factory_count.py <repo> <git log dump>", exit: 0, raw: "raw/g6-git-log.txt, raw/g6-factory-counts.txt", note: "first execution superseded before freeze by excluding work orders from R5-R9; only the second output is kept"}
+  - {id: R6-checksums, command: "bash tools/g7_verify_checksums.sh", exit: 0, raw: raw/g7-checksum-verify.txt}
+raw_collection:
+  redaction: tools/redact-copy.sh (user-profile path, host name, user name replaced; line counts unchanged; sbt log gzip -9 -n, uncompressed redacted sha256 8b840a8a...ed0d)
+  freeze: raw/SHA256SUMS written before derived/ and results.md
+derivation: "python -I -B experiments/phase-16/eval/tools/derive.py [--check]" -> derived/ (19 files; --check REPRODUCED)
+not_run:
+  - group 3 retrieval (no ranked-retrieval harness or relevance labels exist; see results.md)
+  - human rating (sheet prepared; human-commands.md)

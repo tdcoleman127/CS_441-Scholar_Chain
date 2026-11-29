@@ -1,0 +1,9 @@
+total	value
+blocked_on	12
+guard_blocks	61
+manual_interventions	24
+tests_caught	0
+human_rewrite	0
+review_cycles	28
+first_pass_accepted	14
+repair_iterations	23

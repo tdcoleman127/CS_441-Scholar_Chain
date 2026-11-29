@@ -1,0 +1,16 @@
+# Cost ESTIMATES (not billing) transcribed from experiments/phase-15/results-summary.md "Status table" and docs/agent-runs/phase-16/human-gate.md.
+# Method there: cluster lifetime x nodes x about USD 0.24 per node-hour; NAT about USD 0.05 per hour. Owner: experiment-engineer (transcription only).
+run	dataset	status	est_usd
+A hadoop attempts 1-5	sample-v1	1-4 FAILED, 5 COMPLETED	0.45
+F1 spark invalid config	sample-v1	FAILED SAFELY	0.09
+B burst attempt 1	sample-v1	COMPLETED	0.52
+NAT window 1 (about 26.4 h)	n/a	n/a	1.30
+A-real hadoop	dblp-real-10k	COMPLETED	0.18
+A-real spark-part-a	dblp-real-10k	COMPLETED	0.14
+A-real spark-part-b attempt 1	dblp-real-10k	FAILED	0.14
+F1 rerun scala213	dblp-real-10k	FAILED SAFELY	0.10
+B-real attempt 1	dblp-real-10k	FAILED	0.25
+A-real spark-part-b attempt 2	dblp-real-10k	COMPLETED	0.12
+B-real attempt 2	dblp-real-10k	COMPLETED	0.61
+P16 spark-part-b real pairs (phase 16 step 2)	dblp-real-10k	COMPLETED	0.12
+D, F3, F3b, F4 (fixture API)	fixture	COMPLETED	cents (not measured)

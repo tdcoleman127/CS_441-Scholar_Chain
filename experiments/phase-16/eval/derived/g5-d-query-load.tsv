@@ -1,0 +1,6 @@
+# source experiments/phase-15/plots/d-query-load.tsv (make-plots --check REPRODUCED)
+clients	count	throughput_rps	throughput_2xx_rps	status_2xx	status_429	rate_429	status_5xx	transport_errors	latency_2xx_p50_ms	latency_2xx_p95_ms	latency_2xx_p99_ms	latency_2xx_max_ms
+1	709	5.908	2.000	240	469	0.6615	0	0	90.713	101.626	113.471	128.441
+3	1548	12.900	2.000	240	1308	0.8450	0	0	106.850	173.143	266.671	325.601
+5	3235	26.958	2.000	240	2995	0.9258	0	0	95.264	142.895	202.648	259.508
+10	5781	48.175	2.008	241	5540	0.9583	0	0	125.712	148.295	509.357	1092.379

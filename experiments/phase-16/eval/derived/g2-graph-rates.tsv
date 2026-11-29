@@ -1,0 +1,14 @@
+# G2 sources: reports/deployments/phase-15/A-real-spark-part-a-attempt1-evidence/am-stdout-PART-lines-redacted.txt; reports/deployments/phase-16/P16-spark-part-b-real-pairs-evidence/am-stdout-PART-lines-redacted.txt; experiments/phase-16/eval/raw/g2-provenance-audit.txt
+measure	numerator	denominator	rate	source
+edge referential integrity failures (dangling endpoint)	0	36594	0.000000	EMR invariant edge-dangling-endpoint
+edge dangling endpoint (independent audit, all rows)	0	36594	0.000000	raw/g2-provenance-audit.txt
+authored rows with dangling researcher or work	0	28414	0.000000	EMR invariants authored-dangling-*
+ER accepted mention links dangling	1	30207	0.000033	EMR count
+duplicate edges (pair)	0	36594	0.000000	audit; EMR invariant edge-duplicate-pair=0
+duplicate edges (id)	0	36594	0.000000	audit; EMR invariant edge-duplicate-id=0
+duplicate author-paper mentions in input	0	28414	0.000000	EMR count
+orphan researchers (no coauthor edge in window)	795	23150	0.034341	audit; EMR singletonResearchers=795
+edges with no supporting work	0	36594	0.000000	audit
+edge-support rate (edges whose supporting-work count equals jointPublicationCount)	36594	36594	1.000000	audit; EMR edge-support-missing-work=0
+edges with complete provenance (datasets, Hadoop run IDs, Part A run ID, record ID)	36594	36594	see checks	audit
+supporting works outside the input-set venue prefixes	0	36594	0.000000	audit

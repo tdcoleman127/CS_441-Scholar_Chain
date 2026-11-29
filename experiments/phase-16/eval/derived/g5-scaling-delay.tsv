@@ -1,0 +1,4 @@
+# scale-out delay: from pressure onset (inside the first 5-min ContainerPending>0 bucket) to the first sample with one more running core node; scale-in delay: from the end of the last work step to the sample showing one fewer. Sources: experiments/phase-15/plots/b-timeline-*.tsv
+run	pressure_bucket_start	scale_out_after	scale_out_by	scale_out_delay_s_bounds	work_end	scale_in_after	scale_in_by	scale_in_delay_s_bounds
+B sample-v1 attempt 1	2026-11-26T21:15:00Z	2026-11-26T21:22:40Z	2026-11-26T21:23:56Z	[160, 536]	2026-11-26T21:27:42Z	2026-11-26T21:29:40Z	2026-11-26T21:31:19Z	[118, 217]
+B-real attempt 2	2026-11-28T08:05:00Z	2026-11-28T08:12:18Z	2026-11-28T08:14:18Z	[138, 558]	2026-11-28T08:26:54Z	2026-11-28T08:30:07Z	2026-11-28T08:32:21Z	[193, 327]

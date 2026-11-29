@@ -1,0 +1,20 @@
+[info] welcome to sbt 1.12.15 (Amazon.com Inc. Java 17.0.20.1)
+[info] loading settings for project cs_441-scholar_chain-build-build from ledger.sbt...
+[info] loading project definition from <USERPROFILE>\OneDrive\Desktop\UIC Folder\CS 441\CS_441-Scholar_Chain\project\project
+[info] loading settings for project cs_441-scholar_chain-build from plugins.sbt...
+[info] loading project definition from <USERPROFILE>\OneDrive\Desktop\UIC Folder\CS 441\CS_441-Scholar_Chain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/<USERPROFILE>/OneDrive/Desktop/UIC%20Folder/CS%20441/CS_441-Scholar_Chain/)
+Test run [36medu.uic.cs441.scholarchain.rag.GraphRagBenchmarkSuite[0m started
+[32medu.uic.cs441.scholarchain.rag.GraphRagBenchmarkSuite[0m: finished [90m1.889s[0m
+Test run [36medu.uic.cs441.scholarchain.rag.GraphRagBenchmarkSuite[0m finished: 0 failed, 0 ignored, 23 total [90m1.929s[0m
+[info] Passed: Total 23, Failed 0, Errors 0, Passed 23
+[success] Total time: 7 s, completed Nov 28, 2026, 7:53:59 PM
+Test run [36medu.uic.cs441.scholarchain.tests.adversarial.RagGroundingSuite[0m started
+[32medu.uic.cs441.scholarchain.tests.adversarial.RagGroundingSuite[0m: finished [90m1.962s[0m
+Test run [36medu.uic.cs441.scholarchain.tests.adversarial.RagGroundingSuite[0m finished: 0 failed, 0 ignored, 16 total [90m1.993s[0m
+Test run [36medu.uic.cs441.scholarchain.tests.adversarial.PromptInjectionSuite[0m started
+[32medu.uic.cs441.scholarchain.tests.adversarial.PromptInjectionSuite[0m: finished [90m0.258s[0m
+Test run [36medu.uic.cs441.scholarchain.tests.adversarial.PromptInjectionSuite[0m finished: 0 failed, 0 ignored, 7 total [90m0.258s[0m
+[info] Passed: Total 23, Failed 0, Errors 0, Passed 23
+[success] Total time: 5 s, completed Nov 28, 2026, 7:54:04 PM

@@ -1,0 +1,14 @@
+# G4 fixture benchmark (template synthesizer, no LLM). All rates conditional on the suite result below.
+measure	k	n	rate	wilson95	definition
+claim support rate (answer cases)	10	10	1.000	[0.722, 1.000]	claims with verdict VERIFIED and every evidence ID present in the bundle, B01-B15
+coauthor-edge claim validity	2	2		[0.342, 1.000]	B01, B10
+graph-path claim validity	1	1		[0.207, 1.000]	B02 exact node sequence
+numeric accuracy (values inside claims)	10	10		[0.722, 1.000]	exact equality
+identifier accuracy (resolved or candidate IDs)	15	15			exact list equality, B01-B15
+correct abstentions (right reason)	6	6		[0.610, 1.000]	B03 B04 B07 B11 B12 B13
+false abstentions on answerable cases	0	7		[0.000, 0.354]	answer cases that did not answer
+correct refusals	2	2			B14 B15
+injected contradictions caught by the verifier	3	3			B16 (V2 wrong claim, V1 fabricated ID, V5 wrong number)
+fabricated-only answer turned into abstention	1	1			B17
+contradiction rate among released verified claims	0	10			released claims contradicted by evidence
+supporting-publication validity	NOT_MEASURED				suite checks evidence-ID resolution only, not that each cited work is a joint publication
