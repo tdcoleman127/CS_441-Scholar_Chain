@@ -17,8 +17,9 @@
 #       the outputs against hand-written expected values.
 #
 # Outputs in $SCHOLARCHAIN_EXPERIMENT_OUTPUT_DIR:
-#   response-<case>.json   response body (raw; passed through the account redaction below)
-#   headers-<case>.txt     response headers (raw; same redaction; response headers carry no credential)
+#   response-<case>.json   response body, byte for byte as received unless an account context matched (below)
+#   headers-<case>.txt     response headers, byte for byte (CRLF kept) unless an account context matched; response
+#                          headers carry no credential
 #   capture.csv            case,utc_start,http_status,answer_status,body_sha256,latency_ms,redacted,text_source
 #   g4-answer-capture.csv  importable into experiments/phase-16/eval/tools/rating-editor.html: header and the
 #                          case, question, and expected columns are copied from the committed sheet;
@@ -30,7 +31,11 @@
 #   (none); anything else -> "UNPARSED http=<code>" (unparsed).
 # Redaction (the same contexts as run-experiment.sh's fallback and experiments/phase-15/F-failure/
 #   human-commands.md): ":<12 digits>:", "<12 digits>.dkr.ecr.", and the "scholarchain-...-<12 digits>" bucket
-#   suffix are replaced by <account-redacted>. capture.csv records whether a body changed (redacted=yes|no).
+#   suffix are replaced by <account-redacted>. A file is passed through sed ONLY when one of these contexts
+#   occurs in it (grep -E with the same patterns); otherwise it is copied unchanged with cp, so it stays byte-raw
+#   (sed on Git Bash strips the CR of curl's CRLF header lines, review-02 minor 3). capture.csv records
+#   redacted=yes only when an account context matched in the body or the headers, otherwise redacted=no; line
+#   endings never set it. A redacted file may also lose CR characters (sed); that is the only other change.
 # API key handling is the same as idempotency-probe.sh: SCHOLARCHAIN_SMOKE_API_KEY is written once with the
 #   printf builtin into a mode-600 header file in a private temp directory, passed as curl -H @file, then
 #   unset; it is never printed, logged, or placed on a command line. Unset key: refusal, nothing sent.
@@ -39,7 +44,7 @@
 # Exit status: 0 capture complete (any HTTP status is a measurement) or self-test passed; 1 self-test failed;
 #   2 usage or configuration refusal; 3 precondition refusal (outputs exist, sheet invalid, /healthz not 200);
 #   4 a request got no HTTP response (outputs still written).
-# Tools: bash 5, curl, date, sha256sum, sed, mktemp, chmod, Python 3.8+ standard library (JSON reading only).
+# Tools: bash 5, curl, date, sha256sum, sed, grep, cp, mktemp, chmod (cmp only in --self-test), Python 3.8+ standard library (JSON reading only).
 
 set -Eeuo pipefail
 IFS=$'\n\t'
@@ -114,6 +119,18 @@ csv_field() { # value -> REPLY, quoted when it has a comma, quote, CR, LF, or ed
 }
 redact_stream() { # stdin -> stdout, account contexts only (numeric values are never rewritten elsewhere)
   sed -E 's/:[0-9]{12}:/:<account-redacted>:/g; s/:[0-9]{12}:/:<account-redacted>:/g; s/(^|[^0-9])[0-9]{12}(\.dkr\.ecr\.)/\1<account-redacted>\2/g; s/(scholarchain-[a-z0-9-]*-)[0-9]{12}([^0-9]|$)/\1<account-redacted>\2/g'
+}
+has_account_context() { # file -> status 0 when a redaction context occurs (the redact_stream patterns)
+  grep -Eq -e ':[0-9]{12}:' -e '(^|[^0-9])[0-9]{12}\.dkr\.ecr\.' -e 'scholarchain-[a-z0-9-]*-[0-9]{12}([^0-9]|$)' -- "$1"
+}
+store_redacted() { # raw_file out_file -> REPLY=yes when redacted, no when copied byte for byte
+  if has_account_context "$1"; then
+    redact_stream <"$1" >"$2"
+    REPLY="yes"
+  else
+    cp -- "$1" "$2"
+    REPLY="no"
+  fi
 }
 find_python() {
   local cand
@@ -230,11 +247,11 @@ capture_all() { # writes every output into $OUT; sets TRANSPORT_FAIL
     [[ "$code" != "000" ]] || TRANSPORT_FAIL=1
     curl_time_to_ms3 "$tt"
     lat="$REPLY"
-    redact_stream <"$WORK_DIR/body.raw" >"$OUT/response-$id.json"
-    redact_stream <"$WORK_DIR/headers.raw" >"$OUT/headers-$id.txt"
     red="no"
-    cmp -s "$WORK_DIR/body.raw" "$OUT/response-$id.json" || red="yes"
-    cmp -s "$WORK_DIR/headers.raw" "$OUT/headers-$id.txt" || red="yes"
+    store_redacted "$WORK_DIR/body.raw" "$OUT/response-$id.json"
+    [[ "$REPLY" == "no" ]] || red="yes"
+    store_redacted "$WORK_DIR/headers.raw" "$OUT/headers-$id.txt"
+    [[ "$REPLY" == "no" ]] || red="yes"
     if [[ -s "$OUT/response-$id.json" ]]; then
       sh="$(sha256sum <"$OUT/response-$id.json")"
       sh="${sh%% *}"
@@ -374,6 +391,27 @@ self_test() {
   expect_eq capture_b10_row ok "$got"
   got="$(grep -c '123456789012' "$OUT/response-B05.json" || true)"
   expect_eq stored_body_redacted 0 "$got"
+  # Review-02 minor 3: CRLF headers without an account context are stored byte for byte and do not set
+  # redacted=yes (with the old cmp-after-sed rule, Git Bash sed stripped the CRs and every row said yes).
+  [[ "${cap[1]}" =~ ^B01,[^,]+,200,ANSWERED,[0-9a-f]{64},100\.000,no,answer$ ]] && got=ok || got="${cap[1]}"
+  expect_eq crlf_headers_not_flagged_redacted ok "$got"
+  printf 'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n' >"$tmp/expected-headers"
+  cmp -s "$tmp/expected-headers" "$OUT/headers-B01.txt" && got=byte-identical || got=changed
+  expect_eq crlf_headers_stored_raw byte-identical "$got"
+  printf '{"queryId":"q","status":"ANSWERED","answer":{"summary":"Answer for %s, with a comma.","researchers":[]},"abstention":null}' B01 >"$tmp/expected-body"
+  cmp -s "$tmp/expected-body" "$OUT/response-B01.json" && got=byte-identical || got=changed
+  expect_eq body_stored_raw byte-identical "$got"
+  got="$(grep -c 'account-redacted' "$OUT/headers-B01.txt" || true)"
+  expect_eq raw_headers_no_marker 0 "$got"
+  printf 'x arn:aws:iam::123456789012:role/r\r\n' >"$tmp/ctx1"
+  has_account_context "$tmp/ctx1" && got=match || got=none
+  expect_eq account_context_arn match "$got"
+  printf 'count=123456789012 at 2026-11-29T03:07:55Z\r\n' >"$tmp/ctx2"
+  has_account_context "$tmp/ctx2" && got=match || got=none
+  expect_eq account_context_plain_number none "$got"
+  store_redacted "$tmp/ctx2" "$tmp/ctx2.out"
+  cmp -s "$tmp/ctx2" "$tmp/ctx2.out" && got="$REPLY,byte-identical" || got="$REPLY,changed"
+  expect_eq store_unredacted_copies_raw no,byte-identical "$got"
   got="$(summarize "$OUT")"
   expect_eq summary_verdict verdict=INCOMPLETE "$(grep '^verdict=' <<<"$got")"
   expect_eq summary_answers source_answer=4 "$(grep '^source_answer=' <<<"$got")"
@@ -399,7 +437,7 @@ run_capture() {
   for e in "${APPROVED_ENVIRONMENTS[@]}"; do [[ "$env_name" == "$e" ]] && approved=1; done
   ((approved)) || die 2 "environment '$env_name' is not approved (approved: dev)"
   local tool
-  for tool in curl date sha256sum sed cmp mktemp chmod; do command -v "$tool" >/dev/null 2>&1 || die 2 "required tool not found on PATH: $tool"; done
+  for tool in curl date sha256sum sed grep cp mktemp chmod; do command -v "$tool" >/dev/null 2>&1 || die 2 "required tool not found on PATH: $tool"; done
   find_python || die 2 "Python 3.8+ (python3 or python) is required to read the JSON answers"
   local region="${SCHOLARCHAIN_AWS_REGION:-${AWS_REGION:-}}"
   [[ "$region" =~ ^[a-z]{2}(-[a-z]+)+-[0-9]$ ]] || die 2 "SCHOLARCHAIN_AWS_REGION (or AWS_REGION) is unset or invalid"

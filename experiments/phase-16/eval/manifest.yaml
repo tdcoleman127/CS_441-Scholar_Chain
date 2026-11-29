@@ -52,3 +52,24 @@ derivation: >-
   "python -I -B experiments/phase-16/eval/tools/derive.py [--check]" writes derived/ (21 files after step 4c: g3-retrieval-long.tsv and g3-retrieval-wide.tsv added; the 19 earlier files unchanged)
 not_run:
   - human rating (sheet and tools/rating-editor.html prepared; human-commands.md)
+human_inputs:
+  # Appended in Phase 17 step 1 (2026-11-29T06:00:55Z). Human-entered files are not machine-collected raw
+  # results, so they are indexed in their own checksum file, not in raw/SHA256SUMS (raw/ stays unchanged).
+  checksum_file: experiments/phase-16/eval/human-inputs.SHA256SUMS
+  entries:
+    - file: experiments/phase-16/eval/g4-human-ratings-v1-filled.csv
+      sha256: 38b11c8465496dedd67f9ce2822f43f441fdc57ec1cbba8df87b88ba60f12c9f
+      recorded_utc: 2026-11-29T06:00:55Z
+      source: human rating through tools/rating-editor.html (committed in b281cdf); header equals g4-human-rating-sheet-v1.csv
+      supersedes: the not_run entry "human rating" above (the rating now exists)
+known_issues:
+  # Appended in Phase 17 step 1 (2026-11-29T06:00:55Z).
+  - run: experiments/results/p16-g4-answer-capture/p16-g4-answer-capture-20261129T030752Z-3a0614bff2c8 (sealed; not modified)
+    issue: >-
+      capture.csv says redacted=yes on all 10 rows, but no account context was redacted. The old rule compared
+      files after sed, and sed on Git Bash strips the CR of curl's CRLF header lines (review-02 minor 3). The stored
+      headers-*.txt therefore have LF line endings and are not byte-raw. The bodies are unchanged: each
+      response-*.json is exactly as long as its Content-Length header (all 10 match, for example B01 3349,
+      B03 406, B12 424), and a replacement would have changed the length (12 digits become <account-redacted>,
+      18 characters). No body or header contains <account-redacted>.
+    fix: load-tests/answer-capture.sh now runs sed only when an account context matches; self-test checks 41 (3 new checks fail on the old rule)

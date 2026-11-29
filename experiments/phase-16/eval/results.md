@@ -38,6 +38,21 @@ Failed or superseded runs: none failed. R3 and R5 each ran once before a rule wa
 prefixes; work-order exclusion). Those first outputs were replaced before the freeze. No raw file
 changed after SHA256SUMS.
 
+Known issue, G4 answer capture (recorded in Phase 17 step 1; the sealed run is not modified):
+`experiments/results/p16-g4-answer-capture/p16-g4-answer-capture-20261129T030752Z-3a0614bff2c8/capture.csv`
+reports `redacted=yes` on all 10 rows, but no body was redacted. The flag came from line-ending
+normalisation. The old rule compared each file after sed, and sed on Git Bash strips the CR of
+curl's CRLF header lines (review-02 minor 3). So the stored `headers-*.txt` have LF endings and are not
+byte-raw. Evidence that the bodies are unchanged:
+- every `response-*.json` is exactly as long as its `Content-Length` header (10 of 10; for example B01
+  3349, B03 406, B12 424 bytes);
+- a redaction would change the length, because 12 digits become the 18-character `<account-redacted>`;
+- no response or header file contains `<account-redacted>`.
+
+Fixed in `load-tests/answer-capture.sh`: sed now runs only when an account context matches. Self-test:
+41 checks; the 3 new ones fail on the old rule. Human ratings: `g4-human-ratings-v1-filled.csv`, sha256
+in `human-inputs.SHA256SUMS` (kept out of raw/ because it is human-entered).
+
 ## Part 2: interpretation and threats to validity
 
 - G1: the policy is precise but conservative. Half the gold pairs stay unresolved, and all
