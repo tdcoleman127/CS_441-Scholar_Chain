@@ -170,9 +170,12 @@ readonly SPARK_MAX_PATH_DEPTH=4
 # Phase 15 A-real fix: 20 rounds failed on dblp-real-10k ("k-core peeling did not finish within 20
 # rounds"). KCore.run spends one round per removal wave at a threshold k plus one round per k jump
 # (every distinct coreness value), so it needs at least 2 rounds per distinct coreness value plus the
-# cascade depth. Coreness <= max degree (163 on dblp-real-10k). 200 covers that with margin and stays
-# bounded: at ~5-15 s per round (a few small Spark jobs) the worst case is ~17-50 min, and the state
-# machine's 3600 s step timeout is the wall-clock backstop. Feeds PartB configFingerprint (new run ID).
+# cascade depth. The cap does NOT cover the max-degree bound (163 on dblp-real-10k would need >= 326
+# rounds); it assumes the degeneracy (max coreness) stays well below 100. Observed on dblp-real-10k:
+# kcoreRounds 44, max coreness 12 (phase-15 A-real attempt 2 and phase-16 step 2 run reports). A graph
+# that exceeds 200 rounds fails loudly, it is not truncated. At ~5-15 s per round (a few small Spark
+# jobs) 200 rounds is ~17-50 min, and the state machine's 3600 s step timeout is the wall-clock
+# backstop. Feeds PartB configFingerprint (new run ID).
 readonly SPARK_KCORE_MAX_ROUNDS=200
 
 readonly DBLP_MAIN="edu.uic.cs441.scholarchain.hadoop.DblpPipelineMain"
