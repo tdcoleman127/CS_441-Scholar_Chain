@@ -463,7 +463,9 @@ matches its checksums.
 
 ### Missing data
 
-- `sbt clean check` from a clean clone (a Phase 17 gate).
+- `sbt clean check` from a clean clone (a Phase 17 gate). Resolved in Phase 17: the human's run at
+  `ca15304` passed, 793 tests, 0 failed, 2 skipped
+  ([clean-checkout-check.md](agent-runs/phase-17/clean-checkout-check.md)).
 
 ---
 

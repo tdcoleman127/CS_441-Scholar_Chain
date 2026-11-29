@@ -25,7 +25,7 @@ Values in angle brackets are placeholders that the human fills in before submiss
 |---|---|
 | Private repository URL | `<REPOSITORY URL>` |
 | Final tag and commit SHA | `<FINAL TAG>` at `<FINAL COMMIT SHA>`. The deployed runtime image is built from `0c827107c5a0d8271619b013f81e5e9fa47b896a` ([release manifest](reports/releases/phase-17-final/manifest.md), section 1) |
-| Final report | [reports/final-report.md](reports/final-report.md) (Phase 17 documentation pass B; not yet written when this README was written) |
+| Final report | [reports/final-report.md](reports/final-report.md) (Phase 17 documentation pass B) |
 | Demonstration video | `<DEMO VIDEO LINK>`; script: [docs/demo-script.md](docs/demo-script.md) |
 | Deployed application | dev ALB, fixture mode, while it stays up (the URL is in `terraform output -json runtime`, field `alb_base_url`). Last smoke test: PASSED, 9 of 9 ([smoke record](reports/deployments/phase-17/smoke-record-dev.md)) |
 | Release manifest | [reports/releases/phase-17-final/manifest.md](reports/releases/phase-17-final/manifest.md) and [addendum 01 (final smoke)](reports/releases/phase-17-final/manifest-addendum-01-smoke.md) |
@@ -317,7 +317,7 @@ equals `135c703`: the Phase 17 step 3 files were committed during this pass and 
 |---|---|---|
 | Format all Scala sources | `sbt fmt` | not replayed (it rewrites files); the format check runs inside `sbt check` |
 | Definition of done: format check, compile, Test/compile, every unit and contract test, marker | `sbt check` | replayed: exit 0; 8 test summaries, 160 + 73 + 70 + 93 + 63 + 191 + 83 + 60 = 793 tests, 0 failed, 0 errors, 2 skipped (in the 73-test summary); `[success] Total time: 370 s`; marker `sbt check: all tests passed at 2026-11-29T09:17:33.614006700Z`. Same count as the Phase 16 replay ([evaluation.md section 8](docs/evaluation.md#8-reproduction)) |
-| Clean build from a fresh clone | `sbt clean check` | Phase 17 final gate, owned by test-engineer. Not replayed by documentation-engineer; no result recorded at `135c703` |
+| Clean build from a fresh clone | `sbt clean check` | Phase 17 final gate. Run by the human in a clean clone at `ca15304` (`sbt -batch clean check`): `[success] Total time: 492 s`, 793 tests, 791 passed, 2 skipped, 0 failed, 0 errors, 0 `[error]` lines ([clean-checkout-check.md](docs/agent-runs/phase-17/clean-checkout-check.md)). Not replayed by documentation-engineer; test-engineer's official report follows separately |
 | Validate agents, hooks, settings, MCP, commands | `bash .claude/hooks/validate-agent-files.sh` | replayed: exit 0, 103 `PASS` lines, 0 `FAIL`, final line `RESULT: PASS` |
 | Non-cloud repository gate (validator, JSON, `bash -n`, datasets, Terraform fmt/validate/test, `sbt check`, tree unchanged) | `bash scripts/check.sh` | replayed as `bash scripts/check.sh --skip-sbt` (sbt check replayed separately above): steps 1-7 and 9 OK (validator, JSON, `bash -n`, datasets, `terraform fmt -check`, `terraform validate` for bootstrap and envs/dev, tree unchanged), step 8 SKIPPED; final line `RESULT status=INCOMPLETE git_sha=135c703... failed=none`, exit 3 (INCOMPLETE is the expected status when a step is skipped). The full run without flags was not replayed |
 | Dataset manifest, schemas, sample checksums | `bash datasets/scripts/validate-datasets.sh` | replayed: `RESULT PASS passed=382 failed=0 warnings=7` |
@@ -606,7 +606,8 @@ As a result:
   generation or embedding model was called (release manifest section 6). Criterion 9 is not met.
 - **DynamoDB holds no run or query state.** The 5 tables exist with an item-count estimate of 0
   (inventory section 5). Query and idempotency records are in memory per api task, and they did not
-  survive a task replacement (F3b, results-summary). This bears on criterion 6.
+  survive a task replacement (F3b, results-summary). Criterion 6 ("Operational state is stored in
+  DynamoDB") is not met in practice.
 - F5 (retry and dead-letter) was NOT RUN: no SQS adapter or worker exists.
 
 Other limitations and negative results:
@@ -643,7 +644,13 @@ Other limitations and negative results:
 - **Real-data path evidence is small:** 8 benchmark pairs (found 4, beyond depth 1, disconnected 2,
   endpoint missing 1). One accepted mention link dangles (1 of 30207).
 - **Explain was not observed live** (403 with the smoke key, by design).
-- **Costs are estimates** (about USD 4.02 itemized in Phase 16), not checked against billing.
+- **Costs are estimates, not a total.** Itemized: about USD 4.02 (Phase 15 EMR runs, NAT window 1,
+  and the Phase 16 Part B rerun, [g5-costs.tsv](experiments/phase-16/eval/derived/g5-costs.tsv)). Not
+  in that figure: NAT window 2, at most about USD 1.38 (at most 27.6 h at about USD 0.05/h until the
+  NAT was deleted at 2026-11-29T01:13:34Z; data processing not measured), and costs that no evidence
+  itemizes: ALB hours, 4 interface endpoints, the Fargate api task, Container Insights, S3, CloudWatch
+  logs, KMS, the secret, and ECR storage. Nothing was checked against billing
+  ([final report section 20](reports/final-report.md#20-cost-analysis)).
 - **Run IDs were filled after the runs**, and some node-level times are not in the committed raw files
   (results-summary limitations 14 and 21).
 - **Factory metrics are approximate** (regular-expression counts over condensed reports, [evaluation.md section 6](docs/evaluation.md#6-agentic-software-factory)).
@@ -666,8 +673,8 @@ Other limitations and negative results:
 |---|---|---|---|
 | D01 | Private Git repository | `<REPOSITORY URL>`, tag `<FINAL TAG>`, commit `<FINAL COMMIT SHA>` | placeholders for the human |
 | D02 | Agentic constitution | [CLAUDE.md](CLAUDE.md), [docs/agents.md](docs/agents.md), [.claude/agents/](.claude/agents/), [.claude/settings.json](.claude/settings.json), [.claude/hooks/](.claude/hooks/), [.claude/commands/](.claude/commands/), [.mcp.json](.mcp.json), version ledger [project/Versions.scala](project/Versions.scala), invocation: [agent catalog](#agent-catalog) | present; validator replayed (`RESULT: PASS`) |
-| D03 | Agent run evidence | [docs/agent-runs/](docs/agent-runs/) (phases 00-17: prompts, reports, reviews, repairs, `human-gate.md`, `commit.txt`; fast-track record for 05-09) | present; Phase 17 in progress |
-| D04 | Deterministic build | [build.sbt](build.sbt), [project/](project/), [.scalafmt.conf](.scalafmt.conf), `sbt check` | present; `sbt check` replayed (793 tests, 0 failed); `sbt clean check` from a fresh clone pending (test-engineer) |
+| D03 | Agent run evidence | [docs/agent-runs/](docs/agent-runs/) (phases 00-17: prompts, reports, reviews, repairs, `human-gate.md`, `commit.txt`; fast-track record for 05-09) | present; Phase 17 records are under [docs/agent-runs/phase-17/](docs/agent-runs/phase-17/prompt.md); the final review is pending |
+| D04 | Deterministic build | [build.sbt](build.sbt), [project/](project/), [.scalafmt.conf](.scalafmt.conf), `sbt check` | present; `sbt check` replayed (793 tests, 0 failed); `sbt -batch clean check` from a clean clone at `ca15304`: `[success]` in 492 s, 793 tests, 791 passed, 2 skipped, 0 failed, 0 errors ([clean-checkout-check.md](docs/agent-runs/phase-17/clean-checkout-check.md); the human's run) |
 | D05 | Dataset package | [datasets/dataset-manifest.yaml](datasets/dataset-manifest.yaml), [datasets/schemas/](datasets/schemas/), [datasets/samples/](datasets/samples/SHA256SUMS), [datasets/input-sets/](datasets/input-sets/dblp-real-10k.tsv), [datasets/scripts/](datasets/scripts/) | present; enrichment samples are synthetic |
 | D06 | Hadoop package | [modules/hadoop/](modules/hadoop/), [tests/contracts/.../hadoop](tests/contracts/src/test/scala/edu/uic/cs441/scholarchain/tests/hadoop/), [scripts/run-bounded-pipeline.sh](scripts/run-bounded-pipeline.sh), EMR records and counters in [reports/deployments/phase-15/](reports/deployments/phase-15/A-real-hadoop-attempt1.record) | present |
 | D07 | Entity-resolution package | [modules/entity-resolution/](modules/entity-resolution/), gold-set evaluation [evaluation.md section 1](docs/evaluation.md#1-entity-resolution) | present; LLM adjudication not exercised (n=0) |
@@ -681,7 +688,7 @@ Other limitations and negative results:
 | D15 | Experiment package | [experiments/phase-15/](experiments/phase-15/results-summary.md) (manifests, plots, tools), [experiments/results/](experiments/results/) (sealed runs), [load-tests/](load-tests/), [experiments/phase-16/](experiments/phase-16/eval/results.md) | present; C, live E, F5, B0 NOT RUN |
 | D16 | Evaluation package | [docs/evaluation.md](docs/evaluation.md), [docs/evaluation/factory.md](docs/evaluation/factory.md) | present; retrieval fixture only, answer quality partial |
 | D17 | Documentation package | this README, [architecture](docs/architecture.md), [data lineage](docs/data-lineage.md), [threat model](docs/threat-model.md), [service limits](docs/service-limits.md), [runbook](docs/runbook.md), [evaluation](docs/evaluation.md), [API reference](docs/api-reference.md), [demo script](docs/demo-script.md) | present |
-| D18 | Final report | [reports/final-report.md](reports/final-report.md) | pending: Phase 17 documentation pass B |
+| D18 | Final report | [reports/final-report.md](reports/final-report.md) | present (written 2026-11-29; pending the final review) |
 | D19 | Demonstration video | `<DEMO VIDEO LINK>` | pending: recorded by the human after the documentation pass ([script](docs/demo-script.md)) |
 | D20 | Cleanup evidence | before: [inventory-before-cleanup-dev.txt](docs/agent-runs/phase-17/inventory-before-cleanup-dev.txt), [cleanup-dryrun-dev.log](docs/agent-runs/phase-17/cleanup-dryrun-dev.log); after: `<AFTER-CLEANUP INVENTORY>` | partial: the after-cleanup inventory waits until grading is done and the archive location is approved |
 

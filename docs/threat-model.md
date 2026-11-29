@@ -5,8 +5,10 @@ against the Phase 15 to 17 evidence. Each control cites the file that implements
 here was read in source; whether it held under attack is the business of the tests named beside it,
 whose counts are in the test-engineer reports under `docs/agent-runs/phase-11/`. All of them ran inside
 documentation-engineer's 2026-11-29 replay of `sbt check` (793 tests, 0 failed, 2 skipped; README
-replay record). The Phase 17 `sbt clean check` from a fresh clone is test-engineer's gate. Residual
-risks are stated, not hidden.
+replay record), and again in the human's `sbt -batch clean check` from a clean clone at `ca15304`
+(`[success]` in 492 s, 793 tests, 791 passed, 2 skipped, 0 failed, 0 errors;
+[clean-checkout-check.md](agent-runs/phase-17/clean-checkout-check.md)). Residual risks are stated,
+not hidden.
 
 Deployed posture at `135c703`: the dev runtime runs in `fixture` mode, so the model-side and store-side
 paths below are not live (release manifest section 2). Infrastructure security scan: checkov 3.4.11,
@@ -96,7 +98,7 @@ endpoints and 0 duplicates in 36594 ([evaluation.md section 2](evaluation.md#2-g
 | ECS Exec disabled | `infra/terraform/modules/runtime/main.tf` (`enable_execute_command = false`) |
 
 Residual: Bash writes are not checked against the ownership map except for protected paths
-(`docs/agents.md` section 4, "Enforcement limits"; residuals RR-01 to RR-12). The deployment role is
+(`docs/agents.md` section 4, "Enforcement limits"; residuals RR-01 to RR-15, sections 7b and 9). The deployment role is
 trusted to an administrator SSO role (`docs/agent-runs/phase-14/human-gate.md`).
 
 Observed (Phase 17): a stray empty bucket from the 2026-11-09 IAM read-only test had been created by

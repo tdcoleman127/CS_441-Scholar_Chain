@@ -34,3 +34,10 @@ Risk: the account ID remains in git history; a HEAD fix does not remove it.
 - Finding 2: orchestrator redacted docs/agent-runs/phase-00-09-review.md:346 to `arn:aws:sts::<account>:...`
   (Edit tool; docs/agent-runs is orchestrator-assembled). `git grep -F` for the exact account ID in the working tree: 0.
   History not rewritten (human decision).
+- Findings 3, 4, 5 (docs), 6: documentation-engineer updated README.md (D03, D04, D18, line 28; criterion 6 "not met
+  in practice"; costs as estimates incl. NAT window 2 and non-itemized costs; known-issue line now names Phase 16
+  review-01 minors; deviations row cites the Phase 15 human-gate "Deadline extended by two days" entry, wording for
+  the human to confirm), reports/final-report.md section 15, docs/demo-script.md item 7, docs/threat-model.md header
+  and RR-01 to RR-15, docs/evaluation.md missing-data item. Agent observed `LINKCHECK files=12 links=463 broken=0
+  untracked=0` (anchors and git ls-files checked); 0 twelve-digit numbers, 0 emails.
+- Finding 1: human force-adds cleanup-dryrun-dev.log. Finding 5 (manifest part): deploy-engineer addendum.

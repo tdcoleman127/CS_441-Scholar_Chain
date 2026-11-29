@@ -298,8 +298,9 @@ Replays on 2026-11-29:
   status when a step is skipped.
 - Phase 15 plots regenerate byte for byte (`make-plots.sh --check`), and so do the 21 derived evaluation
   tables (`derive.py --check`).
-- `sbt clean check` from a fresh clone is test-engineer's Phase 17 gate. Its result was not available
-  when this report was written.
+- `sbt -batch clean check` from a clean clone at `ca15304` (the human's run, Phase 17 final gate):
+  `[success]` in 492 s, 793 tests, 791 passed, 2 skipped, 0 failed, 0 errors
+  ([clean-checkout-check.md](../docs/agent-runs/phase-17/clean-checkout-check.md)).
 - Sources: [README replay record](../README.md#replay-record); [evaluation.md section 7](../docs/evaluation.md#7-reproducibility).
 
 Release identity (commit, image digest, plan checksum, datasets, run IDs, versions, and jar checksums):

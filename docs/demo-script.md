@@ -104,8 +104,9 @@ Before recording:
 - Replayed 2026-11-29 in the working tree at `8c101ef`: exit 0; 8 test summaries,
   160 + 73 + 70 + 93 + 63 + 191 + 83 + 60 = 793 tests, 0 failed, 0 errors, 2 skipped;
   `[success] Total time: 370 s`.
-- `sbt clean check` from a fresh clone is a Phase 17 gate owned by test-engineer. Its result was not
-  available when this script was written.
+- Clean checkout (recorded evidence): the human ran `sbt -batch clean check` in a clean clone at
+  `ca15304`: `[success]` in 492 s, 793 tests, 791 passed, 2 skipped, 0 failed, 0 errors
+  ([clean-checkout-check.md](agent-runs/phase-17/clean-checkout-check.md)).
 - Status: live (replayed in the working tree).
 
 ### 8. A dataset manifest and actual source samples
