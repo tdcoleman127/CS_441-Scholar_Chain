@@ -1,0 +1,77 @@
+ScholarChain resource inventory BEFORE cleanup (Phase 17, step 2)
+Taken: 2026-11-29 (UTC), by infra-engineer, read-only AWS CLI, profile scholarchain-readonly
+(assumed-role/AWSReservedSSO_ScholarChainReadOnly_*), Region us-east-1. Account ID redacted as <acct>.
+Git HEAD at time of inventory: 1a165591d6792dd367b5c0f576783ce75c8377bc (tree clean under infra/terraform).
+Terraform: scripts/plan.sh dev -> "No changes." plan file
+  infra/terraform/envs/dev/plans/dev-1a165591d679-20261129T060416Z.tfplan
+  sha256 abca61af00f11ce6bbf5227bb7692eae33a8196f47c30c4217d38dbadd3cee86
+No secret values, key material, or Terraform state were read.
+
+1. EMR (ephemeral)
+   active clusters: 0
+   terminated clusters (history, no cost): 14
+   state machine scholarchain-dev-pipeline: RUNNING executions 0
+
+2. ECS
+   cluster scholarchain-dev
+   service scholarchain-dev-api     ACTIVE desired 1 running 1 (task definition scholarchain-dev-api:2)
+   service scholarchain-dev-worker  ACTIVE desired 0 running 0 (task definition scholarchain-dev-worker:2)
+   running tasks: 1
+   ACTIVE task-definition revisions: api 2, worker 2, embedding-ingestion 1, release-loader 0
+
+3. Load balancers and networking
+   ALB scholarchain-dev-api (application, internet-facing, active)
+   VPC scholarchain-dev-vpc 10.42.0.0/16 (plus the account default VPC 172.31.0.0/16, not project-owned)
+   subnets (project): 6 = public-us-east-1a/b, app-us-east-1a/b, data-us-east-1a/b (MapPublicIpOnLaunch false on all)
+   internet gateway: scholarchain-dev-igw
+   NAT gateways: 0
+   VPC endpoints: 6 = s3 (Gateway), dynamodb (Gateway), ecr.api, ecr.dkr, logs, secretsmanager (Interface, all available)
+   security groups (project): 8 = alb, api, worker, endpoints, neptune, emr-primary, emr-core, emr-service-access
+
+4. Neptune
+   DB clusters: 0 (enable_neptune off; the scholarchain-dev-neptune security group exists without a cluster)
+
+5. DynamoDB (all ACTIVE, deletion protection ON; ItemCount/size are the service's ~6-hourly estimate)
+   scholarchain-dev-artifact-registry   items 0 bytes 0
+   scholarchain-dev-entity-link-cache   items 0 bytes 0
+   scholarchain-dev-evidence-bundle     items 0 bytes 0
+   scholarchain-dev-query-session       items 0 bytes 0
+   scholarchain-dev-run-ledger          items 0 bytes 0
+
+6. S3 Vectors
+   vector bucket: scholarchain-dev-vectors
+   indexes (5): scholarchain-dev-collaboration-community-v1, scholarchain-dev-collaboration-path-v1,
+     scholarchain-dev-paper-abstract-v1, scholarchain-dev-researcher-profile-v1,
+     scholarchain-dev-topic-institution-summary-v1
+
+7. OpenSearch
+   managed domains: 0; serverless collections: 0 (not implemented)
+
+8. ECR
+   repository scholarchain-dev-services (tag mutability IMMUTABLE)
+   image manifests: 6 = 2 tagged + 4 untagged (platform/attestation manifests of the two pushes)
+     tag ef95a6b5d14a3e911420c5b37112d7a73a2eaf37 pushed 2026-11-24T01:32 -06:00 (~162 MB)
+     tag 0c827107c5a0d8271619b013f81e5e9fa47b896a pushed 2026-11-24T19:55 -06:00 (~162 MB)
+
+9. S3 buckets (objects / bytes per top-level prefix; current versions only)
+   scholarchain-dev-raw-<acct>        versioning Enabled   total 0 objects
+   scholarchain-dev-samples-<acct>    versioning Enabled   samples/        8 objects       4,886,939 B
+   scholarchain-dev-curated-<acct>    versioning Enabled   artifacts/      3 objects      21,723,222 B
+                                                           bounded-smoke/ 1,153 objects 1,777,321,255 B
+                                                           total      1,156 objects 1,799,044,477 B
+   scholarchain-dev-artifacts-<acct>  versioning Enabled   artifacts/     22 objects     583,830,870 B
+   scholarchain-dev-logs-<acct>       versioning not enabled  logs/   13,225 objects      58,795,953 B
+   scholarchain-ro-test-12345         NOT in Terraform; empty; no tags; created 2026-11-09T06:25:39Z
+                                      (name matches the phase-00-09 read-only-profile IAM write test; see RISKS)
+   GRADING EVIDENCE candidates: curated/bounded-smoke/ (pipeline outputs), artifacts/artifacts/ (jars, run
+   manifests), logs/logs/ (EMR and ALB logs). Archive before any terraform destroy with data_cleanup_mode=true.
+
+10. Terraform state backend (names only; state never read)
+   S3 bucket scholarchain-tfstate-<acct>-us-east-1 (created by infra/terraform/bootstrap; prevent_destroy = true;
+     locking by S3 lockfile, no DynamoDB lock table)
+   bootstrap root keeps a local state file in infra/terraform/bootstrap (not read)
+
+11. KMS and Secrets Manager (metadata only)
+   KMS customer-managed key alias/scholarchain-dev-data: Enabled, SYMMETRIC_DEFAULT, single-Region (ARN redacted)
+   KMS keys visible in the Region: 3 total (the other 2 are not project-aliased)
+   secret scholarchain/dev/api-key-digests: not scheduled for deletion, rotation not enabled (ARN redacted; value not read)
