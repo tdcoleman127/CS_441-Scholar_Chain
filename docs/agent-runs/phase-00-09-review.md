@@ -343,7 +343,7 @@ The human ratified D1-D7, applied `amd-awsmcp-r1.patch`, committed `49275eb`, an
     - a 65,536-byte aws-mcp input (R3-LENCAP).
   - ALLOWED: call_aws `aws sts get-caller-identity`, `search_documentation`, `list_regions`.
 - **CRITICAL: the profile is misconfigured.**
-  - `aws sts get-caller-identity --profile scholarchain-readonly`, a read-only call through the guarded CLI, returned `arn:aws:sts::472723939340:assumed-role/AWSReservedSSO_ScholarChainAdmin_.../tc`.
+  - `aws sts get-caller-identity --profile scholarchain-readonly`, a read-only call through the guarded CLI, returned `arn:aws:sts::<account>:assumed-role/AWSReservedSSO_ScholarChainAdmin_.../tc`.
   - The profile named `scholarchain-readonly` signs in with the **Admin** permission set, not ScholarChainReadOnly. The `aws-mcp` proxy and the agents' CLI fallback therefore run with AdministratorAccess, and the IAM layer that docs/agents.md §9 names as the primary control is missing.
   - Current exposure is contained: `aws-mcp` offers no API tools, and the guard allows only read-only `aws` commands in Bash. But this violates the ratified §9 trust boundary.
   - The orchestrator makes no further AWS account calls until it is fixed.

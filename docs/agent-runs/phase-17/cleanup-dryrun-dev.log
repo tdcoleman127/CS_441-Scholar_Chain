@@ -1,0 +1,35 @@
+[cleanup] INVENTORY before BEGIN (region=us-east-1 env=dev)
+[cleanup] INVENTORY before dynamodb-table scholarchain-dev-artifact-registry status/items/deletion_protection=ACTIVE 0 True
+[cleanup] INVENTORY before dynamodb-table scholarchain-dev-entity-link-cache status/items/deletion_protection=ACTIVE 0 True
+[cleanup] INVENTORY before dynamodb-table scholarchain-dev-evidence-bundle status/items/deletion_protection=ACTIVE 0 True
+[cleanup] INVENTORY before dynamodb-table scholarchain-dev-query-session status/items/deletion_protection=ACTIVE 0 True
+[cleanup] INVENTORY before dynamodb-table scholarchain-dev-run-ledger status/items/deletion_protection=ACTIVE 0 True
+[cleanup] INVENTORY before vector-bucket scholarchain-dev-vectors
+[cleanup] INVENTORY before vector-index scholarchain-dev-vectors/scholarchain-dev-collaboration-community-v1
+[cleanup] INVENTORY before vector-index scholarchain-dev-vectors/scholarchain-dev-collaboration-path-v1
+[cleanup] INVENTORY before vector-index scholarchain-dev-vectors/scholarchain-dev-paper-abstract-v1
+[cleanup] INVENTORY before vector-index scholarchain-dev-vectors/scholarchain-dev-researcher-profile-v1
+[cleanup] INVENTORY before vector-index scholarchain-dev-vectors/scholarchain-dev-topic-institution-summary-v1
+[cleanup] INVENTORY before ecr-repository scholarchain-dev-services images=6
+[cleanup] INVENTORY before ecr-image None	sha256:36599d9f0260ca603e72187b0ae8a627c840680fc341bb885cf463506c0baf53	2026-11-24T19:55:12.344000-06:00
+[cleanup] INVENTORY before ecr-image None	sha256:827c31f834eb92fdd3d2c860f29ae1d2fc3e43d38fa423a1804973ea34714b3c	2026-11-24T01:32:05.806000-06:00
+[cleanup] INVENTORY before ecr-image None	sha256:49a1d173fbe3804b97b1d19b28cafa5d414f8d7c6434cf6b8e7a3bbf76d42db9	2026-11-24T19:55:12.364000-06:00
+[cleanup] INVENTORY before ecr-image None	sha256:76c580970b577e6ca5d6103eb920820362b93ea62fd1ee1fbab3a34b842f4c62	2026-11-24T01:32:05.803000-06:00
+[cleanup] INVENTORY before ecr-image ef95a6b5d14a3e911420c5b37112d7a73a2eaf37	sha256:b317ca1a39634ca114b73daa47d4b97057bbed4f1ee50885ea2a7c207482b6a9	2026-11-24T01:32:06.098000-06:00
+[cleanup] INVENTORY before ecr-image 0c827107c5a0d8271619b013f81e5e9fa47b896a	sha256:12049aababb263f53bffaae3eaa7d271cae18a15ce3c85fe7a94d2bfd8db94a2	2026-11-24T19:55:12.708000-06:00
+[cleanup] INVENTORY before running-pipeline-executions none
+[cleanup] INVENTORY before s3-bucket scholarchain-dev-raw-<account> objects(first 1000)=0
+[cleanup] INVENTORY before s3-bucket scholarchain-dev-samples-<account> objects(first 1000)=8
+[cleanup] INVENTORY before s3-bucket scholarchain-dev-curated-<account> objects(first 1000)=1000
+0
+[cleanup] INVENTORY before s3-bucket scholarchain-dev-artifacts-<account> objects(first 1000)=22
+[cleanup] INVENTORY before s3-bucket scholarchain-dev-logs-<account> objects(first 1000)=1000
+0
+[cleanup] INVENTORY before ecs-service scholarchain-dev-api status/desired/running=ACTIVE 1 1
+[cleanup] INVENTORY before ecs-service scholarchain-dev-worker status/desired/running=ACTIVE 0 0
+[cleanup] INVENTORY before ecs-task-definition-family scholarchain-dev-api active_revisions=2
+[cleanup] INVENTORY before ecs-task-definition-family scholarchain-dev-worker active_revisions=2
+[cleanup] INVENTORY before ecs-task-definition-family scholarchain-dev-embedding-ingestion active_revisions=1
+[cleanup] INVENTORY before ecs-task-definition-family scholarchain-dev-release-loader active_revisions=0
+[cleanup] INVENTORY before END
+[cleanup] RESULT mode=list nothing deleted. To delete: scripts/cleanup.sh dev --execute (human only)
