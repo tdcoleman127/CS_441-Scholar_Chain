@@ -1,0 +1,10 @@
+schema=scholarchain-answer-capture-summary/v1
+derivation=load-tests/answer-capture.sh summarize (from capture.csv only)
+rows=10 expected=10
+http_200=10
+source_answer=6
+source_abstention=4
+source_error=0
+source_none=0
+source_unparsed=0
+verdict=COMPLETE

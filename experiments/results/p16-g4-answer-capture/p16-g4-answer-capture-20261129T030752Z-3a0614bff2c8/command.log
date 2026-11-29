@@ -1,0 +1,23 @@
+[answer-capture] ENV environment=dev region=us-east-1 base_url=http://scholarchain-dev-api-1482942421.us-east-1.elb.amazonaws.com api_key=(set, not printed) cases=10 spacing_s=1.0
+[answer-capture] PREFLIGHT healthz=200
+[answer-capture] REQUEST case=B01 status=200 answer_status=ANSWERED source=answer redacted=yes latency_ms=174.416
+[answer-capture] REQUEST case=B02 status=200 answer_status=ANSWERED source=answer redacted=yes latency_ms=332.426
+[answer-capture] REQUEST case=B03 status=200 answer_status=ABSTAINED source=abstention redacted=yes latency_ms=120.861
+[answer-capture] REQUEST case=B05 status=200 answer_status=ANSWERED source=answer redacted=yes latency_ms=382.902
+[answer-capture] REQUEST case=B06 status=200 answer_status=ANSWERED source=answer redacted=yes latency_ms=137.411
+[answer-capture] REQUEST case=B07 status=200 answer_status=ABSTAINED source=abstention redacted=yes latency_ms=266.269
+[answer-capture] REQUEST case=B08 status=200 answer_status=ANSWERED source=answer redacted=yes latency_ms=223.788
+[answer-capture] REQUEST case=B09 status=200 answer_status=ANSWERED source=answer redacted=yes latency_ms=150.338
+[answer-capture] REQUEST case=B10 status=200 answer_status=ABSTAINED source=abstention redacted=yes latency_ms=213.274
+[answer-capture] REQUEST case=B12 status=200 answer_status=ABSTAINED source=abstention redacted=yes latency_ms=271.058
+[answer-capture] SUMMARY schema=scholarchain-answer-capture-summary/v1
+[answer-capture] SUMMARY derivation=load-tests/answer-capture.sh summarize (from capture.csv only)
+[answer-capture] SUMMARY rows=10 expected=10
+[answer-capture] SUMMARY http_200=10
+[answer-capture] SUMMARY source_answer=6
+[answer-capture] SUMMARY source_abstention=4
+[answer-capture] SUMMARY source_error=0
+[answer-capture] SUMMARY source_none=0
+[answer-capture] SUMMARY source_unparsed=0
+[answer-capture] SUMMARY verdict=COMPLETE
+[answer-capture] RESULT status=COMPLETED
