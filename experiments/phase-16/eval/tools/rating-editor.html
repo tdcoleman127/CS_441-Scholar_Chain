@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>ScholarChain Phase 16 - answer rating editor (g4-human-rating-sheet-v1)</title>
+<!--
+  Owner: experiment-engineer. One self-contained file: no external scripts, fonts, or network
+  (the Content-Security-Policy above blocks all of them). Open it from file://.
+  Schema: identical to experiments/phase-16/eval/g4-human-rating-sheet-v1.csv (header below).
+  Export writes g4-human-ratings-v1-filled.csv; save it as
+  experiments/phase-16/eval/g4-human-ratings-v1-filled.csv.
+-->
+<style>
+  body { font-family: system-ui, Segoe UI, Arial, sans-serif; margin: 0 auto; max-width: 980px; padding: 16px; color: #1b1b1b; }
+  h1 { font-size: 1.3em; margin: 0 0 8px; }
+  .rubric { background: #f4f6f8; border: 1px solid #d0d7de; padding: 10px 14px; border-radius: 6px; font-size: 0.92em; }
+  .bar { position: sticky; top: 0; background: #fff; padding: 8px 0; border-bottom: 1px solid #d0d7de; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; z-index: 2; }
+  .bar button, .bar label.btn { padding: 6px 12px; border: 1px solid #8c959f; background: #f6f8fa; border-radius: 6px; cursor: pointer; font-size: 0.95em; }
+  .progress { font-weight: 600; }
+  .status { color: #57606a; font-size: 0.88em; }
+  .case { border: 1px solid #d0d7de; border-radius: 6px; padding: 12px 14px; margin: 14px 0; }
+  .case.done { border-color: #2da44e; }
+  .case h2 { font-size: 1.05em; margin: 0 0 6px; }
+  .label { font-weight: 600; font-size: 0.85em; color: #57606a; margin-top: 8px; }
+  .expected { background: #fff8c5; padding: 4px 8px; border-radius: 4px; }
+  textarea { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.93em; }
+  textarea.answer { min-height: 70px; }
+  .src { font-size: 0.8em; color: #57606a; }
+  .missing { color: #cf222e; }
+  .scale { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+  .scale button { width: 36px; height: 32px; border: 1px solid #8c959f; background: #fff; border-radius: 4px; cursor: pointer; font-size: 1em; }
+  .scale button.on { background: #0969da; color: #fff; border-color: #0969da; }
+  .scale .clear { width: auto; padding: 0 8px; font-size: 0.8em; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 200px; }
+  input[type=text] { width: 100%; box-sizing: border-box; padding: 4px; }
+</style>
+</head>
+<body>
+<h1>Phase 16 group 4: human rating of 10 benchmark answers</h1>
+<div class="rubric">
+  <b>Rubric</b> (from experiments/phase-16/eval/human-commands.md)
+  <ul>
+    <li><b>Usefulness</b>: 5 answers the question fully with evidence; 4 answers it with a minor gap; 3 partly answers it;
+      2 mostly fails to answer it; 1 is wrong or misleading. For an abstention, rate whether it correctly says why no
+      answer is given and what is missing.</li>
+    <li><b>Clarity</b>: 5 clear without rereading; 4 small wording issues; 3 understandable with effort; 2 confusing; 1 unreadable.</li>
+  </ul>
+  The answer text must be the text the fixture service returned. First use <b>Import CSV</b> to load
+  <code>g4-answer-capture.csv</code> from the sealed run <code>experiments/results/p16-g4-answer-capture/&lt;run-id&gt;/</code>
+  (written by load-tests/answer-capture.sh); that prefills all 10 answers and shows their source. Without it, only
+  B01 is prefilled (sealed run p15-f-idempotency, response-r1.json). The service fixture (LocalFixture) and the test fixture (RuntimeFixtures) are separate
+  synthetic data sets, so an answer can differ from the expected column: say so in notes.
+  A draft is kept in this browser (localStorage) when storage is available. Export writes
+  <code>g4-human-ratings-v1-filled.csv</code>; save it as <code>experiments/phase-16/eval/g4-human-ratings-v1-filled.csv</code>.
+</div>
+<div class="bar">
+  <span class="progress" id="progress"></span>
+  <label>Rater initials (all cases) <input type="text" id="allInitials" size="6" maxlength="12"></label>
+  <button id="exportBtn" type="button">Export CSV</button>
+  <label class="btn">Import CSV <input type="file" id="importFile" accept=".csv,text/csv" hidden></label>
+  <button id="clearBtn" type="button">Clear draft</button>
+  <span class="status" id="status"></span>
+</div>
+<div id="cases"></div>
+
+<script>
+"use strict";
+var HEADER = ["case", "question", "expected_outcome_from_fixture", "answer_text_as_returned (paste)",
+  "usefulness_1to5", "clarity_1to5", "rater_initials", "rated_utc", "notes"];
+var STORAGE_KEY = "scholarchain-p16-g4-ratings-v1";
+var B01_SRC = "Prefilled from the sealed run experiments/results/p15-f-idempotency/p15-f-idempotency-20261128T031713Z-135dafb11f34/response-r1.json " +
+  "(sha256 b90d7346...8aef56), field answer.summary, same question, fixture service. Edit it if your run differs.";
+var B01_TEXT = "\"Alice Adams\" (researcher:sc1:f3fc6132cbef1552afe5801f0878547aa393ea1ba8f72b71e970c56c825b27c4) coauthored with " +
+  "\"Bob Brown\" (researcher:sc1:5cda7c05685184fa8937ce85e42d5abdf2e5d4ddff1ba9b6dc7145d3c5746353) in window 2015-2020 (3 coauthored works).";
+var CASES = [
+  ["B01", "Who are the coauthors of Alice Adams?", "answer: Alice Adams coauthored with Bob Brown (3 works)"],
+  ["B02", "What is the shortest path between Alice Adams and Dave Diaz?", "answer: path Alice-Bob-Carol-Dave"],
+  ["B03", "How is Alice Adams connected to Gina Green?", "abstain: no path within depth 4"],
+  ["B05", "What is the degree of Bob Brown?", "answer: degree 2"],
+  ["B06", "Top 3 researchers by weighted degree", "answer: Dave 11; Erin 10; Carol 9"],
+  ["B07", "Who has the highest betweenness centrality?", "abstain: metric unavailable"],
+  ["B08", "Which community is Carol Chen in?", "answer: community A"],
+  ["B09", "Who are the bridge researchers?", "answer: Carol and Dave"],
+  ["B10", "Did Alice Adams collaborate with Dave Diaz between 2010 and 2014?", "answer: yes (2 works in the early window)"],
+  ["B12", "Who are the coauthors of Wei Zhang?", "abstain: ambiguous name; both candidates listed"]
+];
+
+var state = {};
+var MISSING_SRC = "Not in the frozen evidence yet: import the capture CSV (load-tests/answer-capture.sh) or paste the answer returned by the fixture service before rating.";
+function blank(c) {
+  return { answer: c[0] === "B01" ? B01_TEXT : "", usefulness: "", clarity: "", initials: "", rated_utc: "", notes: "",
+    source: c[0] === "B01" ? B01_SRC : MISSING_SRC };
+}
+function isCaptureGap(text) { return /^(NOT CAPTURED|NOT ANSWERED|UNPARSED)\b/.test(text || ""); }
+CASES.forEach(function (c) { state[c[0]] = blank(c); });
+
+function storageGet() { try { return window.localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } }
+function storageSet(v) { try { window.localStorage.setItem(STORAGE_KEY, v); return true; } catch (e) { return false; } }
+function storageDel() { try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) { /* no storage */ } }
+
+function setStatus(msg) { document.getElementById("status").textContent = msg; }
+function nowUtc() { return new Date().toISOString().replace(/\.\d{3}Z$/, "Z"); }
+function isDone(s) { return /^[1-5]$/.test(s.usefulness) && /^[1-5]$/.test(s.clarity); }
+
+function save() {
+  var ok = storageSet(JSON.stringify(state));
+  setStatus(ok ? "Draft saved in this browser " + nowUtc() : "No browser storage: export the CSV to keep your work.");
+  render();
+}
+
+function el(tag, attrs, text) {
+  var e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function touch(id) {
+  var s = state[id];
+  if (isDone(s)) s.rated_utc = nowUtc();
+}
+
+function scale(id, field) {
+  var wrap = el("div", { "class": "scale" });
+  for (var v = 1; v <= 5; v++) {
+    (function (val) {
+      var b = el("button", { type: "button", "data-field": field, "data-val": String(val) }, String(val));
+      b.addEventListener("click", function () { state[id][field] = String(val); touch(id); save(); });
+      wrap.appendChild(b);
+    })(v);
+  }
+  var c = el("button", { type: "button", "class": "clear" }, "clear");
+  c.addEventListener("click", function () { state[id][field] = ""; state[id].rated_utc = ""; save(); });
+  wrap.appendChild(c);
+  return wrap;
+}
+
+function build() {
+  var root = document.getElementById("cases");
+  CASES.forEach(function (c) {
+    var id = c[0];
+    var box = el("div", { "class": "case", id: "case-" + id });
+    box.appendChild(el("h2", null, id + ": " + c[1]));
+    box.appendChild(el("div", { "class": "label" }, "Expected outcome (from the test fixture)"));
+    box.appendChild(el("div", { "class": "expected" }, c[2]));
+    box.appendChild(el("div", { "class": "label" }, "Answer text as returned"));
+    var ta = el("textarea", { "class": "answer", "data-field": "answer" });
+    ta.addEventListener("input", function () { state[id].answer = ta.value; save(); });
+    box.appendChild(ta);
+    box.appendChild(el("div", { "class": "src", "data-field": "source" }));
+    var row = el("div", { "class": "row" });
+    var u = el("div"); u.appendChild(el("div", { "class": "label" }, "Usefulness (1-5)")); u.appendChild(scale(id, "usefulness"));
+    var k = el("div"); k.appendChild(el("div", { "class": "label" }, "Clarity (1-5)")); k.appendChild(scale(id, "clarity"));
+    var r = el("div"); r.appendChild(el("div", { "class": "label" }, "Rater initials"));
+    var ini = el("input", { type: "text", maxlength: "12", "data-field": "initials" });
+    ini.addEventListener("input", function () { state[id].initials = ini.value; save(); });
+    r.appendChild(ini);
+    var t = el("div"); t.appendChild(el("div", { "class": "label" }, "Rated (UTC, automatic)"));
+    t.appendChild(el("div", { "data-field": "rated_utc" }));
+    row.appendChild(u); row.appendChild(k); row.appendChild(r); row.appendChild(t);
+    box.appendChild(row);
+    box.appendChild(el("div", { "class": "label" }, "Notes"));
+    var nt = el("textarea", { "data-field": "notes" });
+    nt.addEventListener("input", function () { state[id].notes = nt.value; save(); });
+    box.appendChild(nt);
+    root.appendChild(box);
+  });
+}
+
+function render() {
+  var done = 0;
+  CASES.forEach(function (c) {
+    var id = c[0], s = state[id], box = document.getElementById("case-" + id);
+    if (isDone(s)) done++;
+    box.className = isDone(s) ? "case done" : "case";
+    var ta = box.querySelector("textarea.answer");
+    if (document.activeElement !== ta) ta.value = s.answer;
+    var nt = box.querySelector("textarea[data-field=notes]");
+    if (document.activeElement !== nt) nt.value = s.notes;
+    var ini = box.querySelector("input[data-field=initials]");
+    if (document.activeElement !== ini) ini.value = s.initials;
+    box.querySelector("[data-field=rated_utc]").textContent = s.rated_utc || "not rated";
+    var src = box.querySelector("div[data-field=source]");
+    src.textContent = s.source;
+    src.className = (s.source === MISSING_SRC || isCaptureGap(s.answer)) ? "src missing" : "src";
+    Array.prototype.forEach.call(box.querySelectorAll(".scale button[data-val]"), function (b) {
+      b.className = state[id][b.getAttribute("data-field")] === b.getAttribute("data-val") ? "on" : "";
+    });
+  });
+  document.getElementById("progress").textContent = "Rated " + done + " of " + CASES.length;
+}
+
+function csvField(v) {
+  v = v === undefined || v === null ? "" : String(v);
+  return /[",\r\n]/.test(v) || /^\s|\s$/.test(v) ? "\"" + v.replace(/"/g, "\"\"") + "\"" : v;
+}
+
+function toCsv() {
+  var lines = [HEADER.map(csvField).join(",")];
+  CASES.forEach(function (c) {
+    var s = state[c[0]];
+    if (isDone(s) && !s.rated_utc) s.rated_utc = nowUtc();
+    lines.push([c[0], c[1], c[2], s.answer, s.usefulness, s.clarity, s.initials, s.rated_utc, s.notes].map(csvField).join(","));
+  });
+  return lines.join("\n") + "\n";
+}
+
+function parseCsv(text) {
+  var rows = [], row = [], f = "", i = 0, q = false;
+  if (text.charCodeAt(0) === 0xFEFF) i = 1;
+  for (; i < text.length; i++) {
+    var ch = text[i];
+    if (q) {
+      if (ch === "\"") { if (text[i + 1] === "\"") { f += "\""; i++; } else { q = false; } }
+      else f += ch;
+    } else if (ch === "\"") { q = true; }
+    else if (ch === ",") { row.push(f); f = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(f); f = ""; rows.push(row); row = [];
+    } else f += ch;
+  }
+  if (q) throw new Error("unterminated quoted field");
+  if (f !== "" || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(function (r) { return !(r.length === 1 && r[0] === ""); });
+}
+
+function importCsv(text, fileName) {
+  var rows = parseCsv(text);
+  var when = nowUtc();
+  if (!rows.length) throw new Error("empty file");
+  var h = rows[0];
+  if (h.length !== HEADER.length || h.some(function (x, j) { return x !== HEADER[j]; }))
+    throw new Error("header differs from g4-human-rating-sheet-v1.csv");
+  var n = 0;
+  rows.slice(1).forEach(function (r) {
+    if (!state[r[0]]) return;
+    var s = state[r[0]];
+    s.answer = r[3] || ""; s.usefulness = /^[1-5]$/.test(r[4]) ? r[4] : ""; s.clarity = /^[1-5]$/.test(r[5]) ? r[5] : "";
+    s.initials = r[6] || ""; s.rated_utc = r[7] || ""; s.notes = r[8] || "";
+    if (s.answer) {
+      var capture = /^g4-answer-capture/.test(fileName || "");
+      s.source = "Imported from " + (fileName || "a CSV file") + " at " + when + "." +
+        (capture ? " Answer captured by load-tests/answer-capture.sh from the dev API (fixture mode); sealed run " +
+          "experiments/results/p16-g4-answer-capture/<run-id>/ (raw response-" + r[0] + ".json, SHA256SUMS)." : "") +
+        (isCaptureGap(s.answer) ? " No answer text was captured for this case: paste it or note the gap." : "") +
+        (r[0] === "B01" ? " Earlier prefill: " + B01_SRC : "");
+    } else {
+      s.source = r[0] === "B01" ? B01_SRC : MISSING_SRC;
+    }
+    n++;
+  });
+  return n;
+}
+
+function download(name, text) {
+  var blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+document.getElementById("exportBtn").addEventListener("click", function () {
+  var csv = toCsv();
+  save();
+  download("g4-human-ratings-v1-filled.csv", csv);
+  setStatus("Exported g4-human-ratings-v1-filled.csv " + nowUtc() + ". Save it under experiments/phase-16/eval/.");
+});
+document.getElementById("importFile").addEventListener("change", function (ev) {
+  var file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    try { var n = importCsv(String(rd.result), file.name); save(); setStatus("Imported " + n + " case rows from " + file.name); }
+    catch (e) { setStatus("Import refused: " + e.message); }
+    ev.target.value = "";
+  };
+  rd.onerror = function () { setStatus("Import failed: the file could not be read"); };
+  rd.readAsText(file, "utf-8");
+});
+document.getElementById("allInitials").addEventListener("change", function (ev) {
+  var v = ev.target.value;
+  CASES.forEach(function (c) { state[c[0]].initials = v; });
+  save();
+});
+document.getElementById("clearBtn").addEventListener("click", function () {
+  if (!window.confirm("Clear every rating and note in this editor and the browser draft?")) return;
+  CASES.forEach(function (c) { state[c[0]] = blank(c); });
+  storageDel();
+  render();
+  setStatus("Draft cleared");
+});
+
+build();
+(function restore() {
+  var raw = storageGet();
+  if (!raw) { setStatus(storageSet("{}") ? "No draft yet" : "No browser storage: export the CSV to keep your work."); storageDel(); render(); return; }
+  try {
+    var d = JSON.parse(raw);
+    CASES.forEach(function (c) {
+      if (d && d[c[0]]) Object.keys(state[c[0]]).forEach(function (k) {
+        if (typeof d[c[0]][k] === "string") state[c[0]][k] = d[c[0]][k];
+      });
+    });
+    setStatus("Draft restored from this browser");
+  } catch (e) { setStatus("Saved draft unreadable; starting fresh"); }
+  render();
+})();
+</script>
+</body>
+</html>

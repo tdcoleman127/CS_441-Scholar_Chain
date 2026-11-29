@@ -1,0 +1,18 @@
+{
+  "schema": "scholarchain-experiment/v1",
+  "id": "p16-g4-answer-capture",
+  "description": "Phase 16 group 4: capture the answer returned by the dev API (fixture mode) for the 10 cases of g4-human-rating-sheet-v1.csv, one POST /v1/query each, sequential, 1.0 s apart; importable CSV for the rating editor",
+  "kind": "evaluation",
+  "environment": "dev",
+  "command": "load-tests/answer-capture.sh",
+  "max_duration_seconds": 300,
+  "max_concurrency": 1,
+  "max_cost_usd": 0.05,
+  "outputs": ["capture.csv", "g4-answer-capture.csv", "summary.txt",
+    "response-B01.json", "response-B02.json", "response-B03.json", "response-B05.json", "response-B06.json",
+    "response-B07.json", "response-B08.json", "response-B09.json", "response-B10.json", "response-B12.json",
+    "headers-B01.txt", "headers-B02.txt", "headers-B03.txt", "headers-B05.txt", "headers-B06.txt",
+    "headers-B07.txt", "headers-B08.txt", "headers-B09.txt", "headers-B10.txt", "headers-B12.txt"],
+  "aws_access": "read-only",
+  "dataset_snapshot": "fixture-localfixture"
+}

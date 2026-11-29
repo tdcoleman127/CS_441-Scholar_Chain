@@ -154,6 +154,29 @@ def g2():
             "g2-invariants.tsv": tsv(inv), "g2-paths.tsv": tsv(paths), "g2-summary.tsv": tsv(summ)}
 
 
+def g3():
+    clean = re.sub(r"\x1b\[[0-9;]*m", "", read(RAW + "/g3-retrieval-benchmark-sbt.txt"))
+    meta = re.search(r"^RETRIEVAL-EVAL-META (.*)$", clean, re.M).group(1)
+    suite = re.search(r"RetrievalBenchmarkSuite finished: (\d+) failed, (\d+) ignored, (\d+) total", clean).groups()
+    pat = r"mode=(\S+) k=(\d+) recall=(\S+) precision=(\S+) mrr=(\S+) ndcg=(\S+) n=(\d+)"
+    head = ["subset", "mode", "k", "recall", "precision", "mrr", "ndcg", "n"]
+    rows = [head]
+    for m in re.finditer(r"^RETRIEVAL-EVAL " + pat + r"$", clean, re.M):
+        rows.append(["all"] + list(m.groups()))
+    for m in re.finditer(r"^RETRIEVAL-EVAL-SUBSET subset=(\S+) " + pat + r"$", clean, re.M):
+        rows.append(list(m.groups()))
+    wide = [["subset", "metric", "mode", "k=1", "k=3", "k=5", "k=10"]]
+    idx = {(r[0], r[1], r[2]): r for r in rows[1:]}
+    for sub in sorted({r[0] for r in rows[1:]}, key=lambda s: (s != "all", s)):
+        for mi, metric in ((3, "recall"), (4, "precision"), (5, "mrr"), (6, "ndcg")):
+            for mode in ("graph", "vector", "fused"):
+                wide.append([sub, metric, mode] + [idx[(sub, mode, k)][mi] if (sub, mode, k) in idx else "n/a"
+                                                   for k in ("1", "3", "5", "10")])
+    note = (f"# G3 source {RAW}/g3-retrieval-benchmark-sbt.txt; suite failed={suite[0]} ignored={suite[1]} total={suite[2]}\n"
+            f"# {meta}\n")
+    return {"g3-retrieval-long.tsv": note + tsv(rows), "g3-retrieval-wide.tsv": note + tsv(wide)}
+
+
 def g4():
     log = read(RAW + "/g4-rag-benchmark-sbt.txt")
     clean = re.sub(r"\x1b\[[0-9;]*m", "", log)
@@ -283,7 +306,7 @@ def g7():
 
 def build():
     out = {}
-    for f in (g1, g2, g4, g5, g6, g7):
+    for f in (g1, g2, g3, g4, g5, g6, g7):
         out.update(f())
     return out
 

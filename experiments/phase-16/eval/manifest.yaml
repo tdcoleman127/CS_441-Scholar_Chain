@@ -36,10 +36,19 @@ runs:
   - {id: R4-rag-benchmark, command: "sbt -batch rag/testOnly ...GraphRagBenchmarkSuite contractTests/testOnly ...RagGroundingSuite ...PromptInjectionSuite", exit: 0, raw: raw/g4-rag-benchmark-sbt.txt}
   - {id: R5-factory-counts, command: "git log --format=%H%x09%s HEAD; python -I -B tools/g6_factory_count.py <repo> <git log dump>", exit: 0, raw: "raw/g6-git-log.txt, raw/g6-factory-counts.txt", note: "first execution superseded before freeze by excluding work orders from R5-R9; only the second output is kept"}
   - {id: R6-checksums, command: "bash tools/g7_verify_checksums.sh", exit: 0, raw: raw/g7-checksum-verify.txt}
+  - {id: R7-retrieval-benchmark, added: "step 4c, at HEAD 63a050a", command: "sbt -batch \"rag/testOnly *RetrievalBenchmarkSuite\"", exit: 0, run_end_utc: "2026-11-29T02:40:07Z (capture checked)", raw: raw/g3-retrieval-benchmark-sbt.txt, benchmark: "modules/rag/src/test/resources/retrieval-benchmark-v1.txt sha256 56e5ee58...b82c (12 questions, graded 0-2)", harness: "RankingMetrics ranking-metrics-v1, RetrievalBenchmarkSuite (rag-engineer, 63a050a)"}
+raw_additions:
+  - file: raw/g3-retrieval-benchmark-sbt.txt
+    sha256: f3a0a33440ce221084b5eba2a3f5e74eca19d1b671193d0b1353c9c7c155c575
+    appended_to_SHA256SUMS_utc: 2026-11-29T02:41:02Z
+    note: >-
+      Appended as one new line. The 7 existing lines and the 7 existing raw files are byte-identical
+      (git diff of raw/ shows only the added line). SHA256SUMS sha256 before the append:
+      fee64de3c3f6cf4b26ae674d6fa2dafcb371ac5a1dbf0c13d4c0604331e8134d. Redacted with tools/redact-copy.sh.
 raw_collection:
   redaction: tools/redact-copy.sh (user-profile path, host name, user name replaced; line counts unchanged; sbt log gzip -9 -n, uncompressed redacted sha256 8b840a8a...ed0d)
   freeze: raw/SHA256SUMS written before derived/ and results.md
-derivation: "python -I -B experiments/phase-16/eval/tools/derive.py [--check]" -> derived/ (19 files; --check REPRODUCED)
+derivation: >-
+  "python -I -B experiments/phase-16/eval/tools/derive.py [--check]" writes derived/ (21 files after step 4c: g3-retrieval-long.tsv and g3-retrieval-wide.tsv added; the 19 earlier files unchanged)
 not_run:
-  - group 3 retrieval (no ranked-retrieval harness or relevance labels exist; see results.md)
-  - human rating (sheet prepared; human-commands.md)
+  - human rating (sheet and tools/rating-editor.html prepared; human-commands.md)
