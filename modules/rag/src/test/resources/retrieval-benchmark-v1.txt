@@ -1,0 +1,106 @@
+# retrieval-benchmark-v1 (ScholarChain rag, Phase 16 step 4b). Offline, fixture data only.
+#
+# Fields are separated by '|'. Lines starting with '#' and blank lines are ignored.
+#   work|<id>|<year>|<author anchors, comma separated>|<title>
+#   q|<qid>|<rule>|<rule parameters>|<question text>
+#   rel|<qid>|<researcher anchor>|<grade 0..2>
+# A researcher anchor names the fixture researcher StableIds.scholarChainResearcherId(1, dblp,
+# "homepages/<anchor>"), the same IDs as RuntimeFixtures (alice, bob, carol, dave, erin, gina, frank,
+# hank, zhang-1, zhang-2). The unit of retrieval is a researcher ID. Items not listed have grade 0.
+#
+# Ground truth. The graph is RuntimeFixtures: window W = 2015-2020 edges alice-bob, bob-carol,
+# carol-dave, dave-erin, erin-gina, frank-hank; window 2010-2014 edge alice-dave; communities
+# {alice, bob, carol}, {dave, erin, gina}, {frank, hank}; exported metrics (weighted degree
+# alice 3, bob 5, carol 9, dave 11, erin 10, gina 6, frank 1, hank 1); zhang-1 and zhang-2 have no
+# edge and no metric. The text corpus is the 'work' lines below. RetrievalBenchmarkSuite renders one
+# researcher-profile-template-v1 summary per researcher (its W edges, its W metrics, and the works it
+# authors here) and ingests them into the in-memory vector store with the fake embedder.
+#
+# Labelling rule (independence). Every label is derived mechanically from the ground truth above by
+# the rule named on the question line. No label was taken from, or adjusted after seeing, any
+# retriever output, ranking, or answer prompt. RetrievalBenchmarkSuite recomputes every label from
+# RuntimeFixtures and the work lines with the rules below (no retriever code) and fails if this file
+# differs. Subjects named in the question are never labelled and are removed from every ranking.
+#   R-COAUTH x        2 = shares an edge with x in W; 1 = shares an edge with x only outside W.
+#   R-PATH a,b        2 = interior node of a shortest a-b path in W of at most 4 hops;
+#                     1 = W-coauthor of a or b that is not grade 2.
+#   R-BRIDGE          2 = distinctCommunitiesTouched > 1 in the W graph-metrics export.
+#   R-TOPN n,metric   2 = metric value >= the n-th highest value in W (ties included);
+#                     1 = value >= the 2n-th highest value and not grade 2.
+#   R-COMMUNITY x     2 = other member of x's W community; 1 = W-coauthor of x outside it.
+#   R-TOPIC phrase    2 = author of a work whose lower-cased title contains the phrase;
+#                     1 = W-coauthor of a grade-2 researcher that is not grade 2.
+# Labels must be reviewed independently (code-reviewer) before results are cited.
+
+work|w01|2016|alice,bob|Graph neural networks for link prediction
+work|w02|2018|alice,bob|Message passing graph neural networks at scale
+work|w03|2017|bob,carol|Relational query optimization with learned cost models
+work|w04|2019|carol,dave|Secure multiparty computation for private query processing
+work|w05|2018|carol,dave|Differential privacy for secure data release
+work|w06|2016|dave,erin|Energy efficient wireless sensor network routing
+work|w07|2019|erin,gina|Wireless sensor network localization
+work|w08|2017|frank,hank|Formal verification of distributed protocols
+work|w09|2015|zhang-1|Quantum error correction codes
+work|w10|2020|zhang-2|Graph neural networks for molecule property prediction
+
+q|G1|R-COAUTH|bob|Who coauthored with Bob Brown?
+rel|G1|alice|2
+rel|G1|carol|2
+
+q|G2|R-COAUTH|dave|Who are the coauthors of Dave Diaz?
+rel|G2|carol|2
+rel|G2|erin|2
+rel|G2|alice|1
+
+q|G3|R-COAUTH|alice|Who are the coauthors of Alice Adams?
+rel|G3|bob|2
+rel|G3|dave|1
+
+q|G4|R-PATH|alice,erin|What is the shortest path between Alice Adams and Erin Evans?
+rel|G4|bob|2
+rel|G4|carol|2
+rel|G4|dave|2
+rel|G4|gina|1
+
+q|G5|R-PATH|bob,dave|How is Bob Brown connected to Dave Diaz?
+rel|G5|carol|2
+rel|G5|alice|1
+rel|G5|erin|1
+
+q|G6|R-BRIDGE|-|Who are the bridge researchers?
+rel|G6|carol|2
+rel|G6|dave|2
+
+q|G7|R-TOPN|3,weighted-degree|Who are the top 3 researchers by weighted degree?
+rel|G7|dave|2
+rel|G7|erin|2
+rel|G7|carol|2
+rel|G7|gina|1
+rel|G7|bob|1
+rel|G7|alice|1
+
+q|G8|R-COMMUNITY|erin|What community is Erin Evans in?
+rel|G8|dave|2
+rel|G8|gina|2
+
+q|T1|R-TOPIC|graph neural network|Which researchers work on graph neural networks?
+rel|T1|alice|2
+rel|T1|bob|2
+rel|T1|zhang-2|2
+rel|T1|carol|1
+
+q|T2|R-TOPIC|wireless sensor network|Who works on wireless sensor networks?
+rel|T2|dave|2
+rel|T2|erin|2
+rel|T2|gina|2
+rel|T2|carol|1
+
+q|T3|R-TOPIC|secure multiparty computation|Who studies secure multiparty computation?
+rel|T3|carol|2
+rel|T3|dave|2
+rel|T3|bob|1
+rel|T3|erin|1
+
+q|T4|R-TOPIC|formal verification|Who works on formal verification?
+rel|T4|frank|2
+rel|T4|hank|2
