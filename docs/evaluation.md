@@ -1,7 +1,8 @@
 # ScholarChain evaluation (Phase 16)
 
 Owner: documentation-engineer. Written 2026-11-29 (UTC) at HEAD `b281cdf` from the frozen Phase 16
-evaluation outputs. No experiment was run for this document. Every number links to the raw or derived file
+evaluation outputs, and updated at `b6c1072` for the findings and label review in
+[review 2](agent-runs/phase-16/review-02.md). No experiment was run for this document. Every number links to the raw or derived file
 it comes from. Where a measurement does not exist, this document says so.
 
 Specification: [docs/project-description.md, "Phase 16"](project-description.md#phase-16-evaluate-data-quality-retrieval-answers-and-the-agentic-factory).
@@ -39,8 +40,8 @@ Status at a glance:
 |---|---|---|
 | 1 Entity resolution | MEASURED on the gold set (n=48); coverage only on real data (no labels) | [g1-er-gold-metrics.tsv](../experiments/phase-16/eval/derived/g1-er-gold-metrics.tsv), [g1-er-real-decisions.tsv](../experiments/phase-16/eval/derived/g1-er-real-decisions.tsv) |
 | 2 Graph correctness | MEASURED on the full real-data Part A export; provenance traced for a sample of 20 to DBLP keys only | [g2-graph-rates.tsv](../experiments/phase-16/eval/derived/g2-graph-rates.tsv) |
-| 3 Retrieval | MEASURED on a fixture only (n=12, fake embedder); labels PENDING independent review | [g3-retrieval-wide.tsv](../experiments/phase-16/eval/derived/g3-retrieval-wide.tsv) |
-| 4 Answer quality | PARTIAL: fixture checks with a template synthesizer, no LLM; independence gate NOT MET for the Phase 09 benchmark; human rubric from a single rater | [g4-answer-quality.tsv](../experiments/phase-16/eval/derived/g4-answer-quality.tsv), ratings CSV |
+| 3 Retrieval | MEASURED on a fixture only (n=12, fake embedder); labels independently reviewed (code-reviewer agreed with all 12, [review 2](agent-runs/phase-16/review-02.md)) | [g3-retrieval-wide.tsv](../experiments/phase-16/eval/derived/g3-retrieval-wide.tsv) |
+| 4 Answer quality | PARTIAL: fixture checks with a template synthesizer, no LLM; the Phase 09 benchmark was written alongside the pipeline (independence gate not met at the freeze; expected outcomes of B01-B13 later spot-checked by [review 2](agent-runs/phase-16/review-02.md)); human rubric from a single rater | [g4-answer-quality.tsv](../experiments/phase-16/eval/derived/g4-answer-quality.tsv), ratings CSV |
 | 5 Performance and elasticity | MEASURED from frozen Phase 15 runs only (one run per configuration) | [g5-*.tsv](../experiments/phase-16/eval/derived/) |
 | 6 Agentic factory | MEASURED by regular-expression rules (approximate) | [g6-*.tsv](../experiments/phase-16/eval/derived/) |
 | 7 Reproducibility | MEASURED for tests, tables, plots, and checksums; pipeline replay and approved-plan deployment cited from records | [g7-reproducibility.tsv](../experiments/phase-16/eval/derived/g7-reproducibility.tsv) |
@@ -167,8 +168,11 @@ one dangling accepted mention link is a real, small defect that the counts expos
 
 ### Measured
 
-Status: **fixture only, n=12, fake embedder. The relevance labels are pending independent review.** Cite these
-numbers only after that review ([results.md](../experiments/phase-16/eval/results.md), Part 2, G3 threat 5).
+Status: **fixture only, n=12, fake embedder.** The relevance labels were reviewed independently:
+code-reviewer derived all 12 by hand from `RuntimeFixtures` and the labelling rules and agreed with every one.
+The reviewer also reran the suites (`Passed: Total 13, Failed 0, Errors 0`) and found every RETRIEVAL-EVAL line
+identical to the frozen raw file ([review 2](agent-runs/phase-16/review-02.md), section A). With that review
+the independence gate for the G3 labels is met.
 
 Run: `sbt -batch "rag/testOnly *RetrievalBenchmarkSuite"` at `63a050a`, exit 0, 4 tests, 0 failed
 ([raw/g3-retrieval-benchmark-sbt.txt](../experiments/phase-16/eval/raw/g3-retrieval-benchmark-sbt.txt)).
@@ -207,9 +211,9 @@ From [results.md](../experiments/phase-16/eval/results.md) Part 2 and the
 2. n=12 toy fixture questions; means only.
 3. The planner's refusal of topic questions sets graph and fused to 0 on that subset.
 4. `SemanticContext.MaxTotalChars` caps the vector context at about 6-7 items, so K=10 is in effect about K=7.
-5. The same agent (rag-engineer) wrote the labels and the harness. The independent label review by
-   code-reviewer is pending; no review record exists in [docs/agent-runs/phase-16/](agent-runs/phase-16/) at
-   `b281cdf`.
+5. The same agent (rag-engineer) wrote the labels and the harness. code-reviewer reviewed the labels
+   afterwards and agreed with all 12 ([review 2](agent-runs/phase-16/review-02.md)). That review is one
+   reviewer's hand derivation against the same rules, not a second labelling from scratch.
 6. "Fused" is the runtime's graph-first concatenation, not score fusion.
 7. For question G8 (community) the graph ranking is empty.
 
@@ -217,7 +221,6 @@ From [results.md](../experiments/phase-16/eval/results.md) Part 2 and the
 
 - Live retrieval (Phase 15 experiment E) on Neptune and S3 Vectors: NOT RUN (fixture runtime;
   [Phase 15 limitation 1](../experiments/phase-15/results-summary.md#limitations)).
-- Independent label review.
 - OpenSearch comparison.
 
 ---
@@ -267,8 +270,11 @@ the CSV:
 By outcome: the 6 answered cases have usefulness mean 3.33 (range 3 to 4) and clarity mean 2.67 (range 2 to 3);
 the 4 abstentions have usefulness mean 2.75 (range 2 to 4) and clarity mean 1.75 (range 1 to 4).
 
-Answer versus the sheet's expected column (read from the CSV): for B06 the expected top 3 was "Dave 11; Erin
-10; Carol 9" and the API returned Dave 9, Carol 7, Bob 5; for B10 the expected outcome was an answer and the API
+Answer versus the sheet's expected column (read from the CSV): 4 of the 10 cases differ (B03, B06, B10, B12).
+For B03 the expected outcome was "abstain: no path within depth 4" and the API abstained with detail
+`disconnected`, because Gina is in a separate `LocalFixture` component ([review 2](agent-runs/phase-16/review-02.md),
+finding 1); for B06 the expected top 3 was "Dave 11; Erin 10; Carol 9" and the API returned Dave 9, Carol 7,
+Bob 5; for B10 the expected outcome was an answer and the API
 abstained (no-evidence); for B12 the expected outcome was an abstention listing both candidates and the API
 abstained with unknown-researcher. The expected column comes from the test fixture (`RuntimeFixtures`), and the
 service answers from a different synthetic data set (`LocalFixture`)
@@ -279,15 +285,18 @@ scored as errors.
 
 On the fixture, the verifier releases only supported claims and catches every injected contradiction, but the
 checks have exact expected outcomes and say nothing about LLM answers. The human ratings put usefulness in the
-middle of the scale and clarity below it. The lowest clarity scores (1) are the three bare abstention strings
-(`ABSTAINED reason=... detail=...`), which suggests the abstention text, not the answer content, drives the low
-clarity.
+middle of the scale and clarity below it. The three clarity scores of 1 (B03, B07, B10) are all abstentions in
+the bare `ABSTAINED reason=... detail=...` format. This is at most a weak hint that the abstention wording lowers
+clarity: B12 uses the same format and was rated clarity 4, there are only 4 abstentions, and there is one rater.
 
 ### Threats to validity
 
-- **Independence gate NOT MET for the Phase 09 benchmark.** The benchmark and the pipeline were written in the
-  same Phase 09 fast-track change, and no separate label review is recorded
-  ([results.md](../experiments/phase-16/eval/results.md), Part 2, G4).
+- **Independence gate not met at the freeze for the Phase 09 benchmark.** The benchmark and the pipeline were
+  written in the same Phase 09 fast-track change, and no separate label review was recorded at the freeze
+  ([results.md](../experiments/phase-16/eval/results.md), Part 2, G4). Afterwards, code-reviewer spot-checked
+  the expected outcomes of cases B01-B13 against `RuntimeFixtures` and found that they match
+  ([review 2](agent-runs/phase-16/review-02.md), section B). That spot check does not cover B14-B17, and it
+  does not change the fact that the benchmark was written alongside the pipeline it tests.
 - **Single rater.** The human rubric has one rater and n=10, so no inter-rater agreement exists.
 - n is small (10 claims), so the lower bound of the claim support rate is 0.722.
 - No LLM call in the runtime; fixture data, not the real graph.
