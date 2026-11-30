@@ -18,6 +18,8 @@ import org.apache.hadoop.mapreduce.{InputSplit, RecordReader, TaskAttemptContext
  * tag inside a CDATA section or an XML comment is not a record start (CO-4); see
  * [[DblpRecordScanner]] for the rule, including splits that begin inside such a section, where the
  * reader of the previous split keeps the start tags just after its split end (the hand-off rule).
+ * Top-level elements the DTD does not declare are emitted too (root `dblp`; see
+ * [[DblpRecordScanner]], "Unknown top-level elements"), so Job 1 rejects them instead of skipping.
  *
  * Key: byte offset of the record start tag. Value: the record text (DBLP dumps are ASCII bytes with
  * an ISO-8859-1 header, decoded as ISO-8859-1).
@@ -115,15 +117,39 @@ object DblpXmlInputFormat:
  * Job 1 deduplicates by work key and counts DUPLICATE, so the result is a counted duplicate, never
  * a loss. DBLP and arXiv OAI dumps contain no CDATA sections and no comments inside or between
  * records, so none of these arise there, and there the hand-off ends at the split end itself.
+ *
+ * Unknown top-level elements (HADOOP-08; only when `root` is given, as the DBLP reader does with
+ * `dblp`). Between records, a start tag whose name is neither one of `types` nor `root` is an
+ * element the schema does not declare. It is emitted like a record (ending at its close tag, at
+ * `/>` for an empty-element tag, before the next `types` start tag if broken, or at end of input
+ * with the truncated marker), so the parser rejects it as `unknown-record-type` instead of the
+ * scanner skipping it silently. A reader only knows it is between records (`atTop`) at offset 0 or
+ * after it has read one of its own records; inside the bytes before its first record it may be in
+ * the middle of the previous reader's record, where `<author>` is a field. Ownership: an unknown
+ * element belongs to the reader that owns the last `types` record before it (the reader of offset 0
+ * if there is none). That reader keeps scanning past its split end, through the gap, up to the next
+ * `types` start tag that it does not own; the next reader skips the gap as before. So in input
+ * without CDATA sections or comments every unknown element is emitted exactly once for every split
+ * placement. `types` records are emitted exactly as without `root`. Character data between records
+ * is not a record and is still skipped. With `root = None` (the arXiv reader) the scanner behaves
+ * as before.
  */
-final class DblpRecordScanner(in: InputStream, start: Long, end: Long, types: Set[String]):
+final class DblpRecordScanner(
+    in: InputStream,
+    start: Long,
+    end: Long,
+    types: Set[String],
+    root: Option[String] = None
+):
   import DblpRecordScanner.*
 
-  private val look          = new Lookahead(in, MaxPeek)
-  private var pos           = start // absolute offset of look.peek(0)
-  private val maxName       = types.map(_.length).max
-  private var lex           = Normal
-  private var synced        = start == 0L
+  private val look    = new Lookahead(in, MaxPeek)
+  private var pos     = start // absolute offset of look.peek(0)
+  private val maxName = types.map(_.length).max
+  private var lex     = Normal
+  private var synced  = start == 0L
+  // True when this reader knows it is between top-level records (see "Unknown top-level elements").
+  private var atTop         = root.isDefined && start == 0L
   private val cdataCloser   = new CloserCache(CdataClose)
   private val commentCloser = new CloserCache(CommentClose)
 
@@ -235,25 +261,81 @@ final class DblpRecordScanner(in: InputStream, start: Long, end: Long, types: Se
   /** Whether a record start tag found at `pos` (by this reader's lexer) belongs to this reader. */
   private def owns: Boolean = pos < end || (endResolved && (pos < ownEnd || tracking))
 
+  /**
+   * The name of an unknown top-level element whose start tag begins at offset `i` (a '<' there):
+   * `<` followed by an XML name-start character, the name not being `root` followed by a delimiter.
+   * Only called after [[startTagAt]] found no `types` start tag there. The name is read up to
+   * [[MaxUnknownName]] characters; a longer one is cut (its close tag then never matches, so the
+   * element ends as broken or truncated and is still rejected).
+   */
+  private def unknownTagAt(i: Int): Option[String] =
+    val c0 = look.peek(i + 1)
+    if !(Character.isLetter(c0) || c0 == '_' || c0 == ':') then None
+    else
+      val sb = new StringBuilder
+      var c  = c0
+      while c >= 0 && sb.length < MaxUnknownName && isNameChar(c) do
+        sb.append(c.toChar); c = look.peek(i + 1 + sb.length)
+      val name  = sb.toString
+      val delim = c == ' ' || c == '>' || c == '/' || c == '\t' || c == '\n' || c == '\r'
+      if root.contains(name) && delim then None else Some(name)
+
   /** Next (offset, recordText) whose start tag this reader owns (class comment), or None. */
   def next(): Option[(Long, String)] =
     if !synced then
       synced = true
       resync() // also for start == end: the start tags before g(start) are the previous reader's
     var found: Option[(Long, String)] = None
-    while found.isEmpty && { checkpoint(); owns } && look.peek(0) >= 0 do
+    var stop                          = false
+    while found.isEmpty && !stop && { checkpoint(); owns || atTop } && look.peek(0) >= 0 do
       val tag = if lex == Normal && look.peek(0) == '<' then startTagAt(0) else None
       tag match
         case Some(name) =>
-          val off = pos
-          found = Some(off -> readRecord(name))
-        case None => step(null)
+          if owns then
+            val off = pos
+            found = Some(off -> readRecord(name))
+            atTop = root.isDefined
+          else stop = true // the next reader's record: the gap after this reader's last one ends
+        case None =>
+          val atTag   = atTop && lex == Normal && look.peek(0) == '<'
+          val unknown = if atTag then unknownTagAt(0) else None
+          unknown match
+            case Some(name) =>
+              val off = pos
+              found = Some(off -> readUnknown(name))
+            case None => step(null)
     found
 
   private def readRecord(name: String): String =
-    val close = s"</$name>".getBytes(StandardCharsets.ISO_8859_1)
-    val buf   = new java.io.ByteArrayOutputStream()
+    val buf = new java.io.ByteArrayOutputStream()
     consume(1, buf) // the start tag's '<'
+    readBody(name, buf)
+
+  /**
+   * An unknown top-level element: its start tag up to the first `>` outside a quoted attribute
+   * value; an empty-element tag (`/>`) is the whole element. A `<` inside the start tag (never
+   * legal there) ends the start tag early so that a following record start tag is still seen.
+   */
+  private def readUnknown(name: String): String =
+    val buf = new java.io.ByteArrayOutputStream()
+    consume(1, buf) // the start tag's '<'
+    var quote      = -1
+    var prev       = -1
+    var tagEnd     = false
+    var selfClosed = false
+    while !tagEnd && { checkpoint(); look.peek(0) >= 0 } && look.peek(0) != '<' do
+      val c = look.peek(0)
+      consume(1, buf)
+      if quote >= 0 then quote = if c == quote then -1 else quote
+      else if c == '"' || c == '\'' then quote = c
+      else if c == '>' then
+        tagEnd = true; selfClosed = prev == '/'
+      prev = c
+    if selfClosed then new String(buf.toByteArray, StandardCharsets.ISO_8859_1)
+    else readBody(name, buf)
+
+  private def readBody(name: String, buf: java.io.ByteArrayOutputStream): String =
+    val close  = s"</$name>".getBytes(StandardCharsets.ISO_8859_1)
     var closed = false
     var broken = false
     while !closed && !broken && { checkpoint(); look.peek(0) >= 0 } do
@@ -300,6 +382,12 @@ object DblpRecordScanner:
   /** Longest CDATA section or comment (opener end to closer start) the scanner recognizes. */
   val SectionLimit: Int = 1 << 16
   private val MaxPeek   = 2 * SectionLimit + 64
+
+  /** Longest unknown element name read for its close tag (well inside the lookahead bound). */
+  val MaxUnknownName: Int = 256
+
+  private def isNameChar(c: Int): Boolean =
+    Character.isLetterOrDigit(c) || c == '_' || c == ':' || c == '-' || c == '.'
 
   private inline val Normal    = 0
   private inline val InCdata   = 1
@@ -373,11 +461,18 @@ class DblpXmlRecordReader extends RecordReader[LongWritable, Text]:
         codec.createInputStream(raw),
         0L,
         Long.MaxValue,
-        DblpRecordParser.AllRecordTypes
+        DblpRecordParser.AllRecordTypes,
+        Some(DblpRecordParser.RootElement)
       )
     else
       raw.seek(start)
-      scanner = new DblpRecordScanner(raw, start, end, DblpRecordParser.AllRecordTypes)
+      scanner = new DblpRecordScanner(
+        raw,
+        start,
+        end,
+        DblpRecordParser.AllRecordTypes,
+        Some(DblpRecordParser.RootElement)
+      )
 
   override def nextKeyValue(): Boolean =
     scanner.next() match

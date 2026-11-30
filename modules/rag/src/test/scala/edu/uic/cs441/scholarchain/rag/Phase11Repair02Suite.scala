@@ -4,7 +4,11 @@ import edu.uic.cs441.scholarchain.core.json.Wire
 import edu.uic.cs441.scholarchain.core.model.*
 import edu.uic.cs441.scholarchain.core.validation.Validation
 import edu.uic.cs441.scholarchain.core.validation.Validators.given
-import edu.uic.cs441.scholarchain.rag.embedding.{Embedder, HashedBagOfTokensEmbedder}
+import edu.uic.cs441.scholarchain.rag.embedding.{
+  Embedder,
+  EmbeddingModels,
+  HashedBagOfTokensEmbedder
+}
 import edu.uic.cs441.scholarchain.rag.runtime.*
 import edu.uic.cs441.scholarchain.rag.semantic.*
 import edu.uic.cs441.scholarchain.storage.{RetryPolicy, StorageError, WriteOutcome}
@@ -46,7 +50,7 @@ class Phase11Repair02Suite extends munit.FunSuite:
       "sha256:" + "b" * 64,
       "semantic-context/researcher-profile/v1/x/chunk.json",
       HashedBagOfTokensEmbedder().modelVersion,
-      "amazon.titan-embed-text-v2:0",
+      EmbeddingModels.ProductionModelId,
       "x" * MetadataFormat.MaxChars
     )
     good.foreach(s => assert(MetadataFormat.isToken(s), s))

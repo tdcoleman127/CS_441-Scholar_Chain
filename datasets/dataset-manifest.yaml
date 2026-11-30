@@ -362,6 +362,9 @@ datasets:
         - url: "https://help.openalex.org/data/works/attributes/"
           retrieved: "2026-10-18"
           fact: "Work fields id, doi, ids, publication_year, title/display_name, authorships, type, referenced_works, updated_date."
+        - url: "https://api.openalex.org/"
+          retrieved: "2026-11-30"
+          fact: "API root JSON carries \"version\": \"0.1\". Its meaning is undocumented on the pages read; not treated as a works schema version (no published works schema version found)."
     license:
       name: "CC0-1.0"
       url: "https://creativecommons.org/publicdomain/zero/1.0/"
@@ -507,6 +510,9 @@ datasets:
         - url: "https://api.crossref.org/works/10.5555/12345678"
           retrieved: "2026-10-18"
           fact: "Prefix 10.5555 belongs to publisher 'Test accounts' (member 7822). The author object carries sequence."
+        - url: "https://api.crossref.org/works/10.5555/12345678"
+          retrieved: "2026-11-30"
+          fact: "Response envelope: status ok, message-type work, message-version 1.0.0 (the schema version recorded in datasets/schemas/crossref.md)."
     license:
       name: "Facts, no known copyright (bibliographic metadata); CC0-1.0 for Crossref-generated data; abstracts excluded"
       url: "https://www.crossref.org/documentation/retrieve-metadata/"
@@ -765,6 +771,9 @@ datasets:
         - url: "https://oaipmh.arxiv.org/OAI/arXiv.xsd"
           retrieved: "2026-10-18"
           fact: "Elements id (required), created, updated, authors/author (keyname required, forenames, suffix, affiliation), title, categories, comments, doi, journal-ref, license, abstract, and others."
+        - url: "https://oaipmh.arxiv.org/OAI/arXiv.xsd"
+          retrieved: "2026-11-30"
+          fact: "The schema root has no version attribute and the file states no version number. Latest revision note: 'Added missing acm-class element ... - 2014-06-24.' No published schema version."
     license:
       name: "CC0-1.0 (metadata only)"
       url: "https://creativecommons.org/publicdomain/zero/1.0/"

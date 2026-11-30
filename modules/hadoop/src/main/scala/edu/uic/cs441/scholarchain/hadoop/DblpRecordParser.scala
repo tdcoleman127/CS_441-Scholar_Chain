@@ -36,7 +36,9 @@ object DblpEntities:
  * Input: the complete text of one DBLP record element as cut by [[DblpXmlInputFormat]]. Output:
  * either a [[ParsedWork]] whose WorkRecord and AuthorMentions pass the core Validators, or a
  * [[Rejection]]. Reason codes: `undeclared-entity`, `xml-not-well-formed`, `truncated-record`,
- * `unsupported-record-type`, `missing-key`, `missing-title`, `schema-failure`.
+ * `unsupported-record-type` (a type dblp.dtd declares that the pipeline does not ingest: `www`,
+ * `person`, `data`), `unknown-record-type` (an element dblp.dtd does not declare), `missing-key`,
+ * `missing-title`, `schema-failure`. For both record-type reasons `detail` is the element name.
  */
 object DblpRecordParser:
 
@@ -52,10 +54,18 @@ object DblpRecordParser:
     )
 
   /**
-   * Every record type the DTD declares; `www` (person pages) and `data` are recognized but
-   * unsupported.
+   * Every record type dblp.dtd declares as a child of the root (`<!ELEMENT dblp (article|...|www|
+   * person|data)*>`); `www` (person pages), `person`, and `data` are recognized but out of scope
+   * and rejected as `unsupported-record-type`. RecordTypeRejectSuite pins this set to the DTD.
    */
-  val AllRecordTypes: Set[String] = PublicationTypes ++ Set("www", "data")
+  val AllRecordTypes: Set[String] = PublicationTypes ++ Set("www", "person", "data")
+
+  /**
+   * The DBLP document element. [[DblpXmlRecordReader]] passes it to the scanner so that every other
+   * top-level element (one the DTD does not declare) is emitted and rejected as
+   * `unknown-record-type` instead of being skipped (HADOOP-08).
+   */
+  val RootElement: String = "dblp"
 
   private val Builtin   = Set("amp", "lt", "gt", "quot", "apos")
   private val EntityRef = """&([A-Za-z][A-Za-z0-9]*);""".r
@@ -198,7 +208,9 @@ object DblpRecordParser:
 
   private def build(raw: Raw, runId: String): Either[Rejection, ParsedWork] =
     if !PublicationTypes(raw.recordType) then
-      Left(Rejection("unsupported-record-type", raw.key, raw.recordType))
+      val reason =
+        if AllRecordTypes(raw.recordType) then "unsupported-record-type" else "unknown-record-type"
+      Left(Rejection(reason, raw.key, raw.recordType))
     else
       raw.key match
         case None      => Left(Rejection("missing-key", None, raw.recordType))

@@ -2,6 +2,12 @@
 
 Owner: dataset-engineer. Verified 2026-10-18 unless marked unverified.
 
+Schema version: Crossref REST API `message-version` `1.0.0` (envelope `message-type` `work`), read
+from https://api.crossref.org/works/10.5555/12345678 on 2026-11-30. Field definitions follow
+api_format.md (retrieved 2026-10-18, see below). The committed sample stores only the `message`
+object, so it carries no envelope and no `message-version`. `fetch-by-id.sh crossref` keeps the
+envelope, so every fetched response records its own `message-version`.
+
 ## Access paths
 
 - **REST API, bounded (the phase-03 default):** `https://api.crossref.org/works/<doi>` returns

@@ -2,6 +2,14 @@
 
 Owner: dataset-engineer. Verified 2026-10-18 unless marked unverified.
 
+Schema version: no published schema version for the works entity was found on the pages read.
+The format is pinned by the OpenAlex snapshot JSON Lines layout (`s3://openalex/data/jsonl/`;
+the release itself is not pinned yet, `Q-openalex-snapshot-pin`) and, for bounded lookups, by the
+REST API endpoint `https://api.openalex.org/works/doi:<doi>`, with fields as documented on
+2026-10-18 (https://help.openalex.org/data/works/attributes/). The API root reports
+`"version": "0.1"` (https://api.openalex.org/, read 2026-11-30). Its meaning is not documented on
+the pages read, so it is recorded as context, not as a works schema version.
+
 ## Snapshot layout (verified, https://help.openalex.org/download-all-data/openalex-snapshot)
 
 - Bucket `s3://openalex/` (public, `--no-sign-request`), data under `data/`. The license and

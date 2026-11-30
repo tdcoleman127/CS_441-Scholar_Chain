@@ -24,7 +24,9 @@ enum ScCounter extends java.lang.Enum[ScCounter]:
     UNSUPPORTED_TYPE, OVERSIZE_TEAM, EMITTED_PAIR, TEAMS, AUTHOR_PAPERS,
     // Part B (Jobs 2, 3, 4+5, 7). Appended so part A names and order are unchanged.
     HEADER_SKIPPED, CITATIONS, EXACT_ID_KEY, LINKED_KEY, BLOCKS, OVERSIZE_BLOCK, CANDIDATES,
-    EXPORTED
+    EXPORTED,
+    // HADOOP-08. Appended: top-level DBLP elements that dblp.dtd does not declare.
+    UNKNOWN_TYPE
 
 object Conf:
   val RunId             = "scholarchain.run.id"
@@ -46,11 +48,18 @@ object WorkIdPartitioner:
 
 // ============================================================================================
 // Job 1: DBLP record extraction.
-//   Input       DblpXmlInputFormat: (LongWritable byte offset, Text one whole record element)
+//   Input       DblpXmlInputFormat: (LongWritable byte offset, Text one whole top-level element:
+//               a DTD record type, or an element the DTD does not declare)
 //   Map out     (Text workId, Text WorkEnvelope JSON)     accepted records
 //               named output `rejects`: (NullWritable, Text RejectRecord v2 JSON) under
 //               `rejects/v2/`; carries the input file base name and the record's byte offset
 //               in that file (see RejectRecord); offsets restart at 0 in every file.
+//               Counters per input: INPUT; then ACCEPTED, or REJECTED plus exactly one of
+//               MISSING_KEY, UNSUPPORTED_TYPE (DTD type out of scope: www, person, data),
+//               UNKNOWN_TYPE (element the DTD does not declare), SCHEMA_FAILURE (every other
+//               reason). UNSUPPORTED_TYPE rejects also count in group
+//               `ScholarChainUnsupportedRecordType` under the record type (bounded by the DTD;
+//               unknown names get no per-name counter, so counter cardinality stays bounded).
 //   Partition   WorkIdPartitioner on workId
 //   Reduce in   (Text workId, Iterable[Text WorkEnvelope JSON])
 //   Reduce out  main output: (NullWritable, Text WorkEnvelope JSON), one per distinct workId;
@@ -88,10 +97,10 @@ class DblpExtractMapper extends Mapper[LongWritable, Text, Text, Text]:
         ctx.write(outKey, outValue)
       case Left(rej) =>
         ctx.getCounter(ScCounter.REJECTED).increment(1)
-        rej.reason match
-          case "missing-key"             => ctx.getCounter(ScCounter.MISSING_KEY).increment(1)
-          case "unsupported-record-type" => ctx.getCounter(ScCounter.UNSUPPORTED_TYPE).increment(1)
-          case _                         => ctx.getCounter(ScCounter.SCHEMA_FAILURE).increment(1)
+        ctx.getCounter(DblpExtractMapper.counterFor(rej.reason)).increment(1)
+        DblpExtractMapper.recordTypeCounter(rej).foreach(n =>
+          ctx.getCounter(DblpExtractMapper.RecordTypeGroup, n).increment(1)
+        )
         val rr = DblpExtractMapper.rejectRecord(rej, inputFile, snapshot, runId, offset.get)
         mos.write("rejects", NullWritable.get, new Text(write(rr)), DblpExtractMapper.RejectBase)
 
@@ -101,6 +110,26 @@ object DblpExtractMapper:
   /** Reject schema written by Job 1; the directory carries the same version. */
   val RejectSchemaVersion = 2
   val RejectBase          = s"rejects/v$RejectSchemaVersion/part"
+
+  /** Counter group for out-of-scope DTD record types, one counter per type (www, person, data). */
+  val RecordTypeGroup = "ScholarChainUnsupportedRecordType"
+
+  /** The split counter one Job 1 rejection increments besides REJECTED. */
+  def counterFor(reason: String): ScCounter = reason match
+    case "missing-key"             => ScCounter.MISSING_KEY
+    case "unsupported-record-type" => ScCounter.UNSUPPORTED_TYPE
+    case "unknown-record-type"     => ScCounter.UNKNOWN_TYPE
+    case _                         => ScCounter.SCHEMA_FAILURE
+
+  /**
+   * Counter name in [[RecordTypeGroup]] for an out-of-scope DTD record type, if any. Only names in
+   * `DblpRecordParser.AllRecordTypes` qualify, so input cannot create arbitrary counters (Hadoop
+   * fails a job that exceeds `mapreduce.job.counters.max`).
+   */
+  def recordTypeCounter(rej: Rejection): Option[String] =
+    Option.when(
+      rej.reason == "unsupported-record-type" && DblpRecordParser.AllRecordTypes(rej.detail)
+    )(rej.detail)
 
   /**
    * The reject record's `inputFile`: the base name of the split's file (`dblp.xml.gz`,
@@ -286,8 +315,9 @@ object Pipeline:
 
   /**
    * `counters`: the `ScholarChain` group by counter name. `framework`: every other counter group
-   * (Hadoop task, file system, and job counters), keyed `<group name>:<counter name>`, sorted. Both
-   * are empty when the job was skipped because its output already existed.
+   * (Hadoop task, file system, and job counters, plus Job 1's per-type group
+   * `ScholarChainUnsupportedRecordType`), keyed `<group name>:<counter name>`, sorted. Both are
+   * empty when the job was skipped because its output already existed.
    */
   final case class Result(
       job: String,

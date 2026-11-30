@@ -11,14 +11,50 @@ import scala.util.hashing.MurmurHash3
  */
 object EmbeddingModels:
   /**
-   * Production model: Amazon Titan Text Embeddings V2 on Bedrock, 1024 dimensions. Not called in
-   * this phase. The ID could not be checked against AWS documentation this session (risk).
+   * Production embedding model ID on Bedrock. No Bedrock client calls it yet (only the fake
+   * embedder exists).
+   *
+   * Why this is a pinned code constant rather than a configuration default: it is a contract value
+   * for the stored corpus, not a tuning knob. The model that produced a vector is recorded as its
+   * `modelVersion` metadata. Semantic retrieval filters every query on the embedder's
+   * `modelVersion` and rejects hits whose metadata disagrees (`SemanticContext`). Ingestion skips a
+   * chunk only when both its `textHash` and its `modelVersion` are unchanged (storage
+   * `EmbeddingIngestion`). If the model changed through a config flip, every stored vector would
+   * stop matching retrieval (silent empty semantic context) until the whole corpus was re-embedded.
+   * So a model change is a versioned migration: change this constant in a reviewed commit, re-embed
+   * the corpus, and record the new version on every answer. It is not an environment edit.
+   *
+   * The core configuration key `models.embedding-model-id` (env `SCHOLARCHAIN_EMBEDDING_MODEL_ID`,
+   * set by Terraform) names the model the deployment is permitted to call (Bedrock IAM is scoped to
+   * that one ARN). The intended contract, not yet enforced because no Bedrock client exists, is
+   * that a production embedder refuses to start unless the configured ID equals this constant.
+   *
+   * Source of the value: human gate phase-12 decision D13 (docs/agent-runs/phase-12/human-gate.md,
+   * "must match modules/rag") and the phase-12 work order (docs/agent-runs/phase-12/prompt.md:
+   * Amazon Nova 2 Multimodal Embeddings, 1024 dimensions, synchronous InvokeModel for text). The
+   * Terraform default `embedding_model_id` (infra/terraform/envs/dev/variables.tf), the Bedrock IAM
+   * scope, and `SCHOLARCHAIN_EMBEDDING_MODEL_ID` use the same ID; a rag test asserts this constant
+   * equals the Terraform default.
+   *
+   * What was verified, and how: the model ID string appears on the official Bedrock model card for
+   * Amazon Nova Multimodal Embeddings (lifecycle Active), checked by the orchestrator on
+   * 2026-11-30. The 1024 dimension was not re-verified then (the supported-dimensions page could
+   * not be fetched); it rests on the phase-12 record, which the orchestrator checked against the
+   * Bedrock model cards on 2026-11-19. The model has never been invoked from this code.
    */
-  val ProductionModelId: String = "amazon.titan-embed-text-v2:0"
-  val ProductionDimension: Int  = 1024
-  val FakeModelVersion: String  = "scholarchain-fake-hashed-bow-v1"
-  val FakeDimension: Int        = 256
-  val MaxTextsPerCall: Int      = 100
+  val ProductionModelId: String = "amazon.nova-2-multimodal-embeddings-v1:0"
+
+  /**
+   * Vector dimension, tied to the S3 Vectors index definition. Every index is created with
+   * dimension 1024 (Terraform `embedding_dimension` validates `== 1024`, decision D13), and index
+   * attributes cannot change in place (ForceNew), so changing this means new indexes and a full
+   * re-embed, not a config change. The value 1024 for the production model rests on the phase-12
+   * record (see `ProductionModelId`), not on a check made on 2026-11-30.
+   */
+  val ProductionDimension: Int = 1024
+  val FakeModelVersion: String = "scholarchain-fake-hashed-bow-v1"
+  val FakeDimension: Int       = 256
+  val MaxTextsPerCall: Int     = 100
 
 /** Embedder port. `embed` returns one vector of `dimension` floats per text, in order. */
 trait Embedder:

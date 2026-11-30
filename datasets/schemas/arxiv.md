@@ -2,6 +2,12 @@
 
 Owner: dataset-engineer. Verified 2026-10-18 unless marked unverified.
 
+Schema version: OAI-PMH `protocolVersion` 2.0 (Identify, retrieved 2026-10-18) with
+`metadataPrefix=arXiv`, namespace `http://arxiv.org/OAI/arXiv/`, schema
+https://oaipmh.arxiv.org/OAI/arXiv.xsd. The XSD has no `version` attribute and states no version
+number. Its latest revision note is dated 2014-06-24 (read 2026-11-30). So: no published schema
+version; pinned by that XSD as retrieved on 2026-10-18 and by each harvest's `responseDate`.
+
 ## Access (verified)
 
 - OAI-PMH 2.0 base URL `https://oaipmh.arxiv.org/oai` (it replaced `export.arxiv.org/oai2` in March

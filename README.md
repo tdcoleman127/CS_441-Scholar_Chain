@@ -91,13 +91,21 @@ the role file adds after them. "Prerequisites" is the first step of each role fi
 any precondition stated in docs/agents.md. Example instructions are illustrations of the form, not
 transcripts of archived work orders.
 
+"Verification" lists runnable commands first, then the gate from docs/agents.md section 2. All
+commands run from the repository root. sbt project IDs are the `lazy val` names in
+[build.sbt](build.sbt): `core`, `hadoop`, `entityResolution`, `sparkAnalytics` (directory
+`modules/spark`), `storage`, `rag`, `services`, and `contractTests` (directory `tests/contracts`).
+Commands marked "(AWS)" need the deployed dev stack, may be run only by the agents mapped in
+docs/agents.md section 7, and were not replayed for this README; their archived evidence is cited in
+the sections below. Replay outcomes of the local commands are in the [Replay record](#replay-record).
+
 ### factory-engineer
 - Purpose: creates and maintains the agent system from a human-ratified authority matrix; never self-ratifies.
 - Owns: `CLAUDE.md`, `docs/agents.md`, `.mcp.json`, `.claude/settings.json`, `.claude/agents/*`, `.claude/hooks/*`, `.claude/commands/*`.
 - Tools: Read, Grep, Glob, Write, Edit, Bash.
 - Prerequisites: a stated constitutional change; human ratification and a Claude Code restart before it takes effect (docs/agents.md section 12).
 - Example: "Use factory-engineer to propose an amendment mapping a new operational script in docs/agents.md section 7 and the guard tables. Present the full diff and stop."
-- Verification: `bash .claude/hooks/validate-agent-files.sh`; human ratification.
+- Verification: `bash .claude/hooks/validate-agent-files.sh` (expect final line `RESULT: PASS`). Gate: human ratification and a Claude Code restart.
 - Report: its own contract (`.claude/agents/factory-engineer.md`, "Report contract"): Summary, Files touched, Privilege delta, Floor invariants, Audit results, Check results, Full diff, Ratification request.
 
 ### build-engineer
@@ -106,7 +114,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash, aws-docs search/read.
 - Prerequisites: read CLAUDE.md, docs/agents.md, and the current build files.
 - Example: "Use build-engineer to add a test dependency to the rag module and pin it in project/Versions.scala."
-- Verification: `sbt check`, then code-reviewer.
+- Verification: `sbt check` (format check, compile, every unit and contract test, the load-time ledger consistency check, marker). Gate: code-reviewer.
 - Extra report fields: `VERSION LEDGER`, `MODULE GRAPH`, `ENVIRONMENT INPUTS`, `COMPATIBILITY RISKS`.
 
 ### domain-engineer
@@ -115,7 +123,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash.
 - Prerequisites: read CLAUDE.md, docs/agents.md, and `modules/core`; identify every consumer of the change.
 - Example: "Use domain-engineer to add a schema-versioned field to EvidenceBundle with a contract test."
-- Verification: contract tests, `sbt check`, code-reviewer.
+- Verification: `sbt "core/test"` (includes `WireContractSuite`, `StableIdsSuite`, `ConfigLoaderSuite`), then `sbt check`. Gate: contract tests and code-reviewer.
 - Extra report fields: `SAMPLE SERIALIZED RECORDS`, `STABLE ID FORMULAS`, `PAIR CANONICALIZATION RULE`, `CONFIGURATION PRECEDENCE`, `SCHEMA VERSIONS`.
 
 ### dataset-engineer
@@ -124,7 +132,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash, WebFetch (asks every time).
 - Prerequisites: read CLAUDE.md, docs/agents.md, and `datasets/`; confirm the selected datasets. Dataset scripts run from the repository root (docs/agents.md section 7b).
 - Example: "Use dataset-engineer to add a bounded OpenAlex sample with license and checksum records."
-- Verification: `bash datasets/scripts/validate-datasets.sh`; manifest review.
+- Verification: `bash datasets/scripts/validate-datasets.sh` (expect `RESULT PASS`) and `bash datasets/scripts/record-sample-checksums.sh --check` (expect `result=ok`). Gate: manifest review.
 - Extra report fields: `DATASETS`, `UNRESOLVED DATASET QUESTIONS`.
 
 ### hadoop-engineer
@@ -133,7 +141,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash.
 - Prerequisites: read CLAUDE.md, docs/agents.md, `modules/core` contracts, and `datasets/` samples.
 - Example: "Use hadoop-engineer to add a counter for oversize teams in Job 6 with a test."
-- Verification: local or EMR sample run, deterministic outputs, test-engineer, code-reviewer.
+- Verification: `sbt "hadoop/test"`; the local sample run with a determinism rerun is `sbt "hadoop/testOnly *LocalPipelineSuite"`; cross-module Hadoop suites: `sbt "contractTests/testOnly *Hadoop*"`. EMR sample run (AWS, deploy-engineer): `bash scripts/run-bounded-pipeline.sh dev`. Gate: deterministic outputs, then test-engineer and code-reviewer.
 - Extra report fields: `JOB GRAPH`, `KEY-VALUE CONTRACTS`, `PARTITION COUNTS`, `COUNTERS`, `REJECTED RECORDS`, `OUTPUT PATHS`, `MAX TEAM SIZE AND LARGEST PAIR EXPANSION`, `LARGEST BLOCK`.
 
 ### entity-resolution-engineer
@@ -142,7 +150,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash.
 - Prerequisites: read CLAUDE.md, docs/agents.md, the `modules/core` match contracts, and the current policy.
 - Example: "Use entity-resolution-engineer to evaluate policy v1 against the gold set and report precision and recall by path."
-- Verification: gold-set evaluation, match-policy review, code-reviewer.
+- Verification: `sbt "entityResolution/test"`; evaluator unit tests `sbt "entityResolution/testOnly *EvaluatorSuite *GoldWorksheetSuite"`; gold-set evaluation (prints the confusion matrix by path; human-run only, because guard-dangerous.sh blocks `sbt runMain` for every agent) `sbt "entityResolution/runMain edu.uic.cs441.scholarchain.er.WorksheetEvalMain modules/entity-resolution/gold/v1/labeling-worksheet-v1.csv"`, whose archived output is [04-er-gold-eval-v5.txt](experiments/phase-16/offline/raw/04-er-gold-eval-v5.txt) (command as recorded in [the offline manifest](experiments/phase-16/offline/manifest.yaml), R04). Gate: match-policy review and code-reviewer.
 - Extra report fields: `POLICY VERSION`, `FEATURES`, `THRESHOLDS`, `MODEL AND PROMPT VERSIONS`, `CONFUSION MATRIX`, `PRECISION/RECALL/F1 BY PATH`, `UNRESOLVED RATE`, `REPRESENTATIVE ERRORS`.
 
 ### spark-engineer
@@ -151,7 +159,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash.
 - Prerequisites: read CLAUDE.md, docs/agents.md, `modules/core`, and the Hadoop and entity-resolution output formats.
 - Example: "Use spark-engineer to add a known-graph test for the bridge measure."
-- Verification: Spark tests, sample run, output invariants, code-reviewer.
+- Verification: `sbt "sparkAnalytics/test"` (includes `PartASuite`, `PartBSuite`, `ConstrainedClosureSuite`, `PathPairSelectionSuite`); cross-module graph suites `sbt "contractTests/testOnly *GraphAnalyticsSuite *IdentityVetoEndToEndSuite"`. EMR sample run (AWS, deploy-engineer): `bash scripts/run-bounded-pipeline.sh dev`. Gate: output invariants and code-reviewer.
 - Extra report fields: `JOB DAG`, `METRIC DEFINITIONS AND PARAMETERS`, `OUTPUT INVARIANTS`, `STAGE METRICS (shuffle, skew)`, `OUTPUT PATHS`.
 
 ### storage-engineer
@@ -160,7 +168,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash, aws-docs search/read.
 - Prerequisites: read CLAUDE.md, docs/agents.md, `modules/core`, and the Spark output formats; check service API details with aws-docs.
 - Example: "Use storage-engineer to add a conditional-write test for the DynamoDB run record."
-- Verification: contract tests, bounded load test, code-reviewer.
+- Verification: `sbt "storage/test"` (the 2 live tests in `AwsIntegrationSuite` are skipped unless live AWS settings are supplied; these are the 2 skipped tests of `sbt check`); cross-module fault suites `sbt "contractTests/testOnly *StorageFaultSuite *VectorIngestionSuite"`. No local command runs the bounded load test, and no loader entrypoint exists (see Known limitations). Gate: bounded load test and code-reviewer.
 - Extra report fields: `STORE KEYS AND IDEMPOTENCY RULES`, `QUERY BOUNDS`, `RETRY AND TIMEOUT POLICY`, `LOAD TEST RESULTS`, `REQUIRED IAM ACTIONS (for infra-engineer)`.
 
 ### rag-engineer
@@ -169,7 +177,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash, aws-docs search/read.
 - Prerequisites: read CLAUDE.md, docs/agents.md, `modules/core` evidence contracts, and storage ports.
 - Example: "Use rag-engineer to add a verifier rule test for a claim citing an out-of-bundle evidence ID."
-- Verification: retrieval and groundedness evaluation, code-reviewer.
+- Verification: `sbt "rag/test"`; offline retrieval and answer benchmarks `sbt "rag/testOnly *RetrievalBenchmarkSuite *GraphRagBenchmarkSuite"`; groundedness and injection suites `sbt "contractTests/testOnly *RagGroundingSuite *PromptInjectionSuite"`. Gate: retrieval and groundedness evaluation, then code-reviewer.
 - Extra report fields: `QUERY OPERATIONS ALLOWLIST`, `PROMPT AND MODEL VERSIONS`, `RETRIEVAL METRICS`, `CLAIM SUPPORT RATE`, `INJECTION TEST RESULTS`.
 
 ### service-engineer
@@ -178,7 +186,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash.
 - Prerequisites: read CLAUDE.md, docs/agents.md, the API contract, and the `rag` and `storage` ports.
 - Example: "Use service-engineer to return 422 UNSUPPORTED_CONSTRAINT for a venue filter, with an API test."
-- Verification: API tests, `sbt check`, code-reviewer.
+- Verification: `sbt "services/test"`; API contract and adversarial suites `sbt "contractTests/testOnly *ApiContractSuite *ApiAdversarialSuite"`; then `sbt check`. Gate: code-reviewer.
 - Extra report fields: `ROUTES CHANGED (method, path, status codes)`, `LIMITS AND TIMEOUTS`, `SAMPLE REQUEST AND RESPONSE`.
 
 ### test-engineer
@@ -187,7 +195,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash (Write and Edit limited to `tests/**`).
 - Prerequisites: read CLAUDE.md, docs/agents.md, the contracts, and the modules under test.
 - Example: "Use test-engineer to attack the Phase 10 API with malformed JSON, oversize bodies, and replayed idempotency keys."
-- Verification: exact pass/fail report; failures go to the module owner.
+- Verification: `sbt "contractTests/test"` (the whole `tests/**` tree; its `Passed: Total N, Failed F, Errors E` line gives the exact counts), then `sbt check` for every test tree. Gate: exact pass/fail report; failures go to the module owner.
 - Extra report fields: `COUNTS (passed/failed/skipped, by suite)`, `FAILING TESTS`, `REQUIREMENT COVERAGE`, `RESIDUAL RISKS`.
 
 ### code-reviewer
@@ -196,7 +204,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Bash (fenced to evidence commands by guard-dangerous.sh `READ_ONLY_AGENTS`).
 - Prerequisites: `git diff` and `git status` for the full change set; read every touched file.
 - Example: "Use code-reviewer to review the uncommitted Phase 13 diff."
-- Verification: verified read-only verdict.
+- Verification: the verdict is a judgement, so no command reproduces it. These commands check its scope and form: `git status --short` and `git diff --stat` (the review must cover every changed file listed), `git status --short` again after the review (a read-only reviewer leaves the tree unchanged), and `grep -rn "^VERDICT:" docs/agent-runs/phase-17` (each archived review has one `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` line). Gate: verified read-only verdict.
 - Extra report fields: `VERDICT: APPROVE | REQUEST_CHANGES`, `FINDINGS` (severity, file:line, failure input, impact, owner).
 
 ### infra-engineer
@@ -205,7 +213,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash, `mcp__aws-mcp__aws___call_aws`, Terraform registry (7 read tools), aws-docs search/read, GitHub Actions read (3 tools).
 - Prerequisites: read CLAUDE.md, docs/agents.md (sections 7 and 8), and the current Terraform; inspect live state read-only.
 - Example: "Use infra-engineer to run `bash scripts/plan.sh dev` and report the plan checksum, counts, IAM changes, and cost. Do not apply."
-- Verification: `terraform fmt -check`, `terraform validate`, `scripts/plan.sh dev`, `bash -n`, security scan, human plan sign-off, code-reviewer.
+- Verification: `bash scripts/check.sh` (step 3 `bash -n` on every hook and script, step 5 `terraform fmt -check -recursive infra/terraform`, steps 6-7 `terraform validate` for `bootstrap` and `envs/dev`, plus `terraform test` where the root has tests); `bash scripts/check.sh --skip-sbt` runs the same gates without `sbt check`. Plan (AWS, infra-engineer or deploy-engineer): `bash scripts/plan.sh dev`. Gate: security scan, human plan sign-off, code-reviewer.
 - Extra report fields: `STATEFUL REPLACEMENTS OR DESTROYS`, `PLAN SUMMARY`, `IAM CHANGES`, `ESTIMATED HIGH-COST RESOURCES`, `SCRIPT GATES ENCODED`, `REQUIRED ENVIRONMENT VARIABLES (names only)`.
 
 ### deploy-engineer
@@ -214,7 +222,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Bash, Write, `mcp__aws-mcp__aws___call_aws` (no Edit).
 - Prerequisites: approved plan checksum in a committed human gate, clean tree, HEAD is the approved commit, `sbt check` passed, code-reviewer APPROVE.
 - Example: "Use deploy-engineer to run /deploy for dev at the approved plan checksum and write the deployment report."
-- Verification: smoke tests and rollback gate.
+- Verification: smoke test (AWS, deploy-engineer): `bash scripts/smoke-test.sh dev`. Locally: `bash -n scripts/smoke-test.sh` and `bash -n scripts/rollback.sh`, and, in `reports/deployments/phase-17/`, `sha256sum -c SHA256SUMS` (the archived deployment records are unchanged). Gate: approved plan, clean tree, smoke tests, rollback gate.
 - Extra report fields: `COMMIT SHA`, `PLAN CHECKSUM`, `ACCOUNT / REGION / ENVIRONMENT`, `IMAGE DIGESTS AND TASK REVISIONS`, `HEALTH AND SMOKE RESULTS`, `ALARMS`, `ROLLBACK ACTIONS`, and for pipeline runs `RUN IDS, COUNTERS, OUTPUT PREFIXES, COST ESTIMATE`.
 
 ### experiment-engineer
@@ -223,7 +231,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash, `mcp__aws-mcp__aws___call_aws`.
 - Prerequisites: read CLAUDE.md, docs/agents.md (sections 7 and 8), and the manifest; human approval of the cost bound recorded.
 - Example: "Use experiment-engineer to run /experiment with experiments/<manifest>.json."
-- Verification: reproducible run, immutable raw results.
+- Verification: derived results reproduce from the sealed raw files: `bash experiments/phase-15/tools/make-plots.sh --check` (expect `RESULT status=REPRODUCED`) and `python -I -B experiments/phase-16/eval/tools/derive.py --check` (expect `RESULT status=REPRODUCED files=21`). Experiment run (AWS, experiment-engineer): `bash scripts/run-experiment.sh experiments/<manifest>.json`. Gate: reproducible run, immutable raw results.
 - Extra report fields: `MANIFEST`, `RUN IDS AND START/END TIMES`, `SCALING EVENTS`, `KEY METRICS`, `ESTIMATED COST`, `FAILED RUNS`, `RAW DATA LOCATIONS`, `LIMITATIONS`.
 
 ### documentation-engineer
@@ -232,7 +240,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Write, Edit, Bash.
 - Prerequisites: read CLAUDE.md, docs/agents.md, archived phase evidence, and experiment outputs.
 - Example: "Use documentation-engineer to update the runbook from the Phase 14 deployment report."
-- Verification: link check, command replay, evidence review.
+- Verification: replay every command in the [Replay record](#replay-record), for example `bash .claude/hooks/validate-agent-files.sh`, `sbt check`, and `bash scripts/check.sh --skip-sbt`, and compare with the recorded outcome. No link-check script is committed; links are checked by resolving each relative link against the tree. Gate: link check, command replay, evidence review.
 - Extra report fields: `COMMANDS REPLAYED (with outcome)`, `CLAIMS WITHOUT EVIDENCE`, `BROKEN LINKS`.
 
 ### incident-responder
@@ -241,7 +249,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Bash, Write, Edit, `mcp__aws-mcp__aws___call_aws`, aws-docs search/read.
 - Prerequisites: diagnose read-only first (service state, stopped-task reasons); may run only rollback and smoke-test scripts.
 - Example: "Use incident-responder to run /incident for failing /readyz on dev."
-- Verification: human escalation for data, security, or destructive actions.
+- Verification: after a bounded action, the smoke test (AWS): `bash scripts/smoke-test.sh dev`; rollback (AWS, asks the human): `bash scripts/rollback.sh dev <git-sha|api-task-definition-revision>`. Locally: `bash -n scripts/rollback.sh` and `bash -n scripts/smoke-test.sh`. `docs/incidents/` is empty: no incident was recorded. Gate: human escalation for data, security, or destructive actions.
 - Extra report fields: `INCIDENT ID`, `HYPOTHESIS AND EVIDENCE`, `ACTIONS TAKEN`, `DATA-INTEGRITY ASSESSMENT`, `FOLLOW-UPS (owner, item)`.
 
 ### dependency-updater
@@ -250,7 +258,7 @@ transcripts of archived work orders.
 - Tools: Read, Grep, Glob, Edit, Bash, WebSearch, WebFetch, GitHub releases read (2 tools); no Write.
 - Prerequisites: list current versions from `project/Versions.scala`.
 - Example: "Use dependency-updater to check for patch releases of the AWS SDK and update the ledger."
-- Verification: `sbt check`, vulnerability review, code-reviewer, human merge.
+- Verification: `sbt check` (its load-time ledger consistency check fails if `project/build.properties`, `.scalafmt.conf`, or `docker/services/Dockerfile` disagrees with the ledger). Gate: vulnerability review, code-reviewer, human merge.
 - Extra report fields: `CHANGES (library, old version -> new version, reason, risk)`, `VULNERABILITIES ADDRESSED`, `DEFERRED MAJOR UPGRADES`.
 
 ## Required local software
@@ -487,6 +495,38 @@ bash scripts/cleanup.sh dev --execute    # typed confirmation, deletes resources
 
 This section lets a grader re-run the factory, not just the product.
 
+### Tool versions and availability checks
+
+Run each check command before step 1; a missing tool shows up as "command not found". "Pinned" values
+come from a committed file. "Observed" values are what documentation-engineer saw when it ran the
+check command on the reference machine (Windows 11, Git for Windows) on 2026-11-30. The tools used in
+earlier phases were not recorded per phase, so an observed value shows the current machine state, not
+a historical record. Where neither source exists, the cell says "not recorded".
+
+| Tool | Version used | Source | Check command |
+|---|---|---|---|
+| Claude Code | 2.1.332 | observed (`2.1.332 (Claude Code)`); per-phase versions not recorded | `claude --version` |
+| Model for the agents | No agent file sets a model (no `model:` key in any `.claude/agents/*.md`), so every subagent inherits the session model. This pass ran as `claude-opus-5-5` (Claude Opus 5.5). Commits `24a5f20`, `68d287f`, `49275eb`, and `67c13e0` carry `Co-Authored-By: Claude Opus 5.5`; the model of every other phase is not recorded | agent frontmatter; session; `git log` | `grep -n "^model:" .claude/agents/*.md` (no output means inherit); `/model` inside Claude Code |
+| JDK | Amazon Corretto 17.0.20.1 (bytecode target 17) | observed; `javaRelease = "17"` in [project/Versions.scala](project/Versions.scala) | `java -version` |
+| sbt | 1.12.15 (launcher script 2.0.9) | pinned in [project/build.properties](project/build.properties) and `Versions.sbt`; script version observed | `sbt --version` |
+| Scala | 3.3.8 | pinned, `Versions.scala3` | `grep -n "scala3" project/Versions.scala` |
+| scalafmt | 3.11.5 | pinned in [.scalafmt.conf](.scalafmt.conf) and `Versions.scalafmt` | `grep -n "^version" .scalafmt.conf` |
+| Python | 3.14.0 (3.8 or later required) | observed | `python --version` |
+| Terraform | 1.16.4 (constraint `>= 1.10.0, < 2.0.0`) | observed; constraint in `infra/terraform/envs/dev/versions.tf` and `infra/terraform/bootstrap/versions.tf` | `terraform version` |
+| AWS CLI | 2.37.9 | observed (`aws-cli/2.37.9`) | `aws --version` |
+| Docker | 29.9.3 | observed | `docker --version` |
+| uv (provides `uvx`) | 0.13.7 | observed | `uv --version` |
+| Git Bash (hooks and scripts) | GNU bash 5.2.37 | observed; docs/agents.md section 5 names 5.2.37 as the reference bash | `bash --version` |
+| GNU `timeout` (required by guard-dangerous.sh, rule R3-DEADLINE) | coreutils 8.32 | observed | `/usr/bin/timeout --version` |
+| Git | 2.47.1.windows.1 | observed | `git --version` |
+| MCP servers | `mcp-proxy-for-aws@1.7.0`, `awslabs.aws-documentation-mcp-server@1.2.2`, `hashicorp/terraform-mcp-server:1.3.0`; `github` is the hosted read-only endpoint (no version) | pinned in [.mcp.json](.mcp.json) | `/mcp` inside Claude Code lists the servers and their connection state |
+
+Libraries (upickle, munit, AWS SDK, Hadoop, Spark, logback) are pinned in
+[project/Versions.scala](project/Versions.scala) and are resolved by sbt, so they need no separate
+check. The two in-session checks (`/model`, `/mcp`) were not replayed, because this pass ran as a
+subagent without an interactive prompt; every other check command was replayed on 2026-11-30 with
+the output shown.
+
 ### 1. Prepare and start Claude Code
 
 1. Clone the repository and check out the submitted tag (`<FINAL TAG>`). Confirm `git status` is clean.
@@ -709,3 +749,49 @@ commands below can be rerun by anyone.
 Not replayed by documentation-engineer: every cloud command (plan, deploy, smoke test, rollback,
 pipeline, experiments, cleanup). Those cite the Phase 14 to 17 records above. The 370 s duration
 depends on the machine and its load; it is not a performance result.
+
+### Replay of 2026-11-30: catalog verification commands and tool checks
+
+documentation-engineer, 2026-11-30. The sbt commands ran with `-batch` in a fresh local clone of
+HEAD `39d3e0f` in the session scratchpad, because the working tree held other agents' uncommitted
+changes and another sbt process held the working tree's sbt server lock. Several commands ran in one
+sbt invocation, in the order listed; each row is one command's own summary line. Raw logs stayed in
+the scratchpad and are not archived.
+
+| Command (catalog entry) | Observed |
+|---|---|
+| `sbt "core/test"` (domain-engineer) | `Passed: Total 160, Failed 0, Errors 0` |
+| `sbt "hadoop/test"` (hadoop-engineer), first run | FAILED: `Failed: Total 83, Failed 1, Errors 0, Passed 82`; `SourcePipelineSuite` "part B jobs run locally over the committed samples, bounded, deterministic, idempotent" hit the 600 s test timeout after 879 s (`java.util.concurrent.TimeoutException`), while other sbt processes were running on the same machine; total 923 s |
+| `sbt "hadoop/test"`, rerun in the same clone about 23 minutes after the first run ended, with no file changed in the clone | `Passed: Total 83, Failed 0, Errors 0`; total 41 s |
+| `sbt "hadoop/testOnly *LocalPipelineSuite"` | `Passed: Total 2, Failed 0, Errors 0` |
+| `sbt "entityResolution/test"` | `Passed: Total 63, Failed 0, Errors 0` |
+| `sbt "entityResolution/testOnly *EvaluatorSuite *GoldWorksheetSuite"` | `Passed: Total 8, Failed 0, Errors 0` |
+| `sbt "entityResolution/runMain ...WorksheetEvalMain ..."` | not replayed: guard-dangerous.sh blocked it (`sbt 'runmain' is blocked for every agent`). The human's run is the archived evidence |
+| `sbt "sparkAnalytics/test"` | `Passed: Total 60, Failed 0, Errors 0` |
+| `sbt "storage/test"` | `Passed: Total 73, Failed 0, Errors 0, Passed 71, Skipped 2` (the two `AwsIntegrationSuite` live tests) |
+| `sbt "rag/test"` | `Passed: Total 93, Failed 0, Errors 0` |
+| `sbt "rag/testOnly *RetrievalBenchmarkSuite *GraphRagBenchmarkSuite"` | `Passed: Total 27, Failed 0, Errors 0` |
+| `sbt "services/test"` | `Passed: Total 70, Failed 0, Errors 0` |
+| `sbt "contractTests/testOnly *Hadoop*"` | `Passed: Total 43, Failed 0, Errors 0` |
+| `sbt "contractTests/testOnly *GraphAnalyticsSuite *IdentityVetoEndToEndSuite"` | `Passed: Total 22, Failed 0, Errors 0` |
+| `sbt "contractTests/testOnly *StorageFaultSuite *VectorIngestionSuite"` | `Passed: Total 22, Failed 0, Errors 0` |
+| `sbt "contractTests/testOnly *RagGroundingSuite *PromptInjectionSuite"` | `Passed: Total 23, Failed 0, Errors 0` |
+| `sbt "contractTests/testOnly *ApiContractSuite *ApiAdversarialSuite"` | `Passed: Total 31, Failed 0, Errors 0` |
+| `sbt "contractTests/test"` (test-engineer) | `Passed: Total 191, Failed 0, Errors 0` |
+| `bash .claude/hooks/validate-agent-files.sh` (working tree) | exit 0; 103 lines starting `PASS`, 0 `FAIL`; `RESULT: PASS` |
+| `bash datasets/scripts/validate-datasets.sh` (working tree) | `RESULT PASS passed=382 failed=0 warnings=7` |
+| `bash datasets/scripts/record-sample-checksums.sh --check` (working tree) | `STEP sample-checksums action=check result=ok files=7` |
+| `bash -n scripts/smoke-test.sh`; `bash -n scripts/rollback.sh` | exit 0; exit 0 |
+| `sha256sum -c SHA256SUMS` in `reports/deployments/phase-17/` | 6 of 6 OK |
+| `bash experiments/phase-15/tools/make-plots.sh --check` | `RESULT status=REPRODUCED` |
+| `python -I -B experiments/phase-16/eval/tools/derive.py --check` | `RESULT status=REPRODUCED files=21` |
+| `grep -rn "^VERDICT:" docs/agent-runs/phase-17` | 2 lines: `review-01.md:5: VERDICT: REQUEST_CHANGES (3 MAJOR, 3 MINOR)`, `review-02.md:5: VERDICT: APPROVE. ...` |
+| `git status --short`; `git diff --stat` | ran; the output lists the uncommitted work of several agents at that moment, so it is not reproduced here |
+| tool checks in [Tool versions and availability checks](#tool-versions-and-availability-checks) | outputs as quoted in that table |
+
+Not replayed on 2026-11-30: `sbt check` in the clean clone (the per-module rows above add up to
+the same 793 tests as the 2026-11-29 replay, 160 + 83 + 63 + 60 + 73 + 93 + 70 + 191, with 2
+skipped), and `bash scripts/check.sh --skip-sbt` (last replayed 2026-11-29, table above).
+Interpretation of the first `hadoop/test` failure, not proven: the rerun passed in 41 s, so the
+timeout most likely came from machine load, not from the code. The `SourcePipelineSuite` local
+Part B run can exceed its 600 s timeout on a loaded machine (compare residual RR-12 for the guard).
