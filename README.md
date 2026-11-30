@@ -4,13 +4,6 @@ Evidence-backed collaboration analysis over DBLP and open scholarly datasets, bu
 Hadoop MapReduce, Spark, AWS, and Graph-RAG, by a team of Claude Code subagents under human
 ratification.
 
-> **Status (Phase 17, 2026-11-29).** This README was written from repository state at HEAD `135c703`
-> (Phase 17 step 3: smoke and release files) and from the archived Phase 15, 16, and 17 evidence. Every result links to its record. Every command is marked **replayed** (run by
-> documentation-engineer on 2026-11-29, with the observed output) or **replayed in Phase NN evidence**
-> (a cloud command run by the human or an operations agent, with the record path). **Read
-> [Known limitations](#known-limitations) first:** the deployed runtime ran in fixture mode, and
-> Neptune, S3 Vectors, and live LLM answers were never exercised.
-
 ## Authors
 
 | Name | University email |
@@ -23,15 +16,14 @@ Values in angle brackets are placeholders that the human fills in before submiss
 
 | Item | Link |
 |---|---|
-| Private repository URL | `<REPOSITORY URL>` |
-| Final tag and commit SHA | `<FINAL TAG>` at `<FINAL COMMIT SHA>`. The deployed runtime image is built from `0c827107c5a0d8271619b013f81e5e9fa47b896a` ([release manifest](reports/releases/phase-17-final/manifest.md), section 1) |
+| Repository URL | `<https://github.com/tdcoleman127/CS_441-Scholar_Chain>` |
+| Final tag and commit SHA | `<Phase 17: closing - final review APPROVE, README placeholders, closing gate>` at `<68395fd992af9958cf7b6c2eb61c4244004af47a>`. The deployed runtime image is built from `0c827107c5a0d8271619b013f81e5e9fa47b896a` ([release manifest](reports/releases/phase-17-final/manifest.md), section 1) |
 | Final report | [reports/final-report.md](reports/final-report.md) (Phase 17 documentation pass B) |
-| Demonstration video | `<DEMO VIDEO LINK>`; script: [docs/demo-script.md](docs/demo-script.md) |
+| Demonstration video | `<https://drive.google.com/file/d/1cK1PLZYFPH9dZjrBVonjT0kwqscaT27c/view?usp=sharing>`; script: [docs/demo-script.md](docs/demo-script.md) |
 | Deployed application | dev ALB, fixture mode, while it stays up (the URL is in `terraform output -json runtime`, field `alb_base_url`). Last smoke test: PASSED, 9 of 9 ([smoke record](reports/deployments/phase-17/smoke-record-dev.md)) |
 | Release manifest | [reports/releases/phase-17-final/manifest.md](reports/releases/phase-17-final/manifest.md) and [addendum 01 (final smoke)](reports/releases/phase-17-final/manifest-addendum-01-smoke.md) |
 | Archived experiment results | [experiments/results/](experiments/results/) (sealed runs, each with `SHA256SUMS`), [experiments/phase-15/results-summary.md](experiments/phase-15/results-summary.md), [experiments/phase-16/eval/](experiments/phase-16/eval/results.md), pipeline records in [reports/deployments/phase-15/](reports/deployments/phase-15/) and [phase-16/](reports/deployments/phase-16/) |
 | Resource inventory and planned cleanup date | Inventory before cleanup: [docs/agent-runs/phase-17/inventory-before-cleanup-dev.txt](docs/agent-runs/phase-17/inventory-before-cleanup-dev.txt). Planned cleanup date: `<11/29/26>` (after grading and approval of the archive location, [Phase 17 human gate](docs/agent-runs/phase-17/human-gate.md)) |
-| Instructor-approved deviations | `<INSTRUCTOR-APPROVED DEVIATIONS>`. The human records the deadline extension here (the specification's deadline is 2026-11-25 23:00 CST; Phase 17 work is dated 2026-11-29). The [Phase 15 human gate](docs/agent-runs/phase-15/human-gate.md) records the human's note "Deadline extended by two days" (2026-11-25). No instructor-issued approval document is in the repository |
 
 ## Problem statement
 
