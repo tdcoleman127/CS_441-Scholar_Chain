@@ -104,6 +104,9 @@ Before recording:
 - Replayed 2026-11-29 in the working tree at `8c101ef`: exit 0; 8 test summaries,
   160 + 73 + 70 + 93 + 63 + 191 + 83 + 60 = 793 tests, 0 failed, 0 errors, 2 skipped;
   `[success] Total time: 370 s`.
+- Expected at commit `4d50bb1` or later: 805 tests, 0 failed, 2 skipped (12 tests added in
+  `4d50bb1`; not replayed by documentation-engineer,
+  [README, test totals at 4d50bb1](../README.md#test-totals-at-commit-4d50bb1)).
 - Clean checkout (recorded evidence): the human ran `sbt -batch clean check` in a clean clone at
   `ca15304`: `[success]` in 492 s, 793 tests, 791 passed, 2 skipped, 0 failed, 0 errors
   ([clean-checkout-check.md](agent-runs/phase-17/clean-checkout-check.md)).

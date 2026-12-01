@@ -47,6 +47,31 @@ Identify response carried no oai-identifier description. Also unverified: whethe
 can contain TeX accent escapes such as `M\"uller`. The sample includes one so that the parser
 decides on a policy explicitly.
 
+## Fields the code reads (hadoop normalizer)
+
+Reading code: `modules/hadoop/src/main/scala/edu/uic/cs441/scholarchain/hadoop/SourceNormalizers.scala`
+(`readArxiv`, `arxiv`, `deLatex`), read by dataset-engineer on 2026-11-30. Linkage use:
+`SourceJobs.scala` (`ExactIds.keys`, Job 3) and `Blocking.scala` in the same directory. The reader
+is not namespace-aware and matches element names by path. Every text value is trimmed and its
+whitespace collapsed.
+
+| Element | Type as read | Meaning and how the code uses it | Linkage |
+|---|---|---|---|
+| `header/@status` | attribute | `deleted` gives the rejection `deleted-record` | no |
+| `header/identifier` | string | Fallback work ID when `metadata/arXiv/id` is absent, after stripping the (unverified) `oai:arXiv.org:` prefix | **exact key** (`arxiv`) when used |
+| `metadata/arXiv/id` | string, required by the XSD | Work ID `work:arxiv:<id>`. Missing or invalid gives `missing-key` | **exact key** (`arxiv`) |
+| `title` | string | Title. Missing gives `missing-title` | blocking key and match feature |
+| `created` | string date | Year = its first four characters (a version date, not necessarily the publication year) | match feature (`yearGap`) |
+| `doi` | string | DOI of the published version | **exact key** (`doi`) |
+| `categories` | space-separated string | Each category becomes a hashed `topic:sc1:` topic ID plus a core Topic record | no |
+| `abstract` | string | `WorkExtra.abstractText` (CC0 metadata) | no |
+| `authors/author/forenames`, `keyname`, `suffix` | string | Joined in that order, then `deLatex` drops TeX accent commands (`M\"uller` becomes `Muller`, not `Müller`). Document order is the author position | blocking key and match feature |
+| `authors/author/affiliation` (repeatable) | string | Joined with `; ` into the mention's `affiliationText`. Batch only (HD-03-02) | no |
+
+The record type is always `preprint`, and no venue is set. Other `metadata/arXiv` children
+(`updated`, `license`, `comments`, `journal-ref`, `msc-class`, `acm-class`, `report-no`, `proxy`)
+are captured but not used.
+
 ## Linkage keys
 
 arXiv ID (namespace `arxiv`; to DBLP CoRR `ee` URLs and keys), and DOI (namespace `doi`; to DBLP

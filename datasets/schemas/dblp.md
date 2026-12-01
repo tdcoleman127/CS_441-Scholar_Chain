@@ -5,6 +5,14 @@ Owner: dataset-engineer. Verified 2026-10-18 against the sources listed under ea
 sample design or from general knowledge and must be confirmed on the real dump before a parser
 depends on it (hadoop-engineer owns the parser).
 
+Schema version: dblp publishes no numbered schema version. The format is pinned by `dblp.dtd`,
+dated May 10, 2023 in its header (sha256
+`2d864498f9eef9298662df11e3874171ff24cd4a21ab5974f1369c90acdb1ef6`, retrieved 2026-10-18 and
+again on 2026-11-27 with the same digest), and by the pinned release `dblp-2026-10-03.xml.gz`
+(DOI 10.4230/dblp.xml.2026-10-03). The release's DOCTYPE names `SYSTEM "dblp-2023-06-28.dtd"`
+(observed 2026-11-27, manifest limitations). Every entity in the dblp-real-10k extract is declared
+in the committed `dblp.dtd`.
+
 ## Files
 
 | File | Notes | Evidence |
@@ -55,6 +63,33 @@ mastersthesis | www | person | data`.
 | `crossref` | Link from an inproceedings record to its proceedings record |
 | `mdate`, `cdate` | Change and creation dates. Used for incremental-update detection |
 | `www` with `key="homepages/..."` | Person records: all `author` children are names of one person (primary first, then aliases). A `www` holding only `crossref` marks a redundant person ID that is equivalent to another (verified, dblpxml.pdf) |
+
+The table above lists the intended uses. The current parser reads a subset of them (next section).
+
+## Fields the code reads (hadoop parser)
+
+Reading code: `modules/hadoop/src/main/scala/edu/uic/cs441/scholarchain/hadoop/DblpRecordParser.scala`
+(`DblpEntities.fromDtd`, `readRaw`, `externalIds`, `venueKey`, `build`), read by dataset-engineer on
+2026-11-30 in the working tree, where that file had uncommitted changes at the start of the
+session. Linkage use: `SourceJobs.scala` (`ExactIds.keys`, Job 3) and `Blocking.scala` in the same
+directory.
+
+| Field | Type as read | Meaning and how the code uses it | Linkage |
+|---|---|---|---|
+| `dblp.dtd` `<!ENTITY name "&#NNN;">` | DTD text | Entity table. A record using an entity not declared there gives `undeclared-entity` | no |
+| record element name | string | Record type. `article`, `inproceedings`, `proceedings`, `book`, `incollection`, `phdthesis`, `mastersthesis` are ingested. `www`, `person`, `data` give `unsupported-record-type`; any other name gives `unknown-record-type` | no |
+| `@key` | string, case-sensitive | Work ID `work:dblp:<key>`. Missing gives `missing-key`. A key of exactly three segments that starts with `conf/<x>/` or `journals/<x>/` also gives the venue ID in namespace `dblp` | **exact key** (`dblp`); venue is a match feature (`sameVenue`) |
+| `author` (ordered) | string, all descendant text, whitespace collapsed | Mention name. Empty names are skipped. Document order is the author position | blocking key and match feature |
+| `author/@orcid` | string | Normalized ORCID. An invalid value is dropped (no `invalidOrcid` for dblp) | **exact key** (mention scope, `orcid:<iD>`) |
+| `title` | mixed content | All descendant text concatenated (markup tags dropped, their text kept), whitespace collapsed. Missing or empty gives `missing-title` | blocking key and match feature |
+| `year` | string | Integer if it parses, else no year (`20x4` gives no year, not a rejection) | match feature (`yearGap`) |
+| `ee` (repeatable) | string URL | Contains `doi.org/` (any case): DOI. Starts with `https://arxiv.org/abs/` (any case): arXiv ID. Other URLs are ignored (`http://arxiv.org/abs/` is not matched) | **exact keys** (`doi`, `arxiv`) |
+| `journal` or `booktitle` (first one) | string | Read, but not written to any output | no |
+| `crossref`, `url` | string | Read, but not written to any output | no |
+
+Not read by the current parser: `editor` and `editor/@orcid`, `@mdate`, `@cdate`, `@publtype`,
+`volume`, `number`, `pages`, and the other DTD fields. `www` person records are rejected, so person
+IDs and aliases are not read.
 
 ## Homonyms and person IDs (verified, dblpxml.pdf section "Homonyms and Synonyms")
 

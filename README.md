@@ -596,8 +596,10 @@ bash scripts/check.sh                       # all non-cloud gates in one run
 
 Then ask the orchestrator: "Use test-engineer to run the full suite and report exact counts" and
 "Use code-reviewer to review the diff". A phase is accepted only after code-reviewer returns
-`VERDICT: APPROVE` and the human writes `human-gate.md`. `sbt check` was replayed (793 tests, 0
-failed, 2 skipped); see the build table for `scripts/check.sh`.
+`VERDICT: APPROVE` and the human writes `human-gate.md`. `sbt check` was replayed on 2026-11-29 (793
+tests, 0 failed, 2 skipped); at commit `4d50bb1` it reports 805 tests, 0 failed, 2 skipped (not
+replayed by documentation-engineer; [test totals at 4d50bb1](#test-totals-at-commit-4d50bb1)). See
+the build table for `scripts/check.sh`.
 
 ### 6. Compare reproduced evidence with the archived run
 
@@ -689,8 +691,11 @@ Other limitations and negative results:
 - **Public HTTP listener** on the ALB (port 80, `0.0.0.0/0`), accepted for short fixture sessions only
   (Phase 14 human gate); no WAF. API key required for `/v1`.
 - **Optional OpenSearch tier: not implemented.**
-- **Inconsistent model IDs, never exercised:** the Terraform embedding-model default differs from the
-  model ID in the rag code ([docs/service-limits.md section 6](docs/service-limits.md#6-models-configured-never-exercised)).
+- **Embedding model pinned but never exercised:** until commit `4d50bb1` the Terraform embedding-model
+  default (`amazon.nova-2-multimodal-embeddings-v1:0`) differed from the rag code
+  (`amazon.titan-embed-text-v2:0`). `4d50bb1` aligned the rag constant with human decision D13, and
+  `EmbeddingModelPinSuite` pins it to the Terraform defaults. The model has never been invoked, and
+  its 1024 dimension rests on the phase-12 record ([docs/service-limits.md section 6](docs/service-limits.md#6-models-configured-never-exercised)).
 - The two MINOR findings of [Phase 16 review 1](docs/agent-runs/phase-16/review-01.md) (owner
   spark-engineer) stay open as known issues: the pairs-file pin test checks shape rather than the pair
   IDs or a hash, and `PathPairSelection.render()` hardcodes two comment strings (Phase 17 prompt,
@@ -706,7 +711,7 @@ Other limitations and negative results:
 | D01 | Private Git repository | `<REPOSITORY URL>`, tag `<FINAL TAG>`, commit `<FINAL COMMIT SHA>` | placeholders for the human |
 | D02 | Agentic constitution | [CLAUDE.md](CLAUDE.md), [docs/agents.md](docs/agents.md), [.claude/agents/](.claude/agents/), [.claude/settings.json](.claude/settings.json), [.claude/hooks/](.claude/hooks/), [.claude/commands/](.claude/commands/), [.mcp.json](.mcp.json), version ledger [project/Versions.scala](project/Versions.scala), invocation: [agent catalog](#agent-catalog) | present; validator replayed (`RESULT: PASS`) |
 | D03 | Agent run evidence | [docs/agent-runs/](docs/agent-runs/) (phases 00-17: prompts, reports, reviews, repairs, `human-gate.md`, `commit.txt`; fast-track record for 05-09) | present; Phase 17 records are under [docs/agent-runs/phase-17/](docs/agent-runs/phase-17/prompt.md); the final review is pending |
-| D04 | Deterministic build | [build.sbt](build.sbt), [project/](project/), [.scalafmt.conf](.scalafmt.conf), `sbt check` | present; `sbt check` replayed (793 tests, 0 failed); `sbt -batch clean check` from a clean clone at `ca15304`: `[success]` in 492 s, 793 tests, 791 passed, 2 skipped, 0 failed, 0 errors ([clean-checkout-check.md](docs/agent-runs/phase-17/clean-checkout-check.md); the human's run) |
+| D04 | Deterministic build | [build.sbt](build.sbt), [project/](project/), [.scalafmt.conf](.scalafmt.conf), `sbt check` | present; `sbt check` replayed 2026-11-29 (793 tests, 0 failed); at `4d50bb1`: 805 tests, 0 failed, 2 skipped, not replayed ([test totals at 4d50bb1](#test-totals-at-commit-4d50bb1)); `sbt -batch clean check` from a clean clone at `ca15304`: `[success]` in 492 s, 793 tests, 791 passed, 2 skipped, 0 failed, 0 errors ([clean-checkout-check.md](docs/agent-runs/phase-17/clean-checkout-check.md); the human's run) |
 | D05 | Dataset package | [datasets/dataset-manifest.yaml](datasets/dataset-manifest.yaml), [datasets/schemas/](datasets/schemas/), [datasets/samples/](datasets/samples/SHA256SUMS), [datasets/input-sets/](datasets/input-sets/dblp-real-10k.tsv), [datasets/scripts/](datasets/scripts/) | present; enrichment samples are synthetic |
 | D06 | Hadoop package | [modules/hadoop/](modules/hadoop/), [tests/contracts/.../hadoop](tests/contracts/src/test/scala/edu/uic/cs441/scholarchain/tests/hadoop/), [scripts/run-bounded-pipeline.sh](scripts/run-bounded-pipeline.sh), EMR records and counters in [reports/deployments/phase-15/](reports/deployments/phase-15/A-real-hadoop-attempt1.record) | present |
 | D07 | Entity-resolution package | [modules/entity-resolution/](modules/entity-resolution/), gold-set evaluation [evaluation.md section 1](docs/evaluation.md#1-entity-resolution) | present; LLM adjudication not exercised (n=0) |
@@ -795,3 +800,39 @@ skipped), and `bash scripts/check.sh --skip-sbt` (last replayed 2026-11-29, tabl
 Interpretation of the first `hadoop/test` failure, not proven: the rerun passed in 41 s, so the
 timeout most likely came from machine load, not from the code. The `SourcePipelineSuite` local
 Part B run can exceed its 600 s timeout on a loaded machine (compare residual RR-12 for the guard).
+
+### Test totals at commit 4d50bb1
+
+Not replayed by documentation-engineer. Commit `4d50bb1` (2026-11-30) added HADOOP-08 (DBLP `person`
+records and DTD-undeclared top-level elements are counted and rejected) and pinned the rag embedding
+model (`EmbeddingModelPinSuite`). The orchestrator reported its `sbt check` before that commit as
+805 tests, 0 failed, 2 skipped. Evidence:
+
+- The marker `.claude/.last-test-run` read `sbt check: all tests passed at
+  2026-11-30T22:18:25.563025800Z`, three minutes before the commit time of `4d50bb1`
+  (2026-11-30T22:21:30Z).
+- documentation-engineer re-derived the totals from the JUnit XML reports that run left under
+  `modules/*/target/test-reports/` and `tests/contracts/target/test-reports/` (timestamps 2026-11-30
+  16:09 to 16:18, UTC-6). Two stale core reports from 2026-10-18 (`TmpGoldenGenSuite`,
+  `TmpGoldenWriterSuite`, which no longer exist in the source tree) were left out.
+- The difference from 793 can be checked in the committed source: `RecordTypeRejectSuite` (8 tests)
+  and `RecordTypeRejectPipelineSuite` (1) under `modules/hadoop/src/test/`, and
+  `EmbeddingModelPinSuite` (3) under `modules/rag/src/test/`.
+
+| sbt project | Tests | Skipped | Change from 793 |
+|---|---|---|---|
+| core | 160 | 0 | |
+| services | 70 | 0 | |
+| storage | 73 | 2 (`AwsIntegrationSuite` live tests) | |
+| rag | 96 | 0 | +3 (`EmbeddingModelPinSuite`) |
+| entityResolution | 63 | 0 | |
+| hadoop | 92 | 0 | +9 (`RecordTypeRejectSuite` 8, `RecordTypeRejectPipelineSuite` 1) |
+| sparkAnalytics | 60 | 0 | |
+| contractTests | 191 | 0 | |
+| total | 805 (0 failures, 0 errors) | 2 | +12 |
+
+Threats to validity: the marker and the XML reports are git-ignored build output. They are not
+archived, and the next test run overwrites them. The timing fits a run on the `4d50bb1` tree but does
+not prove that the working tree equaled it. To replay, check out `4d50bb1` and run `sbt check`. The
+per-module rows in the 2026-11-30 replay above (hadoop 83, rag 93) were measured at `39d3e0f` and
+stay as recorded.

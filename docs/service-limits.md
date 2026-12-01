@@ -2,7 +2,8 @@
 
 Owner: documentation-engineer. Written 2026-11-29 (UTC) at HEAD `8c101ef` from the Terraform code, the
 application code, and committed read-only evidence. No AWS call was made for this document, and AWS
-service quotas (account-level limits) were not read. Line numbers refer to HEAD `8c101ef`.
+service quotas (account-level limits) were not read. Line numbers refer to HEAD `8c101ef`, except the
+embedding-model row and note in section 6, updated 2026-11-30 at commit `4d50bb1`.
 
 Status values:
 
@@ -108,12 +109,27 @@ other settings below run at their code defaults.
 |---|---|---|---|
 | Generation model | `amazon.nova-micro-v1:0` | `generation_model_id`, `variables.tf:148-152` | UNVERIFIED: never invoked. The runtime uses `TemplateSynthesizer` |
 | Embedding model (Terraform) | `amazon.nova-2-multimodal-embeddings-v1:0` | `embedding_model_id`, `variables.tf:154-158` | UNVERIFIED: never invoked |
-| Embedding model (rag code) | `amazon.titan-embed-text-v2:0`, dimension 1024 | `modules/rag/src/main/scala/edu/uic/cs441/scholarchain/rag/embedding/Embedder.scala:17-18` | UNVERIFIED: never invoked |
+| Embedding model (rag code) | `amazon.nova-2-multimodal-embeddings-v1:0`, dimension 1024 (since commit `4d50bb1`; `amazon.titan-embed-text-v2:0` before it) | `EmbeddingModels.ProductionModelId` and `ProductionDimension`, `modules/rag/src/main/scala/edu/uic/cs441/scholarchain/rag/embedding/Embedder.scala:45, 54` (line numbers at `4d50bb1`); pinned to the Terraform defaults by `modules/rag/src/test/scala/edu/uic/cs441/scholarchain/rag/EmbeddingModelPinSuite.scala` | VERIFIED (code): equals the Terraform default. UNVERIFIED: never invoked |
 | Configuration defaults | `placeholder-embedding-model`, `placeholder-generation-model` (`core-reference.conf`) | [release manifest section 6](../reports/releases/phase-17-final/manifest.md) | values in the deployed task environment NOT_VERIFIED (release manifest) |
 
-The Terraform default embedding model differs from the model ID in the rag code. Neither path ran, so
-this inconsistency had no runtime effect. It is recorded here and is not resolved: the owners are
-infra-engineer (Terraform) and rag-engineer (code).
+Until commit `4d50bb1` (2026-11-30) the rag code named `amazon.titan-embed-text-v2:0` while the
+Terraform default, the Bedrock IAM scope, and `SCHOLARCHAIN_EMBEDDING_MODEL_ID` used
+`amazon.nova-2-multimodal-embeddings-v1:0` (follow-up P12-F1,
+[phase-12 prompt](agent-runs/phase-12/prompt.md), lines 194-199). Neither path ran, so the mismatch
+had no runtime effect. Commit `4d50bb1` set the rag constant to the Nova ID that human decision D13
+names ([phase-12 human gate](agent-runs/phase-12/human-gate.md), lines 65-69), and
+`EmbeddingModelPinSuite` (3 tests) asserts that the constant and the dimension equal the Terraform
+`embedding_model_id` and `embedding_dimension` defaults (`variables.tf:154-163`). What this does not
+show:
+
+- The model has never been invoked. No Bedrock embedder exists, so nothing enforces at startup that
+  the configured ID equals the constant (`Embedder.scala:27-30`).
+- The 1024 dimension rests on the phase-12 record (orchestrator check against the Bedrock model cards,
+  2026-11-19, [phase-12 prompt](agent-runs/phase-12/prompt.md) lines 183-189). The D13 entry itself
+  names the model ID but no dimension. The source comment (`Embedder.scala:39-43`) says the ID was
+  seen again on the Bedrock model card on 2026-11-30 and the dimension was not re-checked then.
+  documentation-engineer did not read the model card for this document (section 7).
+- The pin test reads the defaults in `variables.tf`. A `dev.tfvars` override would not be caught.
 
 ## 7. Threats to validity
 

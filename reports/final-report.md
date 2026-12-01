@@ -28,7 +28,7 @@ implementation (7-15), agentic workflow (4-6, 19), experiments (17-18), results 
 | Entity resolution | gold set n=48: precision 0.889, recall 0.348 | [evaluation.md section 1](../docs/evaluation.md#1-entity-resolution) |
 | Deployed API | fixture mode; final smoke test PASSED 9 of 9 | [smoke record](deployments/phase-17/smoke-record-dev.md) |
 | Neptune, S3 Vectors, LLM, live retrieval | not exercised | section 23 |
-| Build and tests | `sbt check` exit 0, 793 tests, 0 failed, 2 skipped (replayed 2026-11-29) | [README replay record](../README.md#replay-record) |
+| Build and tests | `sbt check` exit 0, 793 tests, 0 failed, 2 skipped (replayed 2026-11-29). At commit `4d50bb1`: 805 tests, 0 failed, 2 skipped (the orchestrator's run, not replayed by documentation-engineer) | [README replay record](../README.md#replay-record); [test totals at 4d50bb1](../README.md#test-totals-at-commit-4d50bb1) |
 | Infrastructure | final plan "No changes"; checkov 594 passed, 0 failed, 48 skipped | [Phase 17 step 2](../docs/agent-runs/phase-17/step2-final-infra-infra-engineer.md) |
 | Estimated spend | about USD 4.02 itemized, plus items not itemized (section 20) | [g5-costs.tsv](../experiments/phase-16/eval/derived/g5-costs.tsv) |
 
@@ -228,9 +228,13 @@ distance, KMS encryption, `textRef` non-filterable and pointing to text in S3
 (`infra/terraform/modules/vectors/main.tf`). The client layer bounds PutVectors to 500 per batch and
 topK to 1-30. Measured: the bucket and the five indexes exist; no embedding was generated and no vector
 was written or queried. Embedding ingestion is not automated (`embedding_ingestion_command = []`), and
-no Bedrock embedder exists (experiment C NOT RUN). The embedding model is also inconsistent: the
-Terraform default is `amazon.nova-2-multimodal-embeddings-v1:0`, while the rag code names
-`amazon.titan-embed-text-v2:0` ([service-limits.md section 6](../docs/service-limits.md#6-models-configured-never-exercised)).
+no Bedrock embedder exists (experiment C NOT RUN). Until commit `4d50bb1` (2026-11-30) the embedding
+model was inconsistent: the Terraform default was `amazon.nova-2-multimodal-embeddings-v1:0`, while
+the rag code named `amazon.titan-embed-text-v2:0`. Commit `4d50bb1` set the rag constant to the Nova
+ID of human decision D13, and `EmbeddingModelPinSuite` pins the ID and the 1024 dimension to the
+Terraform defaults. The model has still never been invoked, and the 1024 dimension rests on the
+phase-12 record, not on a check made on 2026-11-30
+([service-limits.md section 6](../docs/service-limits.md#6-models-configured-never-exercised)).
 Optional OpenSearch tier: not implemented (no code or Terraform; inventory section 7).
 
 ## 12. Runtime collaboration-analysis agents
@@ -475,7 +479,9 @@ inventory").
 Further limitations:
 
 - two ECS services from one image (baseline asks for three);
-- the Terraform and rag embedding-model IDs disagree (nova-2 against titan), and neither was exercised;
+- the embedding model (`amazon.nova-2-multimodal-embeddings-v1:0`, aligned between Terraform and rag
+  code in commit `4d50bb1`; before that the rag code named titan) was never exercised, and its 1024
+  dimension rests on the phase-12 record;
 - C, live E, F5, B0, F0, and F2 NOT RUN;
 - no betweenness or participation coefficient;
 - one time window;

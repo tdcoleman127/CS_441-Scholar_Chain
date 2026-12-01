@@ -132,6 +132,7 @@ datasets:
     source_type: dblp
     role: primary
     status: selected
+    owner: dataset-engineer
     name: "dblp computer science bibliography: XML dump"
     source:
       publisher: "Schloss Dagstuhl - Leibniz Center for Informatics (dblp team)"
@@ -215,6 +216,11 @@ datasets:
       article and inproceedings, years 2015..2025). It omits www person records, because the
       Hadoop parser rejects them as unsupported-record-type.
     schema: "datasets/schemas/dblp.md"
+    schema_version:
+      published: "none (dblp publishes no numbered schema version)"
+      pinned_by: "dblp.dtd dated May 10, 2023 (sha256 2d864498f9eef9298662df11e3874171ff24cd4a21ab5974f1369c90acdb1ef6) and the pinned release dblp-2026-10-03 (DOI 10.4230/dblp.xml.2026-10-03), whose DOCTYPE names dblp-2023-06-28.dtd"
+      evidence_url: "https://dblp.org/xml/dblp.dtd"
+      note: "datasets/schemas/dblp.md, line 'Schema version:'"
     linkage_keys:
       - key: dblp_key
         namespace: dblp
@@ -340,6 +346,7 @@ datasets:
     source_type: openalex
     role: enrichment
     status: selected
+    owner: dataset-engineer
     name: "OpenAlex snapshot: works entity"
     selection_reason: "CC0. Richest linkage: DOI, ORCID, OpenAlex author and institution IDs, affiliations, and referenced works. Cross-checks DBLP author mentions and adds affiliations."
     source:
@@ -365,6 +372,15 @@ datasets:
         - url: "https://api.openalex.org/"
           retrieved: "2026-11-30"
           fact: "API root JSON carries \"version\": \"0.1\". Its meaning is undocumented on the pages read; not treated as a works schema version (no published works schema version found)."
+        - url: "https://openalex.s3.amazonaws.com/RELEASE_NOTES.txt"
+          retrieved: "2026-11-30"
+          fact: "Most recent entries: 'RELEASE 2026-10-14' and 'RELEASE 2026-09-23' (both 'quarterly snapshot with bug fixes and improvements', no field changes noted), then 'RELEASE 2026-06-25' (corresponding-author re-derivation; 57M works updated with corresponding_institution_ids). No schema version in any of the three entries."
+        - url: "https://help.openalex.org/download-all-data/openalex-snapshot"
+          retrieved: "2026-11-30"
+          fact: "Re-read. Sizes still stated 'As of the September 2026 release': about 626 million records per format; JSON Lines about 745 GB compressed (works alone about 615 GB); Parquet about 770 GB; decompressed JSON Lines 'several terabytes'; about 327M works by default versus about 476M with corpus=all. Public snapshot quarterly on the second Wednesday of January, April, July, and October. RELEASE_NOTES.txt at the bucket root. No checksums. Snapshots written before 27 October 2026, including the public release of 14 October 2026, store location ids without namespace and all-null best_oa_location objects; public releases from January 2027 match the API. No schema version number."
+        - url: "https://help.openalex.org/data/works/attributes/"
+          retrieved: "2026-11-30"
+          fact: "Re-read for the fields the normalizer reads: abstract_inverted_index (Object, each word mapped to its positions), topics (List, three most likely topics with score), concepts (deprecated, superseded by topics, still present), primary_location (Object), ids (doi, pmid keys), type (String). Subfields topics[].id/display_name, primary_location.source.id/display_name, and the authorships subfields are not named on the page."
     license:
       name: "CC0-1.0"
       url: "https://creativecommons.org/publicdomain/zero/1.0/"
@@ -372,14 +388,47 @@ datasets:
       attribution: "Not required under CC0. ScholarChain cites OpenAlex and the snapshot release in reports."
       redistribution: "Permitted without restriction (CC0; 'no personal use only carve-out', per the pricing page)."
     snapshot:
-      version: "unknown: pin at download from the bucket's release notes and manifest. The documentation describes the September 2026 release. Open question Q-openalex-snapshot-pin (kept open by HD-03-05)."
-      date: "unknown (the documentation describes the September 2026 release; public releases are quarterly, on the second Wednesday of January, April, July, and October)"
+      version: "unknown: not pinned. Open question Q-openalex-snapshot-pin (kept open by HD-03-05). See pin_status and latest_release_observed."
+      date: "unknown: no release is pinned, so no snapshot date applies. The retrieval dates below are when pages were read, not dataset dates."
       evidence_url: "https://help.openalex.org/download-all-data/openalex-snapshot"
+      pin_status: unpinned
+      open_question: Q-openalex-snapshot-pin
+      latest_release_observed:
+        release: "RELEASE 2026-10-14"
+        release_date: "2026-10-14"
+        observed_on: "2026-11-30"
+        evidence_url: "https://openalex.s3.amazonaws.com/RELEASE_NOTES.txt"
+        note: "The most recent entry in the bucket's release notes when read. An observation, not a pin: the next public release can replace it before any download."
+      documented_release_for_sizes:
+        release: "September 2026 release"
+        observed_on: "2026-11-30"
+        evidence_url: "https://help.openalex.org/download-all-data/openalex-snapshot"
+        note: "The snapshot page states its sizes 'As of the September 2026 release'. RELEASE 2026-09-23 is the only September 2026 entry in the release notes; that it is the same release is dataset-engineer's inference, not stated by OpenAlex."
+      why_unpinned: >-
+        HD-03-05 keeps the pin open. No OpenAlex bulk object has been downloaded or listed, so no
+        release's manifest.json (record_count, content_length) has been read, and OpenAlex
+        publishes no checksums to pin against. The bounded path in use is the live REST API,
+        whose responses carry no release identifier. The snapshot page also says releases
+        written before 27 October 2026 (including 14 October 2026) differ from the API in location
+        ids and best_oa_location, and that public releases from January 2027 match the API, so
+        the choice of release is a human decision.
+      pin_procedure: >-
+        At download time: read RELEASE_NOTES.txt and the chosen release's manifest.json (list the
+        bucket with --no-sign-request), record the release date as snapshot.version and
+        snapshot.date, the works record_count and content_length as the observed size, and a
+        sha256 per copied part file. Then close Q-openalex-snapshot-pin with that evidence.
     format: "gzip JSON Lines, one work per line, partitioned updated_date=YYYY-MM-DD/part_NNNN.gz, with per-entity and combined manifest.json"
     size_estimate:
       compressed_bytes_approx: 615000000000
-      text: "Works about 615 GB compressed JSONL (all entities about 745 GB; Parquet about 770 GB) for the September 2026 release. Decompressed: 'several terabytes'."
+      text: "Works about 615 GB compressed JSONL (all entities about 745 GB; Parquet about 770 GB) for the September 2026 release. Decompressed: 'several terabytes'. Documented, not observed: no real OpenAlex object has been measured (see observed)."
       evidence_url: "https://help.openalex.org/download-all-data/openalex-snapshot"
+      works_records_documented: "about 327M works by default, about 476M with corpus=all, as of September 2026 (snapshot page, read 2026-11-30)"
+      all_records_documented: "about 626 million records per format, as of the September 2026 release (snapshot page, read 2026-11-30)"
+      observed:
+        real_data_bytes: "unknown: none measured. No real OpenAlex object has been downloaded, listed, or processed by any ScholarChain run."
+        sample_bytes: 3005
+        sample_note: "The only OpenAlex object any recorded run has read is the committed synthetic sample datasets/samples/openalex/openalex-works-sample.jsonl (3005 bytes, sha256 b55b9e82ed029cb3a4e65d790a815769514fc0d29ad496a73ceb16e887fe78f6), mirrored as samples/openalex/manifest_version=1/openalex-works-sample.jsonl."
+        evidence: "reports/deployments/phase-15/A-real-hadoop-attempt1.record (input_set_object line for samples/openalex/...: 3005 bytes, same sha256), checked by dataset-engineer on 2026-11-30"
     s3_prefixes:
       raw: "s3://${raw_bucket}/raw/openalex/release=${openalex_release}/works/"
       subset: "s3://${raw_bucket}/raw/openalex/subset/dblp_snapshot=2026-10-03/"
@@ -402,6 +451,12 @@ datasets:
       writes it and deploy-engineer runs it after a human approves the cost and size. It is
       never downloaded to a workstation.
     schema: "datasets/schemas/openalex.md"
+    schema_version:
+      published: "none (no published schema version for the works entity on the pages read, 2026-10-18 and 2026-11-30; RELEASE_NOTES.txt entries carry release dates, not schema versions)"
+      pinned_by: "The snapshot JSON Lines layout under s3://openalex/data/jsonl/ of the release that Q-openalex-snapshot-pin will name, and, for bounded lookups, the REST endpoint https://api.openalex.org/works/doi:<doi> with fields as documented on https://help.openalex.org/data/works/attributes/ (read 2026-10-18 and 2026-11-30)"
+      api_root_version: "0.1 (https://api.openalex.org/, read 2026-11-30; meaning undocumented, recorded as context, not as a works schema version)"
+      evidence_url: "https://help.openalex.org/data/works/attributes/"
+      note: "datasets/schemas/openalex.md, line 'Schema version:'"
     linkage_keys:
       - key: doi
         namespace: doi
@@ -436,6 +491,8 @@ datasets:
       - "Authorship subfield names (author.id, author.orcid, raw_author_name, institutions, author_position) are unverified this session. Confirm against one part file before parsing."
       - "Author IDs are OpenAlex's own disambiguation. They are evidence, not ground truth (match policy: entity-resolution-engineer)."
       - "The API now uses a free daily usage budget with an API key. Whether keyless requests are still served, and how to pass a key, is unverified. fetch-by-id.sh sends no key."
+      - "The hadoop normalizer also reads topics[], the deprecated concepts[], abstract_inverted_index, and primary_location.source (id, display_name). Their subfield names (topics[].id, topics[].display_name, primary_location.source.id, .display_name) are not named on the works attributes page (read 2026-11-30) and are unverified. The committed sample carries none of these fields. Field-by-field mapping: datasets/schemas/openalex.md, 'Fields the code reads'."
+      - "Snapshot releases written before 27 October 2026 (including 14 October 2026) store location ids without namespace and all-null best_oa_location objects (snapshot page, read 2026-11-30). The current normalizer reads neither."
     privacy_notes:
       - "Contains real names, ORCID iDs, and institutional affiliations (raw_affiliation_strings). CC0 covers copyright, not privacy expectations."
       - "ORCID iDs are used only as OpenAlex carries them. No ORCID registry or profile data is fetched to enrich them (HD-03-01, human decision, phase 03 human gate, 2026-10-18)."
@@ -486,6 +543,7 @@ datasets:
     source_type: crossref
     role: enrichment
     status: selected
+    owner: dataset-engineer
     name: "Crossref works metadata"
     selection_reason: "Authoritative DOI registration metadata. Author lists with ORCID (including authenticated-orcid), affiliations, and references. Bibliographic metadata is facts, not subject to copyright."
     source:
@@ -513,6 +571,9 @@ datasets:
         - url: "https://api.crossref.org/works/10.5555/12345678"
           retrieved: "2026-11-30"
           fact: "Response envelope: status ok, message-type work, message-version 1.0.0 (the schema version recorded in datasets/schemas/crossref.md)."
+        - url: "https://raw.githubusercontent.com/CrossRef/rest-api-doc/master/api_format.md"
+          retrieved: "2026-11-30"
+          fact: "Re-read for the fields the normalizer reads: subject (Array of String, optional, 'Subject category names, a controlled vocabulary from Sci-Val'), ISSN (Array of String, optional), issn-type (optional), abstract (XML String, optional, 'Abstract as a JSON string or a JATS XML snippet'), container-title, issued (Partial Date, only year required), type, title, reference. Contributor table has family, given, ORCID, authenticated-orcid, affiliation; no name and no sequence."
     license:
       name: "Facts, no known copyright (bibliographic metadata); CC0-1.0 for Crossref-generated data; abstracts excluded"
       url: "https://www.crossref.org/documentation/retrieve-metadata/"
@@ -548,6 +609,12 @@ datasets:
       bounded REST lookup by DOI is the only Crossref access path (HD-03-03, human decision,
       phase 03 human gate, 2026-10-18). No requester-pays or torrent bulk public data file.
     schema: "datasets/schemas/crossref.md"
+    schema_version:
+      published: "REST API message-version 1.0.0 (envelope message-type work)"
+      pinned_by: "message-version in each fetched response envelope (fetch-by-id.sh crossref keeps the envelope); field definitions from api_format.md"
+      evidence_url: "https://api.crossref.org/works/10.5555/12345678"
+      retrieved: "2026-11-30"
+      note: "datasets/schemas/crossref.md, line 'Schema version:'"
     linkage_keys:
       - key: doi
         namespace: doi
@@ -563,6 +630,8 @@ datasets:
       - "API responses are live and change between runs. Pin by storing raw responses with sha256 and fetch time."
       - "No bulk file (HD-03-03), so coverage is limited to DOIs found in the DBLP seed subset, at most 500 per run."
       - "ORCID URL scheme (http versus https) in live data is unverified. Normalization must accept both."
+      - "Discrepancy (found 2026-11-30): the hadoop normalizer reads abstract (SourceNormalizers.scala, crossref: str(field(j, \"abstract\"))) into WorkExtra.abstractText, which Job 2 writes to its workextras output. The subset rule above says the abstract is dropped at ingestion, because abstracts stay under publisher or author copyright. No production reader of workextras abstracts was found. Open question Q-crossref-abstract-read (code owner hadoop-engineer; license question for the human)."
+      - "The normalizer also reads subject (hashed topic IDs and labels), ISSN[0] (venue ID, namespace issn), and author[].name (fallback name; not in the api_format.md Contributor table, unverified). The committed sample carries none of subject, ISSN, or abstract. Field-by-field mapping: datasets/schemas/crossref.md, 'Fields the code reads'."
     privacy_notes:
       - "Contains real names, ORCID iDs, and affiliation strings deposited by publishers."
       - "ORCID iDs are used only as Crossref carries them (author[].ORCID, authenticated-orcid). No ORCID registry or profile data is fetched to enrich them (HD-03-01, human decision, phase 03 human gate, 2026-10-18)."
@@ -609,6 +678,7 @@ datasets:
     source_type: opencitations
     role: enrichment
     status: selected
+    owner: dataset-engineer
     name: "OpenCitations Index: citation data (CSV)"
     selection_reason: "CC0 citation links keyed by DOI and OMID. They give independent evidence links between DBLP works and validate DOI joins. Used as evidence, not as coauthorship."
     source:
@@ -632,6 +702,9 @@ datasets:
         - url: "https://api.opencitations.net/index/v2"
           retrieved: "2026-10-18"
           fact: "Citation fields oci, citing, cited, creation, timespan, journal_sc, author_sc. ID format 'omid:br/... doi:... pmid:...'. Operations /citations/{id} and /references/{id} accept omid, doi, pmid, issn, isbn. Access token recommended, not required. 180 requests per minute per IP without one."
+        - url: "https://api.opencitations.net/index/v2"
+          retrieved: "2026-11-30"
+          fact: "Page states 'Version: Version 2.2.0 (2025-04-15)' for the API and its documentation. It names no data model or schema version (no OCDM version). Field descriptions: creation is 'the creation date of the citation according to the ISO date format YYYY-MM-DD'; timespan is 'the interval between the publication date of the cited entity and the publication date of the citing entity'. Documentation CC BY 4.0; API software (RAMOSE) ISC."
     license:
       name: "CC0-1.0"
       url: "https://creativecommons.org/publicdomain/zero/1.0/"
@@ -670,6 +743,12 @@ datasets:
       within the 180 per minute limit). Keep only citations where both ends map to a work in the
       seed subset. The full CSV dump is used only after a human approves 36 GB.
     schema: "datasets/schemas/opencitations.md"
+    schema_version:
+      published: "none (no schema or data model version for the Index CSV or citation record on the pages read)"
+      api_version: "Version 2.2.0 (2025-04-15): the REST API and documentation version stated on https://api.opencitations.net/index/v2 (read 2026-11-30), not a data schema version"
+      pinned_by: "The seven Index v2 citation fields (oci, citing, cited, creation, timespan, journal_sc, author_sc) at https://api.opencitations.net/index/v2, and the Figshare data version: article 24356626 version 8 (DOI 10.6084/m9.figshare.24356626.v8)"
+      evidence_url: "https://api.opencitations.net/index/v2"
+      note: "datasets/schemas/opencitations.md, line 'Schema version:'"
     linkage_keys:
       - key: doi
         namespace: doi
@@ -747,6 +826,7 @@ datasets:
     source_type: arxiv
     role: enrichment
     status: selected
+    owner: dataset-engineer
     name: "arXiv metadata through OAI-PMH (metadataPrefix=arXiv)"
     selection_reason: "CC0 metadata. Links DBLP CoRR records to arXiv IDs and to published-version DOIs, and adds structured author name parts. E-prints are not used."
     source:
@@ -808,6 +888,11 @@ datasets:
       whose doi matches a DBLP seed DOI. A full harvest needs human approval because the size is
       unknown.
     schema: "datasets/schemas/arxiv.md"
+    schema_version:
+      published: "none (arXiv.xsd has no version attribute and states no version number; latest revision note dated 2014-06-24)"
+      pinned_by: "OAI-PMH protocolVersion 2.0, metadataPrefix=arXiv, namespace http://arxiv.org/OAI/arXiv/, the XSD as retrieved on 2026-10-18, and each harvest's responseDate"
+      evidence_url: "https://oaipmh.arxiv.org/OAI/arXiv.xsd"
+      note: "datasets/schemas/arxiv.md, line 'Schema version:'"
     linkage_keys:
       - key: arxiv_id
         namespace: arxiv
@@ -1032,8 +1117,26 @@ open_questions:
   - id: Q-openalex-snapshot-pin
     status: open
     owner: dataset-engineer
-    question: "OpenAlex snapshot pin: the documentation describes a September 2026 release, but quarterly releases fall on the second Wednesday of January, April, July, and October. Which release is current must be read from the bucket's release notes at download."
-    note: "Kept open by HD-03-05."
+    question: "OpenAlex snapshot pin: which public release does ScholarChain pin? The snapshot page states sizes as of the September 2026 release; the bucket's RELEASE_NOTES.txt lists RELEASE 2026-10-14 as the most recent entry (read 2026-11-30). Public releases are quarterly, on the second Wednesday of January, April, July, and October."
+    note: >-
+      Kept open by HD-03-05. Reason it cannot be closed now: no OpenAlex bulk object has been
+      downloaded or listed, so no release's manifest.json (record_count, content_length) has been
+      read; OpenAlex publishes no checksums; the bounded REST API path carries no release
+      identifier; and the snapshot page says releases before 27 October 2026 differ from the API
+      while public releases from January 2027 match it, which bears on the choice. Until it
+      closes, snapshot.version and snapshot.date stay unknown, and snapshot.latest_release_observed
+      records RELEASE 2026-10-14 as an observation only. Closing needs the chosen release's
+      manifest.json read at download (snapshot.pin_procedure) and the human's choice of release.
+  - id: Q-crossref-abstract-read
+    status: open
+    owner: hadoop-engineer
+    question: "The Crossref normalizer reads abstract into WorkExtra.abstractText and Job 2 writes it to the workextras output, but the manifest subset rule says the abstract field is dropped at ingestion (abstracts keep the publisher's or author's copyright). Should the normalizer stop reading Crossref abstracts, or does the human approve keeping them in batch outputs?"
+    note: >-
+      Found by dataset-engineer on 2026-11-30 while mapping the fields the code reads
+      (modules/hadoop/src/main/scala/edu/uic/cs441/scholarchain/hadoop/SourceNormalizers.scala,
+      crossref; SourceJobs.scala, emit("workextras", ...)). No production reader of workextras
+      abstracts was found in modules/**/main. The code fix belongs to hadoop-engineer. Keeping
+      abstracts is a license question for the human. dataset-engineer did not change code.
   - id: Q-openalex-api-key
     status: open
     owner: dataset-engineer

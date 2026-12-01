@@ -40,7 +40,36 @@ The sample stores one work `message` object per line, the shape of the REST `mes
 | `container-title` | Array of String | Venue |
 | `type` | Type ID from `https://api.crossref.org/v1/types` | Work type |
 | `reference[]` | Array of Reference | Citation evidence. Entries may carry `DOI` or only `unstructured` text |
-| `abstract` | Present in some records | **Not ingested.** Abstracts "retain the license under which they were published" |
+| `abstract` | XML String, optional: "Abstract as a JSON string or a JATS XML snippet encoded into a JSON string" (re-read 2026-11-30) | **Policy: not ingested.** Abstracts "retain the license under which they were published". **Discrepancy:** the current normalizer does read it (see below) |
+| `subject` | Array of String, optional: "Subject category names, a controlled vocabulary from Sci-Val. Available for most journal articles" (re-read 2026-11-30) | Subject labels (see below) |
+| `ISSN` | Array of String, optional (re-read 2026-11-30; the description cell is empty) | Venue ID (see below). `issn-type` ("List of ISSNs with ISSN type information") is not read |
+
+## Fields the code reads (hadoop normalizer)
+
+Reading code: `modules/hadoop/src/main/scala/edu/uic/cs441/scholarchain/hadoop/SourceNormalizers.scala`
+(`crossref`, `CrossrefTypes`), read by dataset-engineer on 2026-11-30. Linkage use: `SourceJobs.scala`
+(`ExactIds.keys`, Job 3) and `Blocking.scala` in the same directory. Types are from api_format.md
+(https://raw.githubusercontent.com/CrossRef/rest-api-doc/master/api_format.md, re-read 2026-11-30).
+
+| Field | Type | Meaning and how the code uses it | Linkage |
+|---|---|---|---|
+| `DOI` | String, required | Work ID `work:doi:<doi>`. Missing or invalid gives `missing-key` | **exact key** (`doi`) |
+| `type` | String, required (type ID) | Only `journal-article`, `proceedings-article`, `book-chapter`, `book`, `monograph`, `edited-book`, `posted-content`, `report`, `dissertation`, `reference-entry` are normalized. Any other type gives `unsupported-record-type` | no |
+| `title[0]` | Array of String, required | First title, markup stripped. None gives `missing-title` | blocking key and match feature |
+| `issued.date-parts[0][0]` | Partial Date, required ("Only `year` is required") | Year. `[[null]]` gives no year, not a rejection | match feature (`yearGap`) |
+| `ISSN[0]` | Array of String, optional | First ISSN becomes the venue ID in namespace `issn` | match feature (`sameVenue`), not an exact key |
+| `subject[]` | Array of String, optional | Each label becomes a hashed `topic:sc1:` topic ID plus a core Topic record (Crossref subjects have no IDs) | no |
+| `author[].given`, `author[].family` | String (`family` required in Contributor) | Joined as `given family` into the mention name | blocking key and match feature |
+| `author[].name` | String (**not in the api_format.md Contributor table**; unverified) | Fallback mention name when `given` and `family` are both absent. An author with no name is skipped | blocking key and match feature |
+| `author[].ORCID` | URL, optional | Normalized ORCID. An invalid value is kept as `MentionExtra.invalidOrcid` | **exact key** (mention scope, `orcid:<iD>`) |
+| `author[].affiliation[].name` | String, required in Affiliation | Joined with `; ` into the mention's `affiliationText`. Batch only (HD-03-02) | no |
+| `container-title[0]` | Array of String, optional | Venue name (`WorkExtra.venueName`) | no |
+| `reference[].DOI` | String in Reference | Cited works as `work:doi:<doi>` (`WorkExtra.referencedWorkIds`) | citation evidence, not an exact key |
+| `abstract` | XML String, optional | **Read**: markup stripped into `WorkExtra.abstractText`, which Job 2 writes to its `workextras` output (`SourceJobs.scala`, `emit("workextras", ...)`). This contradicts the policy above and the manifest subset rule ("The abstract field is dropped at ingestion"). No production reader of `workextras` abstracts was found on 2026-11-30. Open question `Q-crossref-abstract-read` | no |
+
+Not read by the current normalizer: `author[].authenticated-orcid`, `author[].sequence`,
+`issn-type`, `reference[].unstructured`, and the response envelope (`message-version`). The
+committed sample does not carry `subject`, `ISSN`, or `abstract`.
 
 ## Human decisions (human decision, phase 03 human gate, 2026-10-18)
 

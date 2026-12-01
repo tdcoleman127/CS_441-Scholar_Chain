@@ -206,8 +206,10 @@ all 12 questions, vector-only scores highest, because the planner refuses the 4 
 From [results.md](../experiments/phase-16/eval/results.md) Part 2 and the
 [step 4b report](agent-runs/phase-16/step4b-retrieval-harness-rag-engineer.md):
 
-1. The embedder is a fake hashed bag-of-tokens model, not Titan. The vector numbers say nothing about
-   production embeddings.
+1. The embedder is a fake hashed bag-of-tokens model, not the production model (the step 4b report
+   says "not Titan", the rag constant at the time; since commit `4d50bb1` the constant is
+   `amazon.nova-2-multimodal-embeddings-v1:0`, [service-limits.md section 6](service-limits.md#6-models-configured-never-exercised)).
+   The vector numbers say nothing about production embeddings.
 2. n=12 toy fixture questions; means only.
 3. The planner's refusal of topic questions sets graph and fused to 0 on that subset.
 4. `SemanticContext.MaxTotalChars` caps the vector context at about 6-7 items, so K=10 is in effect about K=7.
