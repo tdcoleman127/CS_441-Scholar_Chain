@@ -245,7 +245,7 @@ deletion protection, sets `force_destroy` and `force_delete`). The script refuse
 table still has deletion protection. Data loss is permanent: export reports, run manifests, and
 evidence first (`scripts/archive-evidence.sh`).
 
-Status at `135c703`:
+Status at 2026-12-15 (cleanup done; after-cleanup inventory taken at HEAD `0bfd7de`):
 
 - Inventory before cleanup (infra-engineer, read-only, 2026-11-29):
   [inventory-before-cleanup-dev.txt](agent-runs/phase-17/inventory-before-cleanup-dev.txt). It covers
@@ -253,15 +253,38 @@ Status at `135c703`:
 - Rehearsal: the human ran `cleanup.sh dev` in list mode only;
   [cleanup-dryrun-dev.log](agent-runs/phase-17/cleanup-dryrun-dev.log) ends
   `[cleanup] RESULT mode=list nothing deleted`.
-- Real cleanup and the after-cleanup inventory: not done. They wait until grading is done and the
-  archive location is approved ([Phase 17 human gate](agent-runs/phase-17/human-gate.md)).
-- Grading-evidence candidates to archive first: the curated bucket's `bounded-smoke/`, the artifacts
-  bucket, and the logs bucket (inventory section 9).
-- Retained by design after `terraform destroy`: the Terraform state bucket (`prevent_destroy`) and the
-  bootstrap root's local state (inventory section 10). KMS keys and the secret follow their recovery
-  windows (shortened by `data_cleanup_mode`).
-- Cost-bearing while the environment stays up: the ALB, 4 interface endpoints, 1 Fargate api task,
-  and about 2.4 GB of S3 (step 2 report).
+- Real cleanup: done. Grading finished, and on 2026-12-15 the human ran, outside Claude Code with the
+  admin profile: (1) `terraform apply` with `data_cleanup_mode = true`, (2)
+  `bash scripts/cleanup.sh dev --execute`, (3) `terraform destroy` in `infra/terraform/envs/dev`,
+  (4) emptied the Terraform state bucket, removed its bucket policy (it had a `DenyBucketDeletion`
+  statement), and deleted it. These steps are recorded in the after-cleanup inventory header. No agent
+  observed them. No evidence archive was made before cleanup.
+- Inventory after cleanup (infra-engineer, read-only, 2026-12-15, HEAD `0bfd7de`):
+  [inventory-after-cleanup-dev.txt](agent-runs/phase-17/inventory-after-cleanup-dev.txt). It found no
+  project resource still running or billed, either in the services it queried directly or in any of
+  the 17 enabled regions (sections 1-14 and the summary).
+- The grading-evidence candidates listed before cleanup (the curated bucket's `bounded-smoke/`, the
+  artifacts bucket, the logs bucket) were not archived. The after-cleanup inventory shows 0 S3 buckets
+  in the account (section 9). Evidence committed to this repository is not affected.
+- Remaining project items (after-cleanup inventory): the KMS key "scholarchain-dev data at rest" in
+  PendingDeletion until 2026-12-22 (section 11). The secret `scholarchain/dev/api-key-digests`,
+  scheduled for deletion. Its 7-day recovery window comes from the Terraform source and was not
+  observed live, so permanent deletion is expected on or after 2026-12-22 (section 11). The empty
+  Container Insights log group `/aws/ecs/containerinsights/scholarchain-dev/performance` (0 stored
+  bytes, not Terraform-managed; section 12). Non-billed history records: 14 terminated EMR clusters,
+  INACTIVE ECS cluster, service, and task-definition records, and lagging Resource Groups Tagging API
+  entries (sections 1, 2, 13).
+- Outside project Terraform, still present: the `scholarchain-project` budget (not defined in this
+  repository), the two IAM Identity Center permission-set roles, and the Identity Center
+  customer-managed KMS key, which the inventory names as the only remaining item with a recurring
+  charge (sections 11 and 12, summary).
+- Correction: this section previously said the Terraform state bucket is retained by design after
+  `terraform destroy` (`prevent_destroy` in the bootstrap root). The human deleted it manually in
+  step 4, and the after-cleanup inventory shows it gone (head-bucket 404, section 10). The bootstrap
+  root's local state file was not inspected (section 10).
+- Cost-bearing while the environment was up: the ALB, 4 interface endpoints, 1 Fargate api task, and
+  about 2.4 GB of S3 (step 2 report). The after-cleanup inventory shows all of them gone (sections 2,
+  3, and 9).
 
 To pause costs between sessions without destroying data, the Phase 14 human gate records: set
 `enable_runtime = false` and the four interface endpoints to false, then plan and apply.

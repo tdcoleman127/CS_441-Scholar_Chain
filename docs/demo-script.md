@@ -25,7 +25,10 @@ Before recording:
 1. Start `sbt check` in a second terminal (about 6 minutes on the reference machine: 370 s on
    2026-11-29). Item 7 shows its result.
 2. Confirm the dev deployment is still up: `curl -s "$BASE/healthz"`. If it has been cleaned up, items
-   14 and 15 become recorded evidence (the Phase 17 smoke record).
+   14 and 15 become recorded evidence (the Phase 17 smoke record). The dev environment was cleaned up
+   on 2026-12-15 ([after-cleanup inventory](agent-runs/phase-17/inventory-after-cleanup-dev.txt)), so
+   from that date the `$BASE` calls (items 14 and 15), the optional `scripts/plan.sh dev` (item 18), and
+   the dashboard (item 19; the inventory lists 0 dashboards) cannot be shown live.
 
 ## Timing plan (about 18 minutes)
 
@@ -273,6 +276,12 @@ Before recording:
 - Files: [inventory-before-cleanup-dev.txt](agent-runs/phase-17/inventory-before-cleanup-dev.txt),
   [cleanup-dryrun-dev.log](agent-runs/phase-17/cleanup-dryrun-dev.log) (last line:
   `RESULT mode=list nothing deleted`).
-- Say plainly: real cleanup waits until grading is done and the archive location is approved. The
-  after-cleanup inventory does not exist yet.
-- Status: recorded evidence (before); after-cleanup **not available yet**.
+- Then show the inventory after cleanup:
+  [inventory-after-cleanup-dev.txt](agent-runs/phase-17/inventory-after-cleanup-dev.txt)
+  (infra-engineer, read-only, 2026-12-15). Its summary: no project resource is still running or billed
+  in any service queried directly or in any of the 17 enabled regions.
+- Say plainly: grading finished, and the human ran the real cleanup on 2026-12-15, outside Claude Code.
+  No evidence archive was made first. What remains (KMS key and secret in their deletion windows, an
+  empty log group, non-billed history records, and items outside project Terraform) is listed in
+  [runbook section 6](runbook.md#6-cleanup).
+- Status: recorded evidence (before and after).

@@ -20,10 +20,10 @@ Values in angle brackets are placeholders that the human fills in before submiss
 | Final tag and commit SHA | `<Phase 17: closing - final review APPROVE, README placeholders, closing gate>` at `<68395fd992af9958cf7b6c2eb61c4244004af47a>`. The deployed runtime image is built from `0c827107c5a0d8271619b013f81e5e9fa47b896a` ([release manifest](reports/releases/phase-17-final/manifest.md), section 1) |
 | Final report | [reports/final-report.md](reports/final-report.md) (Phase 17 documentation pass B) |
 | Demonstration video | `<https://drive.google.com/file/d/1cK1PLZYFPH9dZjrBVonjT0kwqscaT27c/view?usp=sharing>`; script: [docs/demo-script.md](docs/demo-script.md) |
-| Deployed application | dev ALB, fixture mode, while it stays up (the URL is in `terraform output -json runtime`, field `alb_base_url`). Last smoke test: PASSED, 9 of 9 ([smoke record](reports/deployments/phase-17/smoke-record-dev.md)) |
+| Deployed application | dev ALB, fixture mode; removed in the cleanup of 2026-12-15 (no ALB remains: [after-cleanup inventory](docs/agent-runs/phase-17/inventory-after-cleanup-dev.txt), section 3). Last smoke test before cleanup: PASSED, 9 of 9 ([smoke record](reports/deployments/phase-17/smoke-record-dev.md)) |
 | Release manifest | [reports/releases/phase-17-final/manifest.md](reports/releases/phase-17-final/manifest.md) and [addendum 01 (final smoke)](reports/releases/phase-17-final/manifest-addendum-01-smoke.md) |
 | Archived experiment results | [experiments/results/](experiments/results/) (sealed runs, each with `SHA256SUMS`), [experiments/phase-15/results-summary.md](experiments/phase-15/results-summary.md), [experiments/phase-16/eval/](experiments/phase-16/eval/results.md), pipeline records in [reports/deployments/phase-15/](reports/deployments/phase-15/) and [phase-16/](reports/deployments/phase-16/) |
-| Resource inventory and planned cleanup date | Inventory before cleanup: [docs/agent-runs/phase-17/inventory-before-cleanup-dev.txt](docs/agent-runs/phase-17/inventory-before-cleanup-dev.txt). Planned cleanup date: `<11/29/26>` (after grading and approval of the archive location, [Phase 17 human gate](docs/agent-runs/phase-17/human-gate.md)) |
+| Resource inventory and planned cleanup date | Inventory before cleanup: [docs/agent-runs/phase-17/inventory-before-cleanup-dev.txt](docs/agent-runs/phase-17/inventory-before-cleanup-dev.txt). Inventory after cleanup: [docs/agent-runs/phase-17/inventory-after-cleanup-dev.txt](docs/agent-runs/phase-17/inventory-after-cleanup-dev.txt). Cleanup date: 2026-12-15, after grading finished (the planned date recorded earlier was `<11/29/26>`; [Phase 17 human gate](docs/agent-runs/phase-17/human-gate.md)). No evidence archive was made before cleanup |
 
 ## Problem statement
 
@@ -484,12 +484,21 @@ bash scripts/cleanup.sh dev --execute    # typed confirmation, deletes resources
 - Cleanup rehearsal: the human ran `cleanup.sh dev` in list mode only. Last line
   `[cleanup] RESULT mode=list nothing deleted` ([cleanup-dryrun-dev.log](docs/agent-runs/phase-17/cleanup-dryrun-dev.log)).
   Accepted in the [Phase 17 human gate](docs/agent-runs/phase-17/human-gate.md).
-- Real cleanup and the after-cleanup inventory: not done. They wait until grading is done and the
-  archive location is approved. Planned date: `<PLANNED CLEANUP DATE>`.
-- Retained evidence candidates to archive before any destroy: the curated bucket's `bounded-smoke/`
-  prefix, the artifacts bucket, and the logs bucket (inventory section 9). Partial outputs of failed
-  attempts are also still there (results-summary, "Partial directories").
-- Procedure, retention, and the costs that continue until cleanup: [docs/runbook.md section 6](docs/runbook.md#6-cleanup).
+- Real cleanup: done on 2026-12-15 by the human, outside Claude Code, after grading finished:
+  `terraform apply` with `data_cleanup_mode = true`, `bash scripts/cleanup.sh dev --execute`,
+  `terraform destroy` in `infra/terraform/envs/dev`, then the human emptied the Terraform state bucket,
+  removed its bucket policy, and deleted it. No evidence archive was made before cleanup.
+- Inventory after cleanup (infra-engineer, read-only, 2026-12-15, HEAD `0bfd7de`):
+  [docs/agent-runs/phase-17/inventory-after-cleanup-dev.txt](docs/agent-runs/phase-17/inventory-after-cleanup-dev.txt).
+  No project resource is still running or billed in any service queried directly or in any of the 17
+  enabled regions. The account has 0 S3 buckets (section 9), so the curated bucket's `bounded-smoke/`
+  prefix, the artifacts and logs buckets, and the partial outputs of failed attempts are gone.
+- Remaining: the KMS key in PendingDeletion until 2026-12-22, the secret in scheduled deletion
+  (expected on or after 2026-12-22), an empty Container Insights log group (not Terraform-managed), and
+  non-billed history records. Outside project Terraform: the `scholarchain-project` budget, the IAM
+  Identity Center permission-set roles, and the Identity Center customer-managed KMS key.
+- Procedure, the full list of what remains, and the correction about the state bucket (deleted, not
+  retained): [docs/runbook.md section 6](docs/runbook.md#6-cleanup).
 
 ## Reproducing the agentic workflow
 
@@ -727,7 +736,7 @@ Other limitations and negative results:
 | D17 | Documentation package | this README, [architecture](docs/architecture.md), [data lineage](docs/data-lineage.md), [threat model](docs/threat-model.md), [service limits](docs/service-limits.md), [runbook](docs/runbook.md), [evaluation](docs/evaluation.md), [API reference](docs/api-reference.md), [demo script](docs/demo-script.md) | present |
 | D18 | Final report | [reports/final-report.md](reports/final-report.md) | present (written 2026-11-29; pending the final review) |
 | D19 | Demonstration video | `<DEMO VIDEO LINK>` | pending: recorded by the human after the documentation pass ([script](docs/demo-script.md)) |
-| D20 | Cleanup evidence | before: [inventory-before-cleanup-dev.txt](docs/agent-runs/phase-17/inventory-before-cleanup-dev.txt), [cleanup-dryrun-dev.log](docs/agent-runs/phase-17/cleanup-dryrun-dev.log); after: `<AFTER-CLEANUP INVENTORY>` | partial: the after-cleanup inventory waits until grading is done and the archive location is approved |
+| D20 | Cleanup evidence | before: [inventory-before-cleanup-dev.txt](docs/agent-runs/phase-17/inventory-before-cleanup-dev.txt), [cleanup-dryrun-dev.log](docs/agent-runs/phase-17/cleanup-dryrun-dev.log); after: [inventory-after-cleanup-dev.txt](docs/agent-runs/phase-17/inventory-after-cleanup-dev.txt); retained-state explanation in [runbook section 6](docs/runbook.md#6-cleanup) | present: cleanup run by the human on 2026-12-15; no evidence archive was made before cleanup |
 
 ## Replay record
 

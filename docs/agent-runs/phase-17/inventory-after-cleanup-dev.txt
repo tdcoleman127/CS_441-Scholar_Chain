@@ -1,0 +1,131 @@
+ScholarChain resource inventory AFTER cleanup (Phase 17, closing record)
+Taken: 2026-12-15 (UTC), by infra-engineer, read-only AWS CLI, profile scholarchain-readonly
+(assumed-role/AWSReservedSSO_ScholarChainReadOnly_*), Region us-east-1 plus an all-region sweep (section 12).
+Account ID redacted as <acct>. The aws-mcp server was not connected; every call was an AWS CLI read.
+Git HEAD at time of inventory: 0bfd7deaddec9c2df67f4d653273bd023663648c.
+Cleanup performed by the human on 2026-12-15, outside Claude Code, profile scholarchain-admin:
+  (1) terraform apply with data_cleanup_mode = true, (2) bash scripts/cleanup.sh dev --execute,
+  (3) terraform destroy in infra/terraform/envs/dev, (4) emptied the state bucket, removed its bucket policy,
+  and deleted it.
+Terraform: no plan taken (state and backend destroyed).
+No secret values, key material, credentials files, or Terraform state were read.
+Format: after value [before value from inventory-before-cleanup-dev.txt, 2026-11-29].
+
+1. EMR (ephemeral)
+   active clusters: 0                                   [before 0]
+   terminated clusters (history, no cost): 14           [before 14] (all scholarchain; last ended 2026-11-28;
+     EMR keeps terminated-cluster records for a while; they cannot be deleted and are not billed)
+   state machine scholarchain-dev-pipeline: none        [before present, RUNNING executions 0]
+
+2. ECS
+   clusters (list-clusters): 0                          [before 1: scholarchain-dev]
+     describe-clusters scholarchain-dev -> status INACTIVE (deleted-cluster record)
+   services scholarchain-dev-api, scholarchain-dev-worker -> status INACTIVE (deleted)   [before ACTIVE, desired 1 / 0]
+   running tasks: 0                                     [before 1]
+   ACTIVE task-definition revisions: api 0, worker 0, embedding-ingestion 0, release-loader 0
+                                                        [before api 2, worker 2, embedding-ingestion 1, release-loader 0]
+   INACTIVE revisions (deregistered records, not billed): api 2, worker 3, embedding-ingestion 1, release-loader 0
+   ACTIVE task-definition families with prefix scholarchain: none
+
+3. Load balancers and networking (us-east-1)
+   ALB scholarchain-dev-api: none; load balancers in Region: 0; scholarchain target groups: 0   [before 1 ALB]
+   VPC scholarchain-dev-vpc 10.42.0.0/16: none (VPCs tagged scholarchain:environment=dev: 0)   [before 1]
+     remaining: the account default VPC 172.31.0.0/16 only (not project-owned)
+   subnets (project): 0                                 [before 6]; remaining: 6 default-VPC subnets (not project-owned)
+   internet gateway scholarchain-dev-igw: none          [before 1]; remaining: default-VPC IGW (not project-owned)
+   NAT gateways (pending/available/deleting): 0         [before 0]
+   VPC endpoints: 0                                     [before 6]
+   security groups (project): 0                         [before 8]; remaining: default SG of default VPC (not project-owned)
+   network interfaces: 0
+   VPC flow logs: 0
+
+4. Neptune
+   DB clusters: 0                                       [before 0]; scholarchain DB subnet groups: 0
+
+5. DynamoDB
+   tables in Region: 0                                  [before 5, deletion protection on]
+   on-demand backups: 0
+   state-lock table scholarchain-tfstate-lock: ResourceNotFound (never existed; S3 lockfile was used)
+
+6. S3 Vectors
+   vector buckets: 0                                    [before 1: scholarchain-dev-vectors with 5 indexes]
+
+7. OpenSearch
+   managed domains: 0; serverless collections: 0        [before 0 / 0]
+
+8. ECR
+   repositories in Region: 0                            [before 1: scholarchain-dev-services, 6 image manifests]
+
+9. S3 buckets
+   list-buckets: 0 buckets in the account               [before 6]
+     scholarchain-dev-raw/samples/curated/artifacts/logs-<acct>: gone
+     scholarchain-ro-test-12345: head-bucket 404 (gone) [before present, empty, not in Terraform]
+
+10. Terraform state backend
+   S3 bucket scholarchain-tfstate-<acct>-us-east-1: head-bucket 404 (deleted by the human, step 4)
+   bootstrap local state file in infra/terraform/bootstrap: not inspected (state is never read)
+
+11. KMS and Secrets Manager (metadata only)
+   alias/scholarchain-dev-data: no longer listed (no scholarchain aliases remain)
+   KMS key 7ad30778-... ("scholarchain-dev data at rest", CUSTOMER): PendingDeletion,
+     DeletionDate 2026-12-22T01:15:42-06:00 (2026-12-22T07:15:42Z)          [before Enabled]
+   KMS keys visible in Region: 3 [before 3]; the other 2, not project-owned:
+     AWS-managed DynamoDB default key (Enabled, no charge);
+     customer-managed multi-Region key mrk-43ad... "IAM Identity Center customer managed key" (Enabled)
+   secret scholarchain/dev/api-key-digests: scheduled for deletion, DeletedDate 2026-12-15T01:15:42-06:00
+     (2026-12-15T07:15:42Z); Terraform sets a 7-day recovery window under data_cleanup_mode (from source,
+     not observed live), so permanent deletion is expected on or after 2026-12-22. Value not read.
+     [before: not scheduled for deletion]
+
+12. Observability, queues, budget, IAM (us-east-1 / global)
+   log groups with prefix /scholarchain: 0
+   log groups containing "scholarchain": 1 = /aws/ecs/containerinsights/scholarchain-dev/performance
+     (created by ECS Container Insights 2026-11-27T21:38:52Z, not Terraform-managed, retention 1 day,
+     storedBytes 0); it is the only log group in the Region
+   CloudWatch alarms (metric and composite) with prefix scholarchain: 0; dashboards: 0
+   SQS queues with prefix scholarchain: 0
+   SNS topics containing scholarchain: 0; EventBridge rules with prefix scholarchain: 0
+   budget scholarchain-dev-project-budget: gone
+     remaining budget: "scholarchain-project", 25.0 USD (not defined anywhere in this repository; not Terraform-managed)
+   IAM roles starting scholarchain-dev: 0; instance profiles starting scholarchain-dev: 0 (account has 0 instance profiles)
+   customer-managed IAM policies starting scholarchain: 0
+   IAM roles containing ScholarChain: 2 IAM Identity Center permission-set roles
+     (AWSReservedSSO_ScholarChainAdmin_*, AWSReservedSSO_ScholarChainReadOnly_*), managed by Identity Center, not Terraform
+
+13. Resource Groups Tagging API (Key=scholarchain:environment, Values=dev), rerun 2026-12-15
+   52 ARNs still listed (2 pages: 50 + 2). Checked against direct service calls above:
+   index lag (service shows the resource deleted or not found):
+     ec2 vpc-endpoint 6, ec2 security-group 1 (direct check: InvalidGroup.NotFound),
+     ec2 security-group-rule 20, ec2 vpc-flow-log 1, ecs cluster 1 (INACTIVE), ecs service 2 (INACTIVE),
+     ecs task 1 (list-tasks: 0)
+   records that still exist, not billed:
+     elasticmapreduce cluster 14 (TERMINATED history), ecs task-definition 4 (all INACTIVE)
+   scheduled for deletion: kms key 1 (PendingDeletion), secretsmanager secret 1 (scheduled deletion)
+
+14. All-region sweep of cost-bearing resources (17 enabled regions: ap-south-1, eu-north-1, eu-west-3,
+    eu-west-2, eu-west-1, ap-northeast-3, ap-northeast-2, ap-northeast-1, ca-central-1, sa-east-1,
+    ap-southeast-1, ap-southeast-2, eu-central-1, us-east-1, us-east-2, us-west-1, us-west-2)
+   Count per type, summed over all regions (each region individually 0):
+     EC2 instances (pending, running, stopping, stopped)   0
+     NAT gateways (pending, available)                      0
+     VPC endpoints                                          0
+     load balancers (ELBv2)                                 0
+     load balancers (Classic)                               0
+     EBS volumes                                            0
+     Elastic IPs                                            0
+     RDS and Neptune DB clusters                            0
+     RDS DB instances                                       0
+     EMR active clusters                                    0
+     ECS clusters                                           0
+     non-default VPCs                                       0 (each region keeps only its default VPC, not project-owned)
+   Global:
+     Route 53 hosted zones                                  0
+     CloudTrail trails (including shadow trails)            0
+
+Summary: in every service queried directly and in all 17 regions, no project resource is still running
+or billed. The project items that remain are: the KMS key in PendingDeletion (until 2026-12-22), the
+secret in scheduled deletion, the empty Container Insights log group (not Terraform-managed), and
+non-billed history records (14 terminated EMR clusters, INACTIVE ECS records, stale tagging-index
+entries). Outside Terraform: the "scholarchain-project" budget, the IAM Identity Center permission-set
+roles, and the Identity Center customer-managed KMS key mrk-43ad... (the only remaining item with a
+recurring charge, not project-Terraform-owned).

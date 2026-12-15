@@ -402,8 +402,10 @@ uplift; NAT about USD 0.05/h). None was checked against billing or Cost Explorer
 Context: the human approved bounds of USD 8 for Phase 15 and USD 12 for the extension, within a
 USD 25 budget ([phase-15 human gate](../docs/agent-runs/phase-15/human-gate.md)). The orchestrator's
 running figure for the extension was about USD 4.0, against an itemized 2.7. The difference of about 1.3
-is not itemized by any evidence (results-summary limitation 10). The ALB, endpoints, and api task keep
-costing money until cleanup ([step 2 report](../docs/agent-runs/phase-17/step2-final-infra-infra-engineer.md)).
+is not itemized by any evidence (results-summary limitation 10). The ALB, endpoints, and api task kept
+costing money until the cleanup of 2026-12-15 ([step 2 report](../docs/agent-runs/phase-17/step2-final-infra-infra-engineer.md));
+the [after-cleanup inventory](../docs/agent-runs/phase-17/inventory-after-cleanup-dev.txt) shows them
+gone (sections 2 and 3).
 
 ## 21. Failures and incident analysis
 
@@ -420,7 +422,7 @@ Every failed or negative run is kept with its record.
 | B-real attempt 1 | job 5 AM exited 154 twice during a resize; cause attributed by timing only | rerun as attempt 2, which COMPLETED; the failure looks intermittent, but two runs give no rate |
 | F3b attempt 1 | `SCHOLARCHAIN_SMOKE_API_KEY` not set; nothing sent | attempt 2 |
 | Phase 15 plan 6 apply | partly failed (`InvalidRouteTableId.NotFound`), end state correct | create_before_destroy fix, applied with the next NAT toggle |
-| Phase 16 step 2 dispatches 1-2 | jars and pairs uploaded to the curated bucket, which no runner can read, because the orchestrator's upload instructions named the wrong bucket; then the re-upload had not landed (HeadObject 404) | the human re-uploaded to the artifacts bucket; dispatch 3 COMPLETED; misplaced copies remain for a human cleanup decision |
+| Phase 16 step 2 dispatches 1-2 | jars and pairs uploaded to the curated bucket, which no runner can read, because the orchestrator's upload instructions named the wrong bucket; then the re-upload had not landed (HeadObject 404) | the human re-uploaded to the artifacts bucket; dispatch 3 COMPLETED; the misplaced copies stayed until the cleanup of 2026-12-15, which removed every S3 bucket ([after-cleanup inventory](../docs/agent-runs/phase-17/inventory-after-cleanup-dev.txt), section 9) |
 | Phase 16 NAT-off apply | first attempt failed at the S3 backend (no credentials); the retry was refused as "Saved plan is stale"; the earlier belief that the first attempt changed nothing was wrong | re-plan showed "No changes"; CloudTrail shows the NAT deleted at 01:13:34Z; which attempt applied is not determined |
 | Phase 17 explain endpoint | 403 FORBIDDEN with the smoke key | intended authorization: the route needs `query:read`, the key has `query:write` and `evidence:read`; a key with `query:read` is a human security decision |
 
@@ -463,7 +465,7 @@ Against the specification's [minimum acceptance criteria](../docs/project-descri
 | 8 | Services run a graph plus vector RAG workflow | **not met** in deployment: fixture mode, `semantic = None` | section 12 |
 | 9 | The LLM returns evidence-backed claims | **not met**: template synthesizer, no model call | section 12 |
 | 10 | Terraform defines the deployed environment | met ("No changes" plan) | section 14 |
-| 11 | Automation reproduces validation to cleanup | scripts exist; cleanup rehearsed in list mode only; no CI | section 15 |
+| 11 | Automation reproduces validation to cleanup | scripts exist; cleanup rehearsed in list mode, then run by the human on 2026-12-15 outside Claude Code ([after-cleanup inventory](../docs/agent-runs/phase-17/inventory-after-cleanup-dev.txt)); no CI | section 15 |
 | 12 | Elastic behavior instrumented and demonstrated | met for EMR; not for ECS | section 17 |
 | 13 | The agentic workflow generates and validates the deliverables | met, with disclosed manual actions | section 6 |
 | 14 | The student can build and explain the project | for the human to demonstrate | [demo script](../docs/demo-script.md) |
@@ -489,12 +491,14 @@ Further limitations:
 - 1 dangling accepted mention link in 30207;
 - in-memory idempotency that does not survive a task replacement;
 - the k-core cap of 200 is a heuristic;
-- partial outputs of failed attempts remain in S3;
+- partial outputs of failed attempts stayed in S3 until the cleanup of 2026-12-15;
 - public HTTP listener without WAF;
 - OpenSearch not implemented;
 - the two MINOR findings of [Phase 16 review 1](../docs/agent-runs/phase-16/review-01.md) stay open;
 - the explain content and its `promptVersions` were not observed live;
-- the after-cleanup inventory does not exist yet.
+- no evidence archive was made before the cleanup of 2026-12-15, and the account has 0 S3 buckets
+  afterwards, so only the evidence committed to this repository remains
+  ([after-cleanup inventory](../docs/agent-runs/phase-17/inventory-after-cleanup-dev.txt), section 9).
 
 ## 24. Lessons learned
 
@@ -541,6 +545,12 @@ Drawn from the records; each lesson names its evidence.
   [cleanup-dryrun-dev.log](../docs/agent-runs/phase-17/cleanup-dryrun-dev.log)), archive the grading
   evidence, apply once with `data_cleanup_mode = true`, then `terraform destroy`. Inventory before
   cleanup: [inventory-before-cleanup-dev.txt](../docs/agent-runs/phase-17/inventory-before-cleanup-dev.txt).
-  Real cleanup waits until grading is done and the archive location is approved; planned date
-  `<PLANNED CLEANUP DATE>`. The after-cleanup inventory with the retained-state explanation (state bucket,
-  KMS and secret recovery windows) is still to come ([runbook section 6](../docs/runbook.md#6-cleanup)).
+  Grading finished, and the human ran the real cleanup on 2026-12-15, outside Claude Code: apply with
+  `data_cleanup_mode = true`, `cleanup.sh dev --execute`, `terraform destroy`, then manual deletion of
+  the Terraform state bucket. No evidence archive was made first. Inventory after cleanup:
+  [inventory-after-cleanup-dev.txt](../docs/agent-runs/phase-17/inventory-after-cleanup-dev.txt)
+  (2026-12-15): no project resource still running or billed in any of 17 enabled regions. What remains
+  (the KMS key pending deletion until 2026-12-22, the secret scheduled for deletion on or after
+  2026-12-22, an empty Container Insights log group, non-billed history records, and items outside
+  project Terraform) and the correction that the state bucket was deleted, not retained, are in
+  [runbook section 6](../docs/runbook.md#6-cleanup).
